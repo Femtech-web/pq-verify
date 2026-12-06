@@ -18,7 +18,7 @@ The fixture check requires all four pinned input corpora, rejects missing or sub
 `live.py` reads a JSON-RPC endpoint and never signs or broadcasts transactions. It needs Python 3 and the Foundry `cast` command for Ethereum Keccak-256. Python's SHA3-256 is a different algorithm and is intentionally not substituted.
 
 ```sh
-python3 examiner/live.py evidence/sepolia.json --require-sepolia --out evidence/examined-sepolia.json
+python3 examiner/live.py evidence/sepolia.json --require-sepolia --check-runtime --out evidence/examined-sepolia.json
 ```
 
 The endpoint is read from `SEPOLIA_RPC_URL`, or a variable selected with `--rpc-env`. Do not publish a credential-bearing RPC URL. For a local Anvil endpoint use `--rpc-env LOCAL_RPC_URL` and omit `--require-sepolia`.
@@ -52,4 +52,6 @@ The examiner independently recomputes the digest and signature validity, reconst
 
 Historical state queries must be supported by the RPC. There must be only one relevant state-changing operation per examined block for the before/after comparisons to attribute the change precisely. An unavailable historical query fails instead of silently treating unsupported evidence as success.
 
-This does not establish source/runtime-bytecode equivalence, host-chain consensus security, absence of undisclosed signing-index reuse, future signer-state safety, or Zama ciphertext confidentiality. A malicious RPC can fabricate answers; this tool is not a light client. No live Sepolia result is asserted until an actual manifest and endpoint pass the command.
+`--check-runtime` additionally compares deployed code with the canonical local Forge artifacts for the LMS verifier, account, and optional counter. It patches only the reviewed `maxValue` and counter-account immutables and checks local source hashes against compiler metadata. Run `forge build` first; compiler/build integrity remains trusted. A mock matching-code control passes and a one-byte corrupted verifier control fails. Actual RPC runtime results require a passing run of the command.
+
+This does not establish independent compiler correctness, host-chain consensus security, absence of undisclosed signing-index reuse, future signer-state safety, or Zama ciphertext confidentiality. A malicious RPC can fabricate answers; this tool is not a light client. No live Sepolia result is asserted until an actual manifest and endpoint pass the command.

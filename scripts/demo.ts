@@ -7,9 +7,19 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { accountAbi, authorizationDigest, prepareAuthorization, signDigest, verifyOnchain } from '../src/index.js';
 
-// Avoid printing provider URLs or key-bearing error details on failure.
-process.on('uncaughtException', () => { console.error('Demo failed. Check local configuration, chain ID, account funding and compiler artifacts.'); process.exit(1); });
-process.on('unhandledRejection', () => { console.error('Demo failed. Check local configuration, chain ID, account funding and compiler artifacts.'); process.exit(1); });
+// Report a short reason without exposing credential-bearing URLs or keys.
+function safeFailure(error: unknown) {
+  const details = error as { shortMessage?: string; message?: string };
+  let reason = (details?.shortMessage ?? details?.message ?? 'Unknown failure').split('\n')[0];
+  for (const secret of [process.env.SEPOLIA_PRIVATE_KEY, process.env.SEPOLIA_RPC_URL]) {
+    if (secret) reason = reason.replaceAll(secret, '[redacted]');
+  }
+  reason = reason.replace(/https?:\/\/[^\s]+/g, '[RPC endpoint]');
+  console.error('Demo failed: ' + reason.slice(0, 220));
+  process.exit(1);
+}
+process.on('uncaughtException', safeFailure);
+process.on('unhandledRejection', safeFailure);
 
 const prepareOnly = process.argv.includes('--prepare-sepolia');
 const live = process.argv.includes('--sepolia');
@@ -22,14 +32,20 @@ if (prepareOnly) {
 }
 const rpc = live ? process.env.SEPOLIA_RPC_URL : process.env.LOCAL_RPC_URL ?? 'http://127.0.0.1:8547';
 if (!rpc) throw new Error('SEPOLIA_RPC_URL is required');
-const key = live ? process.env.SEPOLIA_PRIVATE_KEY : '0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80';
+const rawKey = live ? process.env.SEPOLIA_PRIVATE_KEY?.trim() : '0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80';
+const key = rawKey && /^[0-9a-fA-F]{64}$/.test(rawKey) ? `0x${rawKey}` : rawKey;
 if (!key || !/^0x[0-9a-fA-F]{64}$/.test(key)) throw new Error('A dedicated SEPOLIA_PRIVATE_KEY is required');
 // Never allow the public local-development key to send on an external chain.
 if (!live && !['localhost', '127.0.0.1', '[::1]'].includes(new URL(rpc).hostname)) throw new Error('Local demo requires loopback RPC');
 const chain = live ? sepolia : anvil;
-const publicClient = createPublicClient({ chain, transport: http(rpc) });
+const publicClient = createPublicClient({ chain, transport: http(rpc, { timeout: 15_000, retryCount: 0 }) });
 if (await publicClient.getChainId() !== chain.id) throw new Error('Unexpected chainId');
-const wallet = createWalletClient({ chain, transport: http(rpc), account: privateKeyToAccount(key as Hex) });
+const wallet = createWalletClient({ chain, transport: http(rpc, { timeout: 15_000, retryCount: 0 }), account: privateKeyToAccount(key as Hex) });
+if (process.argv.includes('--status')) {
+  const [balance, blockNumber, pendingNonce] = await Promise.all([publicClient.getBalance({ address: wallet.account.address }), publicClient.getBlockNumber({ cacheTime: 0 }), publicClient.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' })]);
+  console.log(JSON.stringify({ address: wallet.account.address, balanceWei: balance.toString(), blockNumber: blockNumber.toString(), pendingNonce }));
+  process.exit(0);
+}
 const binary = resolve('signer/pq-lms');
 mkdirSync('.secrets', { recursive: true, mode: 0o700 });
 const keyDirectory = mkdtempSync(resolve('.secrets/demo-'));
@@ -53,6 +69,9 @@ async function deploy(name: string, args: readonly unknown[] = []): Promise<Addr
   if (gas > 5_000_000n || gasPrice > 100_000_000_000n) throw new Error('Deployment exceeds gas/fee safety bound');
   reserveFee(gas, gasPrice);
   const hash = await wallet.deployContract({ abi: artifact.abi, bytecode: artifact.bytecode.object, args, gas, gasPrice });
+  mkdirSync('evidence', { recursive: true });
+  writeFileSync('evidence/deployment-progress.json', JSON.stringify({ network: live ? 'sepolia' : 'local', contract: name, transactionHash: hash, status: 'submitted' }, null, 2) + '\n');
+  console.log(`${name}: submitted ${hash}`);
   const receipt = await publicClient.waitForTransactionReceipt({ hash });
   if (receipt.status !== 'success' || !receipt.contractAddress) throw new Error(`Deployment failed: ${name}`);
   deployments[name] = { address: receipt.contractAddress, transactionHash: hash, gasUsed: receipt.gasUsed.toString(), runtimeBytes: (artifact.deployedBytecode.object.length - 2) / 2 };

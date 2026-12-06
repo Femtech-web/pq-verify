@@ -14,6 +14,8 @@ import urllib.request
 from pathlib import Path
 from rfc8554 import verify_lms
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 def raw(value):
     if not isinstance(value, str) or not value.startswith("0x"):
@@ -98,7 +100,52 @@ class Rpc:
         return document["result"]
 
 
-def examine(m, rpc, require_sepolia=False):
+def examine_runtime(m, rpc, block_tag, check):
+    """Match canonical demo runtimes, including their reviewed immutables.
+
+    Compiler artifacts and the local compiler are trusted. Metadata source
+    hashes are independently compared with the actual local source bytes.
+    """
+    contracts = [("ERC7913LMSVerifier", m["verifier"], None),
+                 ("PQAccount", m["account"], None)]
+    deployment = m.get("deployment", {})
+    if "ProtectedCounter" in deployment:
+        contracts.append(("ProtectedCounter", deployment["ProtectedCounter"]["address"], address(m["account"])))
+    for name, deployed_address, immutable in contracts:
+        artifact = json.loads((ROOT / "out" / (name + ".sol") / (name + ".json")).read_text())
+        metadata = artifact["metadata"]
+        for source_name, entry in metadata["sources"].items():
+            source_path = (ROOT / source_name).resolve()
+            if not source_path.is_relative_to(ROOT / "contracts"):
+                raise ValueError("Unexpected source path in compiler artifact")
+            observed_hash = hx(keccak(source_path.read_bytes()))
+            check(name + " source hash: " + source_name, observed_hash.lower() == entry["keccak256"].lower(), observed_hash)
+        settings = metadata["settings"]
+        check(name + " compiler settings", metadata["compiler"]["version"].startswith("0.8.28+")
+              and settings["evmVersion"] == "cancun" and settings["optimizer"] == {"enabled": True, "runs": 10000})
+        deployed = artifact["deployedBytecode"]
+        expected = bytearray(raw(deployed["object"]))
+        references = deployed.get("immutableReferences", {})
+        if name == "PQAccount":
+            immutable = raw(rpc.call("eth_call", [{"to": deployed_address, "data": hx(selector("maxValue()"))}, block_tag]))
+        if immutable is None:
+            if references:
+                raise ValueError("Unexpected verifier immutable references")
+        else:
+            if len(immutable) != 32 or len(references) != 1:
+                raise ValueError("Unexpected account/counter immutable layout")
+            for locations in references.values():
+                for location in locations:
+                    start, length = location["start"], location["length"]
+                    if length != 32 or start < 0 or start + length > len(expected):
+                        raise ValueError("Invalid immutable patch location")
+                    expected[start:start + length] = immutable
+        observed = raw(rpc.call("eth_getCode", [deployed_address, block_tag]))
+        check(name + " deployed runtime equals local artifact", observed == bytes(expected),
+              {"deployedKeccak256": hx(keccak(observed)), "artifactKeccak256": hx(keccak(bytes(expected)))})
+
+
+def examine(m, rpc, require_sepolia=False, check_runtime=False):
     checks = []
     def check(name, condition, observed=None):
         checks.append({"check": name, "passed": bool(condition), "observed": observed})
@@ -177,14 +224,17 @@ def examine(m, rpc, require_sepolia=False):
                 data = data.get("data")
             matches = isinstance(data, str) and data.startswith(refusal["expectedError"])
             check("eth_call refusal: " + refusal["name"], matches, data)
+    if check_runtime:
+        examine_runtime(m, rpc, at_block, check)
     return {"schemaVersion": 1, "scope": "independent transaction, digest, signature and state examination",
+            "runtimeChecked": check_runtime,
             "chainId": chain_id, "transactionHash": tx_hash, "blockNumber": block_number,
             "gasUsed": str(int(receipt["gasUsed"], 16)), "checks": checks,
             "mismatches": sum(not item["passed"] for item in checks),
             "limits": ["RPC provider and canonical-chain data are trusted; this is not a light client",
                        "Before/after checks require one relevant operation per examined block",
                        "eth_call refusals are simulations, not mined refusal receipts",
-                       "Runtime bytecode/source equivalence is not established by this command",
+                       "Runtime/source checks bind local artifacts and source hashes only; compiler/build integrity is trusted" if check_runtime else "Runtime bytecode/source equivalence was not requested",
                        "LMS signer state, unseen signatures, Zama confidentiality and professional audit are not proved"]}
 
 
@@ -193,9 +243,10 @@ def main():
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--rpc-env", default="SEPOLIA_RPC_URL")
     parser.add_argument("--require-sepolia", action="store_true")
+    parser.add_argument("--check-runtime", action="store_true", help="compare canonical demo runtimes with local Forge artifacts and source hashes")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    report = examine(json.loads(args.manifest.read_text()), Rpc(os.environ.get(args.rpc_env)), args.require_sepolia)
+    report = examine(json.loads(args.manifest.read_text()), Rpc(os.environ.get(args.rpc_env)), args.require_sepolia, args.check_runtime)
     encoded = json.dumps(report, indent=2) + "\n"
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)

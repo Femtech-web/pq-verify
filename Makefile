@@ -1,3 +1,5 @@
+export GOCACHE := $(CURDIR)/.cache/go-build
+
 .PHONY: setup build verify reproduce
 setup:
 	npm ci --ignore-scripts

@@ -53,7 +53,7 @@ export function authorizationDigest(a: Authorization): Hex {
 }
 
 export const supportedParameters = Object.freeze({
-  lmsTypes: [5, 6, 7, 8, 9], lmotsTypes: [1, 2, 3, 4], hssLevels: [1, 8],
+  lmsTypes: [5, 6, 7, 8, 9], lmotsTypes: [1, 2, 3, 4], hssLevels: { min: 1, max: 8 },
   developmentSigner: { lmsType: 6, lmotsType: 3, capacity: 1024 },
 });
 
