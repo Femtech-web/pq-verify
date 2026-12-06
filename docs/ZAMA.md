@@ -85,6 +85,8 @@ budget. An RPC acknowledgement lost before its transaction hash is persisted
 still requires operator inspection; this is a demonstration script, not a
 production transaction coordinator. Do not delete evidence to bypass its cap.
 
+The live CLI initializes the FHEVM client with `initializeCLIApi()`, which Hardhat run tasks do not initialize automatically. It normalizes addresses with `ethers.getAddress`: the live Relayer SDK requires checksummed addresses even though the mock accepts ordinary lowercase addresses.
+
 The counter receives the call from `PQAccount`, so encrypted input generation uses
 `createEncryptedInput(counterAddress, pqAccountAddress)`. Binding the outer
 transaction relayer would be incorrect. The signed calldata covers the encrypted
@@ -108,8 +110,8 @@ raw request to the KMS. An independent professional audit remains outstanding.
 
 **What remains**
 
-Live encrypted execution, authorized decryption and public independent receipt/ACL
-examination must pass before this example is called complete. Hardware signing,
+Live execution, authorized decryption and public receipt/ACL checks passed.
+Hardware signing,
 production key custody, professional audit and the post-quantum security of Zama's
 remaining cryptographic infrastructure are outside this development demonstration.
 The encrypted uint64 counter wraps modulo 2^64; it is not a financial balance.

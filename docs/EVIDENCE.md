@@ -68,8 +68,8 @@ Raw output: `evidence/lms-gas.json`. Smaller signatures can require considerably
 | 4 Signer/tooling | Passed: durable signer, 16 top-level Go race tests, 4 independent RFC signatures and 2 re-derived keys, typed SDK and CLI |
 | 5 Sepolia proof | Passed: real protected action, mined replay refusal, 48 independent receipt/state/runtime checks |
 | 6 Zama example | Passed: isolated live encrypted update, viewer decryption, relayer denial, 100 public examiner checks; active apps unchanged |
-| 7 Independent review/benchmarks | Separate AI examiner and initial costs exist; professional audit, full analysis and fair competitor benchmark remain outstanding |
-| 8 Developer publication | Initial docs and reproduction command exist; final publication and complete acceptance remain outstanding |
+| 7 Independent review/benchmarks | Separate core/FHE reviews and a fresh fair bare-verification baseline pass; professional audit, broader analysis and equivalent full-account comparisons remain outstanding |
+| 8 Developer publication | Documentation, public-update draft and one-command local reproduction pass; public posting remains unapproved and unpublished |
 
 The strongest December 7 update remains a real Sepolia authorized state change with reproducible refusals. That central milestone is now demonstrated here. The Zama and additional algorithm results must retain their separately documented tested/pending status.
 
@@ -90,3 +90,9 @@ An actual passing run must record deployed addresses, source commit and dirty st
 The same account authorized the [encrypted counter update](https://sepolia.etherscan.io/tx/0x1f23c7222c72dbe373b05bf066a08ebb133a15bc96807042a93a70b25378b71d), using 973,061 gas. The counter deployment used 4,332,352 gas. The operator's authorized viewer decrypted 7, and the relayer's SDK request was refused with an explicit ACL denial. Public examination passes 100 checks, including disabled global public decryption. The examiner proves public observations and code bindings, while the private decryption result remains an operator observation. It does not prove KMS/coprocessor cryptography, host consensus or professional audit.
 
 Raw results: `evidence/zama-sepolia.json`, `evidence/zama-sepolia-examined.json`, `evidence/zama-examiner-controls.json`. Full instructions and precise limits are in ZAMA.md; independent review is in FHE_REVIEW.md. The benchmark comparison is now freshly measured in BENCHMARKS.md: Philogy uses less bare verification execution gas, LMS uses less signature calldata. No full-account speedup claim is made.
+
+## Reproduction and genuine key rotation
+
+The complete `make reproduce` command passed. Its disposable Cancun chain ran the main state change (35 examiner checks), installed a fresh H10/W4 signing key (22 examiner checks), and accepted a new state change from that replacement key (32 examiner checks), with zero mismatches. The driver stops its own chain afterward. The local key-rotation transaction used **265,940 gas**; this is a local Cancun measurement, not a current Sepolia quote. A fresh replacement key took about 1.22 seconds including CLI startup/tree construction on this run.
+
+Raw rotation evidence: `evidence/local-rotation.json`, `evidence/local-rotation-examined.json`, `evidence/local-after-rotation.json` and `evidence/local-after-rotation-examined.json`. Fresh random keys change signature coefficients, costs and transaction hashes. The initial local sample discussed above is historical; `make reproduce` replaces the current local JSON with newly observed results. Main test counts remain 38 Solidity tests, 16 top-level signer race tests, two SDK tests and 1,087 independent cryptographic checks.

@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "scope": "independent transaction, digest, signature and state examination",
+  "runtimeChecked": true,
+  "chainId": 31337,
+  "transactionHash": "0xcde414af4c12ae9f821ee1d35dd9596e03fc30862649853e39fd2cc7c0326178",
+  "blockNumber": 6,
+  "gasUsed": "267088",
+  "checks": [
+    {
+      "check": "RPC chain matches manifest",
+      "passed": true,
+      "observed": 31337
+    },
+    {
+      "check": "independent EIP-712 digest matches",
+      "passed": true,
+      "observed": "0x3ecfcbb043f72be7228ad8a5758a7c4a7b9031e53ed114345a46be8ae0201271"
+    },
+    {
+      "check": "independent LMS signature verification",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "canonical receipt block",
+      "passed": true,
+      "observed": "0xd3e3196e437927add80c07ab7071519191de00866768155df7a590fcf4ee898e"
+    },
+    {
+      "check": "receipt succeeded",
+      "passed": true,
+      "observed": "0x1"
+    },
+    {
+      "check": "transaction sent to account",
+      "passed": true,
+      "observed": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+    },
+    {
+      "check": "transaction input exactly bound",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "outer transaction sends no extra value",
+      "passed": true,
+      "observed": "0x0"
+    },
+    {
+      "check": "deadline valid at mined block",
+      "passed": true,
+      "observed": 1796600051
+    },
+    {
+      "check": "authorized verifier before action",
+      "passed": true,
+      "observed": "0x0000000000000000000000005fbdb2315678afecb367f032d93f642f64180aa3"
+    },
+    {
+      "check": "signer epoch before action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000002"
+    },
+    {
+      "check": "signer epoch after action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000002"
+    },
+    {
+      "check": "account nonce before action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000002"
+    },
+    {
+      "check": "account nonce after action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000003"
+    },
+    {
+      "check": "target state before action",
+      "passed": true,
+      "observed": "0x000000000000000000000000000000000000000000000000000000000000002a"
+    },
+    {
+      "check": "target state after action",
+      "passed": true,
+      "observed": "0x000000000000000000000000000000000000000000000000000000000000002b"
+    },
+    {
+      "check": "observable target state changes",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "authorized public key before action",
+      "passed": true,
+      "observed": "0x00000006000000034f554bc15dc8eb5e8dcc56e2b76d1672060ab10dbfa8d1a550163b18f56e9c7b4a0267a4d3428c2e0639f21be758cc4e"
+    },
+    {
+      "check": "eth_call refusal: replay",
+      "passed": true,
+      "observed": "0x756688fe"
+    },
+    {
+      "check": "eth_call refusal: modified calldata",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "eth_call refusal: modified target",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "eth_call refusal: modified deadline",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/adapters/ERC7913LMSVerifier.sol",
+      "passed": true,
+      "observed": "0x385ef088d3b90443fdaa73fb6745bf40cf115122210899e4358aa2741535cdd8"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/crypto/LMS.sol",
+      "passed": true,
+      "observed": "0xbd589e7f059fadb26846774df82f0fb420f5569dae35a967eb809b53b4517972"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/crypto/VerifyStatus.sol",
+      "passed": true,
+      "observed": "0xdb9d3eb92cb722edfd2c8c443921bf5dbb62fbbc153472959ac382026de9f226"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": "0x2b06ad2b0e38ac0b553ce428dc17afff62857f511239049964ee11dc4480886b"
+    },
+    {
+      "check": "ERC7913LMSVerifier compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913LMSVerifier deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0x2d58205082fa2c89aed838b78827814652a29de769c805f1665ecf29c536ddf1",
+        "artifactKeccak256": "0x2d58205082fa2c89aed838b78827814652a29de769c805f1665ecf29c536ddf1"
+      }
+    },
+    {
+      "check": "PQAccount source hash: contracts/accounts/PQAccount.sol",
+      "passed": true,
+      "observed": "0x296adfafc9868abf215bc3e9ead65cd9590f58e866e0ce2183d72f71ba15de4f"
+    },
+    {
+      "check": "PQAccount source hash: contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": "0x2b06ad2b0e38ac0b553ce428dc17afff62857f511239049964ee11dc4480886b"
+    },
+    {
+      "check": "PQAccount compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "PQAccount deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0xa74b5adf2a7afcffed840fbfd62c40293f5b5e43541713d633389e468b3eddf8",
+        "artifactKeccak256": "0xa74b5adf2a7afcffed840fbfd62c40293f5b5e43541713d633389e468b3eddf8"
+      }
+    }
+  ],
+  "mismatches": 0,
+  "limits": [
+    "RPC provider and canonical-chain data are trusted; this is not a light client",
+    "Before/after checks require one relevant operation per examined block",
+    "Derived eth_call refusals are simulations; only separately checked minedRejections establish failed receipts",
+    "Runtime/source checks bind local artifacts and source hashes only; compiler/build integrity is trusted",
+    "LMS signer state, unseen signatures, Zama confidentiality and professional audit are not proved"
+  ]
+}

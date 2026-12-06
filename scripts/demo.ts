@@ -48,7 +48,7 @@ if (await publicClient.getChainId() !== chain.id) throw new Error('Unexpected ch
 const wallet = createWalletClient({ chain, transport: http(rpc, { timeout: 15_000, retryCount: 0 }), account: privateKeyToAccount(key as Hex) });
 if (process.argv.includes('--status')) {
   const [balance, blockNumber, pendingNonce] = await Promise.all([publicClient.getBalance({ address: wallet.account.address }), publicClient.getBlockNumber({ cacheTime: 0 }), publicClient.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' })]);
-  console.log(JSON.stringify({ address: wallet.account.address, balanceWei: balance.toString(), blockNumber: blockNumber.toString(), pendingNonce, gasPriceWei: (await publicClient.getGasPrice()).toString(), deploymentReceipt: (await import('node:fs')).existsSync('evidence/deployment-progress.json') ? await publicClient.getTransactionReceipt({ hash: JSON.parse(readFileSync('evidence/deployment-progress.json','utf8')).transactionHash }).then(r => ({ contractAddress:r.contractAddress, gasUsed:r.gasUsed.toString(), effectiveGasPrice:r.effectiveGasPrice.toString(), status:r.status })) : null }));
+  console.log(JSON.stringify({ address: wallet.account.address, balanceWei: balance.toString(), blockNumber: blockNumber.toString(), pendingNonce, gasPriceWei: (await publicClient.getGasPrice()).toString(), deploymentReceipt: (await import('node:fs')).existsSync('evidence/sepolia-deployment-progress.json') ? await publicClient.getTransactionReceipt({ hash: JSON.parse(readFileSync('evidence/sepolia-deployment-progress.json','utf8')).transactionHash }).then(r => ({ contractAddress:r.contractAddress, gasUsed:r.gasUsed.toString(), effectiveGasPrice:r.effectiveGasPrice.toString(), status:r.status })) : null }));
   process.exit(0);
 }
 if (live && process.argv.includes('--replay-proof')) {
@@ -134,7 +134,7 @@ async function deploy(name: string, args: readonly unknown[] = []): Promise<Addr
 }
 const reusedVerifier = process.argv.find(arg => arg.startsWith('--reuse-verifier='))?.split('=')[1] as Address | undefined;
 if (reusedVerifier && !deployments.ERC7913LMSVerifier) {
-  const receipt = await publicClient.getTransactionReceipt({ hash: JSON.parse(readFileSync('evidence/deployment-progress.json', 'utf8')).transactionHash });
+  const receipt = await publicClient.getTransactionReceipt({ hash: JSON.parse(readFileSync('evidence/sepolia-deployment-progress.json', 'utf8')).transactionHash });
   if (receipt.status !== 'success' || receipt.contractAddress?.toLowerCase() !== reusedVerifier.toLowerCase() || await publicClient.getCode({ address: reusedVerifier }) !== artifacts('ERC7913LMSVerifier').deployedBytecode.object) throw new Error('Reused verifier receipt or runtime mismatch');
   reserveFee(receipt.gasUsed, receipt.effectiveGasPrice);
   deployments.ERC7913LMSVerifier = { address: reusedVerifier, transactionHash: receipt.transactionHash, gasUsed: receipt.gasUsed.toString(), runtimeBytes: (artifacts('ERC7913LMSVerifier').deployedBytecode.object.length - 2) / 2 };
@@ -189,4 +189,6 @@ mkdirSync('evidence', { recursive: true });
 const path = live ? 'evidence/sepolia.json' : 'evidence/local.json';
 writeFileSync(path, JSON.stringify(manifest, (_, value: unknown) => typeof value === 'bigint' ? value.toString() : value, 2) + '\n');
 console.log(`Protected counter is 42. Evidence: ${path}`);
-console.log(`Independent check: ${live ? '' : 'LOCAL_RPC_URL=http://127.0.0.1:8547 '}python3 examiner/live.py ${path} ${live ? '--require-sepolia' : '--rpc-env LOCAL_RPC_URL'} --out ${path.replace('.json', '-examined.json')}`);
+console.log(`Independent check: python3 examiner/live.py ${path} ${live ? '--require-sepolia' : '--rpc-env LOCAL_RPC_URL'} --out ${path.replace('.json', '-examined.json')}`);
+
+if (!live) console.log('Use the same LOCAL_RPC_URL when running the examiner separately.');

@@ -3,9 +3,9 @@
   "scope": "independent transaction, digest, signature and state examination",
   "runtimeChecked": true,
   "chainId": 31337,
-  "transactionHash": "0xa21b9fd24b040996a5bee83054ed93ae865a1b88cd16ea029a791ed83662d862",
-  "blockNumber": 7,
-  "gasUsed": "301204",
+  "transactionHash": "0xeea6dc30bd4ed23ad31897711374eae0f64ac65ed3f2ae6d03ec315bca591b63",
+  "blockNumber": 4,
+  "gasUsed": "297139",
   "checks": [
     {
       "check": "RPC chain matches manifest",
@@ -15,7 +15,7 @@
     {
       "check": "independent EIP-712 digest matches",
       "passed": true,
-      "observed": "0x4b78ce613ce2f91b0beae9af2fd59c9e14b5fc43e5c5c764180aff77e17a7d36"
+      "observed": "0x04eadc79377846d737f1ac0280a3c2a81e311a9986abe4beeb4f6070b8fced32"
     },
     {
       "check": "independent LMS signature verification",
@@ -25,7 +25,7 @@
     {
       "check": "canonical receipt block",
       "passed": true,
-      "observed": "0x0c5a27427bfb762bca6b2f220f4a91c48d93dfbebdc11bdb02a7ab111dd7cc97"
+      "observed": "0xeef1efcc62f831b07d36e6e25e2156bf4e3a7e81fdea5b2ae0e65a46d5ddedf5"
     },
     {
       "check": "receipt succeeded",
@@ -35,7 +35,7 @@
     {
       "check": "transaction sent to account",
       "passed": true,
-      "observed": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9"
+      "observed": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
     },
     {
       "check": "transaction input exactly bound",
@@ -50,12 +50,12 @@
     {
       "check": "deadline valid at mined block",
       "passed": true,
-      "observed": 1796569875
+      "observed": 1796600042
     },
     {
       "check": "authorized verifier before action",
       "passed": true,
-      "observed": "0x000000000000000000000000cf7ed3acca5a467e9e704c703e8d87f634fb0fc9"
+      "observed": "0x0000000000000000000000005fbdb2315678afecb367f032d93f642f64180aa3"
     },
     {
       "check": "signer epoch before action",
@@ -95,7 +95,7 @@
     {
       "check": "authorized public key before action",
       "passed": true,
-      "observed": "0x0000000600000003eb061b0a5667971e8b46675632f19046fd526fafed71be5417d1823fee0dc832b46cab26ef95a0f70d2de3e57b1c3fd8"
+      "observed": "0x000000060000000359a8b977149d6f2d408692dca7bd0816eeffd7d84783f98415e0984f13b54f634b49029bda1287e4adff86ae5c67fd57"
     },
     {
       "check": "eth_call refusal: replay",
@@ -187,8 +187,8 @@
       "check": "ProtectedCounter deployed runtime equals local artifact",
       "passed": true,
       "observed": {
-        "deployedKeccak256": "0xab5a8e6fdb2e1b9f7f08cdc56a821cb909ed230ba077f2e57cf36ad09315fee3",
-        "artifactKeccak256": "0xab5a8e6fdb2e1b9f7f08cdc56a821cb909ed230ba077f2e57cf36ad09315fee3"
+        "deployedKeccak256": "0x17a3faff4fb1ca669d80c9682bfc7a072def85afb43e10e6406dab0b3745945b",
+        "artifactKeccak256": "0x17a3faff4fb1ca669d80c9682bfc7a072def85afb43e10e6406dab0b3745945b"
       }
     }
   ],
@@ -196,7 +196,7 @@
   "limits": [
     "RPC provider and canonical-chain data are trusted; this is not a light client",
     "Before/after checks require one relevant operation per examined block",
-    "eth_call refusals are simulations, not mined refusal receipts",
+    "Derived eth_call refusals are simulations; only separately checked minedRejections establish failed receipts",
     "Runtime/source checks bind local artifacts and source hashes only; compiler/build integrity is trusted",
     "LMS signer state, unseen signatures, Zama confidentiality and professional audit are not proved"
   ]

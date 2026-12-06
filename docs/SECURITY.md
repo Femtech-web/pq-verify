@@ -17,6 +17,8 @@ The adversary can control the relayer, reorder or withhold instructions, change 
 | Host Ethereum | Ordinary contract execution | Native relayer signature and chain consensus are not made post-quantum |
 | Zama | Isolated live encrypted update; exact public ACL/runtime/receipt checks and operator viewer decryption | Underlying proof/KMS/coprocessor cryptography and private plaintext are not independently established by public examination |
 
+The cryptographic core relies on the RFC 8554 assumptions for domain-separated SHA-256 message, chain and Merkle hashing, together with one-time leaf use. Account scope binding also relies on Ethereum Keccak-256 in EIP-712. These assumptions and finite implementation checks do not prove future cryptanalytic security.
+
 LMS must never sign different messages with the same one-time leaf. Account nonces reject repeated authorizations but do not solve that requirement. Even a rejected or unmined signature can expose a leaf; never reset state because a transaction failed. The software signer is not SP 800-208 compliant hardware. See [NIST SP 800-208](https://csrc.nist.gov/pubs/sp/800/208/final) and signer/README.md for precise operational limits.
 
 Do not use the deterministic Solidity test signer or public RFC example seeds for real accounts. They exist only to generate repeatable tests. The CLI creates fresh development keys from OS randomness and keeps them in ignored local directories. Do not copy a live LMS key directory, restore its old state, or use the same seed in two signer instances.

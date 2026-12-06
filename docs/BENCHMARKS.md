@@ -52,3 +52,7 @@ One observed generator run used Node v23.5.0: 5,494.48 ms total public-key/tree 
 ## Still unmeasured
 
 Equivalent full Safe/account authorization, mandatory one-time-key rotation, deployment receipts under the actual fork, Philogy failure-path gas, and Zama overhead are not measured by this baseline. The reference account's measured execution is documented separately. Completing those comparisons requires equivalent policies and real operations on both sides. No headline speedup ratio for complete accounts follows from this file.
+
+## Reference-account rotation measurement
+
+The complete local reproduction additionally replaced the account's signer with a fresh H10/W4 key and proved a subsequent authorized state change from that new key. The rotation used **265,940 total transaction gas** on the local Cancun chain; raw receipt evidence is in evidence/local-rotation.json, with independent examination alongside it. This does not establish a Sepolia rotation cost or a comparison against Philogy's Safe key-rotation flow.

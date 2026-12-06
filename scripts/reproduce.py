@@ -8,7 +8,7 @@ import urllib.request
 
 root = Path(__file__).resolve().parents[1]
 env = dict(os.environ, LOCAL_RPC_URL='http://127.0.0.1:8548')
-chain = subprocess.Popen(['anvil', '--host', '127.0.0.1', '--port', '8548', '--chain-id', '31337', '--hardfork', 'cancun', '--silent'], cwd=root)
+chain = subprocess.Popen(['anvil', '--host', '127.0.0.1', '--port', '8548', '--chain-id', '31337', '--hardfork', 'cancun', '--silent'], cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:
     for _ in range(100):
         if chain.poll() is not None:
