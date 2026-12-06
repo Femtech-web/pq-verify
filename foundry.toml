@@ -1,0 +1,24 @@
+[profile.default]
+src = "contracts"
+test = "test"
+script = "scripts"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.28"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 10000
+bytecode_hash = "none"
+cbor_metadata = false
+fs_permissions = [{ access = "read", path = "test/vectors" }]
+gas_limit = 500000000
+
+[profile.default.fuzz]
+runs = 512
+seed = "0x7061766572696679"
+
+[profile.ci.fuzz]
+runs = 4096
+
+[fmt]
+line_length = 120
