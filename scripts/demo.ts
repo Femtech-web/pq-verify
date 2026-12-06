@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFile
 import { resolve } from 'node:path';
 import { accountAbi, authorizationDigest, prepareAuthorization, signDigest, verifyOnchain } from '../src/index.js';
 
+let stage = 'configuration';
 // Report a short reason without exposing credential-bearing URLs or keys.
 function safeFailure(error: unknown) {
   const details = error as { shortMessage?: string; message?: string };
@@ -15,7 +16,11 @@ function safeFailure(error: unknown) {
     if (secret) reason = reason.replaceAll(secret, '[redacted]');
   }
   reason = reason.replace(/https?:\/\/[^\s]+/g, '[RPC endpoint]');
-  console.error('Demo failed: ' + reason.slice(0, 220));
+  const cause = error as { details?: string; cause?: { details?: string; shortMessage?: string } };
+  let extra = (cause.details ?? cause.cause?.details ?? cause.cause?.shortMessage ?? '').split('\n')[0];
+  for (const secret of [process.env.SEPOLIA_PRIVATE_KEY, process.env.SEPOLIA_RPC_URL]) if (secret) extra = extra.replaceAll(secret, '[redacted]');
+  extra = extra.replace(/https?:\/\/[^\s]+/g, '[RPC endpoint]');
+  console.error('Demo failed at ' + stage + ': ' + reason.slice(0, 160) + ' ' + extra.slice(0, 180));
   process.exit(1);
 }
 process.on('uncaughtException', safeFailure);
@@ -44,6 +49,29 @@ const wallet = createWalletClient({ chain, transport: http(rpc, { timeout: 15_00
 if (process.argv.includes('--status')) {
   const [balance, blockNumber, pendingNonce] = await Promise.all([publicClient.getBalance({ address: wallet.account.address }), publicClient.getBlockNumber({ cacheTime: 0 }), publicClient.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' })]);
   console.log(JSON.stringify({ address: wallet.account.address, balanceWei: balance.toString(), blockNumber: blockNumber.toString(), pendingNonce, gasPriceWei: (await publicClient.getGasPrice()).toString(), deploymentReceipt: (await import('node:fs')).existsSync('evidence/deployment-progress.json') ? await publicClient.getTransactionReceipt({ hash: JSON.parse(readFileSync('evidence/deployment-progress.json','utf8')).transactionHash }).then(r => ({ contractAddress:r.contractAddress, gasUsed:r.gasUsed.toString(), effectiveGasPrice:r.effectiveGasPrice.toString(), status:r.status })) : null }));
+  process.exit(0);
+}
+if (live && process.argv.includes('--replay-proof')) {
+  stage = 'mined replay refusal';
+  const m = JSON.parse(readFileSync('evidence/sepolia.json', 'utf8')) as {
+    account: Address; target: Address; value: string; data: Hex; nonce: string; deadline: string; signature: Hex;
+    minedRejections?: { name: string; transactionHash: Hex; expectedError: Hex }[];
+  };
+  if (m.minedRejections?.length) throw new Error('Mined replay proof already recorded');
+  const input = encodeFunctionData({ abi: accountAbi, functionName: 'execute', args: [m.target, BigInt(m.value), m.data, BigInt(m.nonce), BigInt(m.deadline), m.signature] });
+  const nonceBefore = await publicClient.readContract({ address: m.account, abi: accountAbi, functionName: 'nonce' });
+  if (nonceBefore <= BigInt(m.nonce)) throw new Error('Original action has not consumed its nonce');
+  const gas = 250_000n, gasPrice = await publicClient.getGasPrice();
+  if (gas * gasPrice > 1_000_000_000_000_000n) throw new Error('Replay proof exceeds 0.001 testnet ETH fee cap');
+  const hash = await wallet.sendTransaction({ to: m.account, data: input, gas, gasPrice });
+  console.log('Replay submitted: ' + hash);
+  const receipt = await publicClient.waitForTransactionReceipt({ hash });
+  const nonceAfter = await publicClient.readContract({ address: m.account, abi: accountAbi, functionName: 'nonce' });
+  if (receipt.status !== 'reverted' || nonceAfter !== nonceBefore) throw new Error('Replay unexpectedly changed authorization state');
+  m.minedRejections = [{ name: 'replay', transactionHash: hash, expectedError: '0x756688fe' }];
+  writeFileSync('evidence/sepolia.json', JSON.stringify(m, null, 2) + '\n');
+  writeFileSync('evidence/sepolia-replay.json', JSON.stringify({ transactionHash: hash, status: receipt.status, gasUsed: receipt.gasUsed.toString(), nonceBefore: nonceBefore.toString(), nonceAfter: nonceAfter.toString(), input }, null, 2) + '\n');
+  console.log('Mined replay refused; nonce unchanged; gas ' + receipt.gasUsed);
   process.exit(0);
 }
 const binary = resolve('signer/pq-lms');
@@ -118,23 +146,30 @@ const account = await deploy('PQAccount', [verifier, keyInfo.publicKey, 0n]);
 const target = await deploy('ProtectedCounter', [account]);
 const counterAbi = parseAbi(['function setNumber(uint256)', 'function number() view returns (uint256)']);
 const data = encodeFunctionData({ abi: counterAbi, functionName: 'setNumber', args: [42n] });
+stage = 'read latest block';
 const latest = await publicClient.getBlock();
+stage = 'prepare authorization';
 const a = await prepareAuthorization(publicClient, account, { target, value: 0n, data, deadline: latest.timestamp + 3600n });
 const digest = authorizationDigest(a);
+stage = 'compare digest';
 const contractDigest = await publicClient.readContract({ address: account, abi: accountAbi, functionName: 'authorizationDigest', args: [target, 0n, data, a.nonce, a.deadline] });
 if (digest !== contractDigest) throw new Error('SDK / Solidity digest mismatch');
 const signingStart = performance.now();
 const signature = signDigest(binary, keyDirectory, digest);
 const signingMs = performance.now() - signingStart;
+stage = 'verify signature';
 if (!await verifyOnchain(publicClient, verifier, keyInfo.publicKey, digest, signature)) throw new Error('Preflight verification failed');
 const getter = encodeFunctionData({ abi: counterAbi, functionName: 'number' });
+stage = 'read target before';
 const before = (await publicClient.call({ to: target, data: getter })).data;
 const executeData = encodeFunctionData({ abi: accountAbi, functionName: 'execute', args: [target, 0n, data, a.nonce, a.deadline, signature] });
+stage = 'estimate action';
 const estimatedGas = await publicClient.estimateGas({ account: wallet.account.address, to: account, data: executeData });
 if (estimatedGas > 2_000_000n) throw new Error('Action exceeds gas bound');
 const actionGasPrice = await publicClient.getGasPrice();
 if (actionGasPrice > 100_000_000_000n) throw new Error('Action exceeds gas-price bound');
 reserveFee(estimatedGas, actionGasPrice);
+stage = 'send action';
 const hash = await wallet.sendTransaction({ to: account, data: executeData, gas: estimatedGas, gasPrice: actionGasPrice });
 state.actionHash = hash;
 saveState();
@@ -147,7 +182,7 @@ const manifest = { ...a, publicKey: keyInfo.publicKey, signature, digest, transa
   environment: { network: live ? 'sepolia' : 'local-anvil', compiler: '0.8.28', evmVersion: 'cancun', optimizerRuns: 10000,
     sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
     dirty: execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim().length !== 0 },
-  measurements: { keyGenerationMs, signingMs, signatureBytes: (signature.length - 2) / 2, publicKeyBytes: 56,
+  measurements: { keyPreparationMs: keyGenerationMs, signingMs, signatureBytes: (signature.length - 2) / 2, publicKeyBytes: 56,
     fullAuthorizationGas: receipt.gasUsed, executeCalldataBytes: (executeData.length - 2) / 2,
     calldataGasEip2028: [...Buffer.from(executeData.slice(2), 'hex')].reduce((sum, byte) => sum + (byte === 0 ? 4 : 16), 0) },
 };

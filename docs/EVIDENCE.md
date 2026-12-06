@@ -1,6 +1,28 @@
 # Evidence and milestone gates
 
-Date: December 6, 2026. This repository is separate from Bedrock and active Zama projects. No public publishing or mainnet activity has occurred.
+Date: December 6, 2026. This repository is separate from Bedrock and active Zama projects. No public publishing or mainnet activity has occurred. Live operations use only the configured testnet relayer and bounded testnet fees.
+
+## Demonstrated on Ethereum Sepolia
+
+The standardized H10/W4 LMS authorization changed the protected counter from 0 to 42 on chain ID 11155111. [Successful action](https://sepolia.etherscan.io/tx/0xea8e2881e026bc6721df0add54ffba4723273d7097c337f0f38a717d2a9cdde5): block 12,283,235, **472,002 total gas**. The same public signature was then deliberately replayed: [mined reverted receipt](https://sepolia.etherscan.io/tx/0x4b72ca87f98f444d5ac4befb3bfd612a0f51ee35fa5e6241bc7359c36a3ecfbf), **197,528 gas**, account nonce unchanged. Modified-instruction refusals are separately reproduced through historical `eth_call` simulations, not mislabeled as mined failures.
+
+The independent examiner passes **48 checks with zero mismatches**, including raw digest/signature verification, canonical receipts, historical key/nonce/target state, derived refusals, the actual replay receipt, and source/settings/runtime comparisons. It trusts the RPC and local compiler; it is not a consensus client or professional audit.
+
+| Component | Address | Actual deployment gas |
+| --- | --- | ---: |
+| LMS ERC-7913 verifier | `0xbc85baed7912ecabc44eb8c2ec1b66a61b1a4ac4` | 3,961,492 |
+| Reference account | `0xe5fd877b8004e4dbb970aab4eea04d7df0365470` | 7,550,564 |
+| Protected counter | `0x92005bb6a758fe95a3bce6aa80336bc3139b9515` | 717,874 |
+
+The compiler targets Cancun bytecode, while the actual Sepolia runtime uses newer gas rules. [Ethereum Foundation reports Glamsterdam active on Sepolia since October 6, 2026](https://blog.ethereum.org/2026/12/01/glamsterdam-hoodi-reschedule). This explains why local Cancun deployment figures are not current Sepolia costs. No equivalent-fork competitor speedup is inferred from these different environments.
+
+Raw evidence: `evidence/sepolia.json`, `evidence/sepolia-replay.json`, `evidence/sepolia-examined.json`. Private signing material is excluded. The resumed run measured about 265 ms public-key loading/tree preparation and 179 ms CLI signing; it did not measure fresh entropy generation in that successful resumed attempt. Signature: 2,508 bytes; key: 56 bytes; action calldata: 2,852 bytes. Exact measurements and source commit/dirty state are preserved in the JSON.
+
+```sh
+python3 examiner/live.py evidence/sepolia.json --env-file .env --require-sepolia --check-runtime --out evidence/sepolia-examined.json
+# If the local Python install lacks trusted CA configuration:
+python3 examiner/live.py evidence/sepolia.json --env-file .env --ca-file /etc/ssl/cert.pem --require-sepolia --check-runtime --out evidence/sepolia-examined.json
+```
 
 ## Demonstrated locally
 
@@ -43,13 +65,13 @@ Raw output: `evidence/lms-gas.json`. Smaller signatures can require considerably
 | 1 Discovery | Bedrock source located and attributed; roadmap and standards checked; competitor research recorded in DISCOVERY.md |
 | 2 LMS/HSS core | Local acceptance suite passes; broader H25 and full HSS combination coverage remain limitations |
 | 3 Ethereum account | Local authorization, rejection and migration tests pass; full local signed-action receipt independently examined |
-| 4 Signer/tooling | Local signer and SDK action work; signer concurrency/crash regression results recorded in signer/README.md when complete |
-| 5 Sepolia proof | Not deployed: no Sepolia endpoint or dedicated funded relayer configured in this environment |
-| 6 Zama example | Not implemented; gated on the real plain Sepolia proof; active apps unchanged |
+| 4 Signer/tooling | Passed: durable signer, 16 top-level Go race tests, 4 independent RFC signatures and 2 re-derived keys, typed SDK and CLI |
+| 5 Sepolia proof | Passed: real protected action, mined replay refusal, 48 independent receipt/state/runtime checks |
+| 6 Zama example | Isolated FHE example passes 9 local mock tests; live proof pending; active apps unchanged |
 | 7 Independent review/benchmarks | Separate AI examiner and initial costs exist; professional audit, full analysis and fair competitor benchmark remain outstanding |
 | 8 Developer publication | Initial docs and reproduction command exist; final publication and complete acceptance remain outstanding |
 
-The strongest December 7 update remains a real Sepolia authorized state change with reproducible refusals. It is not yet demonstrated here. If no live configuration becomes available, the credible update is the local standardized verification/account result with its actual limitations.
+The strongest December 7 update remains a real Sepolia authorized state change with reproducible refusals. That central milestone is now demonstrated here. The Zama and additional algorithm results must retain their separately documented tested/pending status.
 
 ## Live proof procedure
 

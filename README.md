@@ -4,7 +4,9 @@ Experimental post-quantum signature verification and application authorization f
 
 Think of the verifier as checking a special stamp. The account also checks the destination, instruction, expiry date and sequence number before acting. Neither component replaces Ethereum's native transaction signatures or makes the host blockchain quantum-resistant.
 
-**No professional security audit. Development and testnet use only.** Current evidence and remaining gates are in [docs/EVIDENCE.md](docs/EVIDENCE.md). There is no Sepolia or Zama deployment claim until actual receipts and examination results are recorded there.
+**No professional security audit. Development and testnet use only.** Current evidence and remaining gates are in [docs/EVIDENCE.md](docs/EVIDENCE.md). The LMS Sepolia action and a mined replay refusal are recorded and independently examined. The isolated Zama example has passing local tests; its live result is tracked separately.
+
+The first live proof is [this Sepolia action](https://sepolia.etherscan.io/tx/0xea8e2881e026bc6721df0add54ffba4723273d7097c337f0f38a717d2a9cdde5): a real LMS authorization changed the protected counter from 0 to 42, using 472,002 gas. An independent examiner passes 48 checks including deployed source/runtime checks and a [mined replay refusal](https://sepolia.etherscan.io/tx/0x4b72ca87f98f444d5ac4befb3bfd612a0f51ee35fa5e6241bc7359c36a3ecfbf). ML-DSA has been assessed and compiled as a candidate, but its prepared-key registration and integration tests remain pending; see [docs/MLDSA.md](docs/MLDSA.md).
 
 ## Reproduce locally
 

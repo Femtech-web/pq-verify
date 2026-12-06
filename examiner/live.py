@@ -8,6 +8,8 @@ No private keys, signing, or transaction submission are supported.
 import argparse
 import json
 import os
+import ssl
+import sys
 import subprocess
 import urllib.error
 import urllib.request
@@ -40,7 +42,7 @@ def address(value):
 
 def keccak(data):
     # A primitive only; project ABI/digest/signature libraries are not imported.
-    return raw(subprocess.check_output(["cast", "keccak", hx(data)], text=True).strip())
+    return raw(subprocess.check_output(["cast", "keccak"], input=hx(data), text=True).strip())
 
 
 def selector(name):
@@ -76,12 +78,58 @@ class RpcError(Exception):
         self.error = error
 
 
+def tls_context(ca_file=None, use_certifi=False):
+    """Keep certificate and hostname verification mandatory.
+
+    Some python.org macOS installs have no configured OpenSSL CA bundle.
+    In that case use certifi's maintained Mozilla roots, if installed.
+    A caller may explicitly select a trusted CA file; SSL_CERT_FILE also
+    remains supported by Python's default-context behavior.
+    """
+    context = ssl.create_default_context(cafile=ca_file)
+    if use_certifi or (ca_file is None and context.cert_store_stats()["x509_ca"] == 0):
+        try:
+            import certifi
+        except ImportError as error:
+            raise ValueError("No trusted CA bundle found; provide --ca-file or install certifi") from error
+        context.load_verify_locations(cafile=certifi.where())
+    if context.verify_mode != ssl.CERT_REQUIRED or not context.check_hostname:
+        raise ValueError("TLS verification must remain enabled")
+    return context
+
+
+def read_rpc_env_file(path, variable):
+    """Read only the named RPC variable, without shell evaluation or exports.
+
+    Supports ordinary KEY=value and single/double quoted values. No shell
+    interpolation or escaped multiline dotenv values are interpreted.
+    """
+    with path.open(encoding="utf-8-sig") as source:
+        for line in source:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            name, separator, value = line.removeprefix("export ").partition("=")
+            if not separator or name.strip() != variable:
+                continue
+            value = value.strip()
+            if value[:1] in ("'", '"'):
+                quote = value[0]
+                end = value.find(quote, 1)
+                if end < 0 or (value[end + 1:].strip() and not value[end + 1:].lstrip().startswith("#")):
+                    raise ValueError("Unsupported quoted RPC environment value")
+                return value[1:end]
+            return value.split(" #", 1)[0].strip()
+    return None
+
+
 class Rpc:
-    def __init__(self, url):
+    def __init__(self, url, ca_file=None, use_certifi=False):
         if not url or not url.startswith(("https://", "http://")):
             raise ValueError("set an HTTP(S) RPC URL through --rpc-env")
         self.url = url
         self.sequence = 0
+        self.tls_context = tls_context(ca_file, use_certifi)
 
     def call(self, method, params):
         self.sequence += 1
@@ -89,7 +137,7 @@ class Rpc:
             data=json.dumps({"jsonrpc": "2.0", "id": self.sequence, "method": method, "params": params}).encode(),
             headers={"Content-Type": "application/json"})
         try:
-            response = urllib.request.urlopen(request, timeout=30)
+            response = urllib.request.urlopen(request, timeout=30, context=self.tls_context)
         except urllib.error.HTTPError as error:
             response = error
         document = json.load(response)
@@ -143,6 +191,65 @@ def examine_runtime(m, rpc, block_tag, check):
         observed = raw(rpc.call("eth_getCode", [deployed_address, block_tag]))
         check(name + " deployed runtime equals local artifact", observed == bytes(expected),
               {"deployedKeccak256": hx(keccak(observed)), "artifactKeccak256": hx(keccak(bytes(expected)))})
+
+
+def revert_data(error):
+    """Accept only explicit revert data, never a transport-error message."""
+    data = error.error.get("data")
+    if isinstance(data, dict):
+        data = data.get("data")
+    return data if isinstance(data, str) else None
+
+
+def examine_mined_rejections(m, rpc, successful_block, check):
+    rejections = m.get("minedRejections", [])
+    if not isinstance(rejections, list):
+        raise ValueError("minedRejections must be an array")
+    original_input = execute_calldata(m)
+    known_error = hx(selector("InvalidNonce()"))
+    for index, refusal in enumerate(rejections):
+        label = "mined replay " + str(index + 1)
+        supported = (isinstance(refusal, dict) and refusal.get("name") == "replay"
+                     and isinstance(refusal.get("expectedError"), str)
+                     and refusal["expectedError"].lower() == known_error)
+        check(label + " declared refusal is supported InvalidNonce replay", supported)
+        if not supported:
+            continue
+        transaction_hash = refusal["transactionHash"]
+        if len(raw(transaction_hash)) != 32:
+            raise ValueError("Expected a 32-byte rejected transaction hash")
+        receipt = rpc.call("eth_getTransactionReceipt", [transaction_hash])
+        transaction = rpc.call("eth_getTransactionByHash", [transaction_hash])
+        if receipt is None or transaction is None:
+            raise ValueError("Mined rejection transaction or receipt is missing")
+        block_number = int(receipt["blockNumber"], 16)
+        block = rpc.call("eth_getBlockByNumber", [hex(block_number), False])
+        if block is None:
+            raise ValueError("Mined rejection block is missing")
+        check(label + " transaction and receipt hashes match", receipt["transactionHash"].lower() == transaction_hash.lower()
+              and transaction["hash"].lower() == transaction_hash.lower())
+        check(label + " canonical block", block["hash"] == receipt["blockHash"]
+              and transaction["blockHash"] == receipt["blockHash"], receipt["blockHash"])
+        check(label + " follows accepted action block", block_number > successful_block, block_number)
+        check(label + " receipt failed", int(receipt["status"], 16) == 0, receipt["status"])
+        check(label + " targets the same account", (transaction.get("to") or "").lower() == m["account"].lower(), transaction["to"])
+        check(label + " input exactly replays original authorization", raw(transaction["input"]) == original_input)
+        check(label + " outer transaction value is zero", int(transaction["value"], 16) == 0, transaction["value"])
+        check(label + " gas used does not exceed transaction limit", int(receipt["gasUsed"], 16) <= int(transaction["gas"], 16), receipt["gasUsed"])
+        parent_block = hex(block_number - 1)
+        getter = hx(selector("nonce()"))
+        before = rpc.call("eth_call", [{"to": m["account"], "data": getter}, parent_block])
+        after = rpc.call("eth_call", [{"to": m["account"], "data": getter}, hex(block_number)])
+        check(label + " account nonce is unchanged", len(raw(before)) == 32 and raw(before) == raw(after), {"before": before, "after": after})
+        check(label + " original authorization nonce was already consumed", int(before, 16) > int(m["nonce"]), int(before, 16))
+        try:
+            observed = rpc.call("eth_call", [{"from": transaction["from"], "to": m["account"],
+                "data": hx(original_input), "value": "0x0", "gas": transaction["gas"]}, parent_block])
+            check(label + " parent-block replay refuses with InvalidNonce", False, observed)
+        except RpcError as error:
+            data = revert_data(error)
+            check(label + " parent-block replay refuses with InvalidNonce", isinstance(data, str)
+                  and data.lower() == known_error, data)
 
 
 def examine(m, rpc, require_sepolia=False, check_runtime=False):
@@ -217,13 +324,11 @@ def examine(m, rpc, require_sepolia=False, check_runtime=False):
             observed = rpc.call("eth_call", [refusal["call"], block_tag])
             check("eth_call refusal: " + refusal["name"], False, observed)
         except RpcError as error:
-            data = error.error.get("data")
-            # Provider-specific nested errors require explicit support; no
-            # generic RPC/network failure is treated as an authorization refusal.
-            if isinstance(data, dict):
-                data = data.get("data")
+            # No generic RPC/network failure is an authorization refusal.
+            data = revert_data(error)
             matches = isinstance(data, str) and data.startswith(refusal["expectedError"])
             check("eth_call refusal: " + refusal["name"], matches, data)
+    examine_mined_rejections(m, rpc, block_number, check)
     if check_runtime:
         examine_runtime(m, rpc, at_block, check)
     return {"schemaVersion": 1, "scope": "independent transaction, digest, signature and state examination",
@@ -233,7 +338,7 @@ def examine(m, rpc, require_sepolia=False, check_runtime=False):
             "mismatches": sum(not item["passed"] for item in checks),
             "limits": ["RPC provider and canonical-chain data are trusted; this is not a light client",
                        "Before/after checks require one relevant operation per examined block",
-                       "eth_call refusals are simulations, not mined refusal receipts",
+                       "Derived eth_call refusals are simulations; only separately checked minedRejections establish failed receipts",
                        "Runtime/source checks bind local artifacts and source hashes only; compiler/build integrity is trusted" if check_runtime else "Runtime bytecode/source equivalence was not requested",
                        "LMS signer state, unseen signatures, Zama confidentiality and professional audit are not proved"]}
 
@@ -242,11 +347,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--rpc-env", default="SEPOLIA_RPC_URL")
+    parser.add_argument("--env-file", type=Path, help="read only the selected RPC variable if absent from the environment")
+    parser.add_argument("--ca-file", type=Path, help="explicit trusted PEM CA bundle; TLS verification remains enabled")
+    parser.add_argument("--use-certifi", action="store_true", help="add certifi's maintained Mozilla CA roots")
     parser.add_argument("--require-sepolia", action="store_true")
     parser.add_argument("--check-runtime", action="store_true", help="compare canonical demo runtimes with local Forge artifacts and source hashes")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    report = examine(json.loads(args.manifest.read_text()), Rpc(os.environ.get(args.rpc_env)), args.require_sepolia, args.check_runtime)
+    rpc_url = os.environ.get(args.rpc_env)
+    if not rpc_url and args.env_file:
+        rpc_url = read_rpc_env_file(args.env_file, args.rpc_env)
+    rpc = Rpc(rpc_url, args.ca_file, args.use_certifi)
+    report = examine(json.loads(args.manifest.read_text()), rpc, args.require_sepolia, args.check_runtime)
     encoded = json.dumps(report, indent=2) + "\n"
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -256,4 +368,15 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except urllib.error.URLError as error:
+        if isinstance(error.reason, ssl.SSLCertVerificationError):
+            print("Examiner failed: TLS certificate verification failed. Select a trusted --ca-file or use --use-certifi; verification was not disabled.", file=sys.stderr)
+        else:
+            print("Examiner failed: RPC transport request did not complete. No success evidence was produced.", file=sys.stderr)
+        raise SystemExit(2)
+    except (OSError, ValueError, RpcError, subprocess.CalledProcessError):
+        # Provider errors can contain credential-bearing endpoint details.
+        print("Examiner failed: RPC/evidence/artifact validation did not complete. Check local configuration and historical RPC support. No success evidence was produced.", file=sys.stderr)
+        raise SystemExit(2)

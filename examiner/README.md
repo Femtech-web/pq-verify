@@ -21,7 +21,15 @@ The fixture check requires all four pinned input corpora, rejects missing or sub
 python3 examiner/live.py evidence/sepolia.json --require-sepolia --check-runtime --out evidence/examined-sepolia.json
 ```
 
-The endpoint is read from `SEPOLIA_RPC_URL`, or a variable selected with `--rpc-env`. Do not publish a credential-bearing RPC URL. For a local Anvil endpoint use `--rpc-env LOCAL_RPC_URL` and omit `--require-sepolia`.
+The endpoint is read from `SEPOLIA_RPC_URL`, or a variable selected with `--rpc-env`. `--env-file .env` can read only that selected RPC value when it is absent from the process environment; other variables, including private keys, are not imported or exported. The parser performs no shell expansion.
+
+TLS certificate and hostname verification always remain enabled. Python's default trusted CA configuration and `SSL_CERT_FILE` are respected. On a Python installation with no configured CA roots, the tool loads certifi's maintained Mozilla roots if certifi is installed. You can explicitly add those roots with `--use-certifi` or select an administrator-approved PEM bundle with `--ca-file`. For the macOS system bundle used for the actual run:
+
+```sh
+python3 examiner/live.py evidence/sepolia.json --env-file .env --ca-file /etc/ssl/cert.pem --require-sepolia --check-runtime --out evidence/sepolia-examined.json
+```
+
+A certificate error is a failed examination, never permission to disable TLS verification. Do not publish a credential-bearing RPC URL. For a local Anvil endpoint use `--rpc-env LOCAL_RPC_URL` and omit `--require-sepolia`.
 
 The manifest must contain these fields; numeric quantities use decimal strings:
 
@@ -49,6 +57,22 @@ The manifest must contain these fields; numeric quantities use decimal strings:
 ```
 
 The examiner independently recomputes the digest and signature validity, reconstructs the account transaction calldata, checks the mined receipt and canonical block, reads the authorized verifier/public key, signer epoch and nonce before execution, and reads the resulting nonce, signer epoch and target state. Epoch must remain unchanged for ordinary actions and increase by one for an authorized signer rotation. It derives replay, changed-calldata, changed-target and changed-deadline attempts using the original signature and checks exact contract error selectors. Those refusals are `eth_call` simulations at pinned blocks; they are not mined failed transaction receipts. Other refusal calls can be supplied in a `rejections` array.
+
+A separately mined replay refusal can be included as optional evidence:
+
+```json
+{
+  "minedRejections": [
+    {
+      "name": "replay",
+      "transactionHash": "0x<failed replay transaction hash>",
+      "expectedError": "0x756688fe"
+    }
+  ]
+}
+```
+
+Only a replay with the known `InvalidNonce()` selector is supported. The checker fetches the failed transaction and receipt, checks canonical block placement after the accepted action, requires the exact original account calldata and zero transaction value, checks unchanged account nonce across the failed block, and reproduces `InvalidNonce()` at its parent block using the transaction's sender and gas limit. A generic transport/RPC error is not refusal evidence. A mined replay adds 12 checks; it does not turn the separately simulated modified-instruction cases into mined refusals.
 
 Historical state queries must be supported by the RPC. There must be only one relevant state-changing operation per examined block for the before/after comparisons to attribute the change precisely. An unavailable historical query fails instead of silently treating unsupported evidence as success.
 

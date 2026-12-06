@@ -1,0 +1,16 @@
+{
+  "repository": "https://github.com/Philogy/stupidly-simple-pq-signatures-solidity",
+  "commit": "0e6a37a13bb872163135a56ec34506532b3183b2",
+  "sourcePath": "src/Lamport.sol",
+  "localSource": "benchmarks/philogy/Lamport.sol",
+  "sourceSha256": "376921780b95ea890baf0e680957be0ba7051eecaadae922e59c70f9aae5a0cc",
+  "license": "MIT",
+  "copyright": "2026 Philippe Dumonet",
+  "licenseSha256": "7b9991b848c978f7e7281b44e0a651fdbf26b91a81449c276c8bdd36965d74dd",
+  "changesToUpstreamSource": "none",
+  "wrapper": "benchmarks/philogy/BenchPhilogyVerifier.sol",
+  "fixture": "test/vectors/philogy.json",
+  "fixtureSha256": "2f1637edd4fd1ec161392bdb2699c80a517112c3f611fa21f88c7271a23bc539",
+  "fixtureGenerator": "benchmarks/philogy/generate.mjs",
+  "fixtureScope": "32 distinct deterministic public test keys, one digest per key; same digests as existing LMS H10/W4 gas corpus; no real-account signing material"
+}

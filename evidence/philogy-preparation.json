@@ -1,0 +1,8 @@
+{
+  "node": "v23.5.0",
+  "samples": 32,
+  "preparationTotalMs": 5494.480165999999,
+  "signingWithCachedTreesTotalMs": 64.32979000000091,
+  "fixtureSha256": "2f1637edd4fd1ec161392bdb2699c80a517112c3f611fa21f88c7271a23bc539",
+  "note": "One local run; independent JavaScript TEST generator, cached-tree signing; not upstream CLI timings or hardware-wallet claims"
+}

@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "scope": "independent transaction, digest, signature and state examination",
+  "runtimeChecked": true,
   "chainId": 31337,
   "transactionHash": "0xa21b9fd24b040996a5bee83054ed93ae865a1b88cd16ea029a791ed83662d862",
   "blockNumber": 7,
@@ -115,6 +116,80 @@
       "check": "eth_call refusal: modified deadline",
       "passed": true,
       "observed": "0x8baa579f"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/adapters/ERC7913LMSVerifier.sol",
+      "passed": true,
+      "observed": "0x385ef088d3b90443fdaa73fb6745bf40cf115122210899e4358aa2741535cdd8"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/crypto/LMS.sol",
+      "passed": true,
+      "observed": "0xbd589e7f059fadb26846774df82f0fb420f5569dae35a967eb809b53b4517972"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/crypto/VerifyStatus.sol",
+      "passed": true,
+      "observed": "0xdb9d3eb92cb722edfd2c8c443921bf5dbb62fbbc153472959ac382026de9f226"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": "0x2b06ad2b0e38ac0b553ce428dc17afff62857f511239049964ee11dc4480886b"
+    },
+    {
+      "check": "ERC7913LMSVerifier compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913LMSVerifier deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0x2d58205082fa2c89aed838b78827814652a29de769c805f1665ecf29c536ddf1",
+        "artifactKeccak256": "0x2d58205082fa2c89aed838b78827814652a29de769c805f1665ecf29c536ddf1"
+      }
+    },
+    {
+      "check": "PQAccount source hash: contracts/accounts/PQAccount.sol",
+      "passed": true,
+      "observed": "0x296adfafc9868abf215bc3e9ead65cd9590f58e866e0ce2183d72f71ba15de4f"
+    },
+    {
+      "check": "PQAccount source hash: contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": "0x2b06ad2b0e38ac0b553ce428dc17afff62857f511239049964ee11dc4480886b"
+    },
+    {
+      "check": "PQAccount compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "PQAccount deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0xa74b5adf2a7afcffed840fbfd62c40293f5b5e43541713d633389e468b3eddf8",
+        "artifactKeccak256": "0xa74b5adf2a7afcffed840fbfd62c40293f5b5e43541713d633389e468b3eddf8"
+      }
+    },
+    {
+      "check": "ProtectedCounter source hash: contracts/examples/ProtectedCounter.sol",
+      "passed": true,
+      "observed": "0x9ac791b960f785dab154c8b8cc00b7eb5013ef862828e84668628f38da13b2ab"
+    },
+    {
+      "check": "ProtectedCounter compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ProtectedCounter deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0xab5a8e6fdb2e1b9f7f08cdc56a821cb909ed230ba077f2e57cf36ad09315fee3",
+        "artifactKeccak256": "0xab5a8e6fdb2e1b9f7f08cdc56a821cb909ed230ba077f2e57cf36ad09315fee3"
+      }
     }
   ],
   "mismatches": 0,
@@ -122,7 +197,7 @@
     "RPC provider and canonical-chain data are trusted; this is not a light client",
     "Before/after checks require one relevant operation per examined block",
     "eth_call refusals are simulations, not mined refusal receipts",
-    "Runtime bytecode/source equivalence is not established by this command",
+    "Runtime/source checks bind local artifacts and source hashes only; compiler/build integrity is trusted",
     "LMS signer state, unseen signatures, Zama confidentiality and professional audit are not proved"
   ]
 }

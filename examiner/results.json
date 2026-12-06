@@ -15,6 +15,7 @@
     "lmsgo/gas.json": "7c0cc9906c940a2f7f02cb089f14918670f2f43e2793e60d5c3cbc6f6fc8eec4",
     "lmsgo/tall.json": "807c5229577f55310fbe5b050000e20a4d84f3d38d51f89b394308e998d643aa",
     "lmsgo/vectors.json": "9597ed0e1ad7528891e02a0cd01d69c831dfda9e275939ef4cadfdff487bfa2e",
+    "philogy.json": "2f1637edd4fd1ec161392bdb2699c80a517112c3f611fa21f88c7271a23bc539",
     "rfc8554/vectors.json": "b4847e33e60d28d98ddef0c0c580dd889958b491499421da15bc026df1e99162"
   },
   "checks": 1087,
