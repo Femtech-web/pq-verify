@@ -3,7 +3,7 @@ import { createPublicClient, createWalletClient, encodeFunctionData, http, parse
 import { privateKeyToAccount } from 'viem/accounts';
 import { anvil, sepolia } from 'viem/chains';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { accountAbi, authorizationDigest, prepareAuthorization, signDigest, verifyOnchain } from '../src/index.js';
 
@@ -43,17 +43,32 @@ if (await publicClient.getChainId() !== chain.id) throw new Error('Unexpected ch
 const wallet = createWalletClient({ chain, transport: http(rpc, { timeout: 15_000, retryCount: 0 }), account: privateKeyToAccount(key as Hex) });
 if (process.argv.includes('--status')) {
   const [balance, blockNumber, pendingNonce] = await Promise.all([publicClient.getBalance({ address: wallet.account.address }), publicClient.getBlockNumber({ cacheTime: 0 }), publicClient.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' })]);
-  console.log(JSON.stringify({ address: wallet.account.address, balanceWei: balance.toString(), blockNumber: blockNumber.toString(), pendingNonce }));
+  console.log(JSON.stringify({ address: wallet.account.address, balanceWei: balance.toString(), blockNumber: blockNumber.toString(), pendingNonce, gasPriceWei: (await publicClient.getGasPrice()).toString(), deploymentReceipt: (await import('node:fs')).existsSync('evidence/deployment-progress.json') ? await publicClient.getTransactionReceipt({ hash: JSON.parse(readFileSync('evidence/deployment-progress.json','utf8')).transactionHash }).then(r => ({ contractAddress:r.contractAddress, gasUsed:r.gasUsed.toString(), effectiveGasPrice:r.effectiveGasPrice.toString(), status:r.status })) : null }));
   process.exit(0);
 }
 const binary = resolve('signer/pq-lms');
 mkdirSync('.secrets', { recursive: true, mode: 0o700 });
-const keyDirectory = mkdtempSync(resolve('.secrets/demo-'));
+interface Deployment { address?: Address; transactionHash: Hex; gasUsed?: string; runtimeBytes?: number }
+interface RunState { wallet: Address; keyDirectory: string; publicKey: Hex; deployments: Record<string, Deployment>; maximumFees: string; actionHash?: Hex }
+const statePath = resolve('.secrets/sepolia-demo.json');
+let state: RunState | undefined = live && existsSync(statePath) ? JSON.parse(readFileSync(statePath, 'utf8')) as RunState : undefined;
+if (state && state.wallet.toLowerCase() !== wallet.account.address.toLowerCase()) throw new Error('Saved run uses another relayer');
+if (state?.actionHash) throw new Error('Action already submitted; inspect saved receipt before another live run');
+const keyDirectory = state?.keyDirectory ?? mkdtempSync(resolve('.secrets/demo-'));
 const keyStart = performance.now();
-const keyInfo = JSON.parse(execFileSync(binary, ['keygen', '--dir', keyDirectory], { encoding: 'utf8' })) as { publicKey: Hex };
+const keyInfo = JSON.parse(execFileSync(binary, [state ? 'pubkey' : 'keygen', '--dir', keyDirectory], { encoding: 'utf8' })) as { publicKey: Hex };
 const keyGenerationMs = performance.now() - keyStart;
-const deployments: Record<string, unknown> = {};
-let maximumFees = 0n;
+if (state && state.publicKey !== keyInfo.publicKey) throw new Error('Saved signer does not match keystore');
+state ??= { wallet: wallet.account.address, keyDirectory, publicKey: keyInfo.publicKey, deployments: {}, maximumFees: '0' };
+const deployments = state.deployments;
+let maximumFees = BigInt(state.maximumFees);
+function saveState() {
+  if (!live) return;
+  state!.maximumFees = maximumFees.toString();
+  writeFileSync(statePath + '.tmp', JSON.stringify(state, null, 2) + '\n', { mode: 0o600 });
+  renameSync(statePath + '.tmp', statePath);
+}
+saveState();
 const totalFeeBound = 20_000_000_000_000_000n; // 0.02 testnet ETH across the complete demo.
 function reserveFee(gas: bigint, gasPrice: bigint) {
   maximumFees += gas * gasPrice;
@@ -62,20 +77,41 @@ function reserveFee(gas: bigint, gasPrice: bigint) {
 const artifacts = (name: string) => JSON.parse(readFileSync(`out/${name}.sol/${name}.json`, 'utf8')) as { abi: Abi; bytecode: { object: Hex }; deployedBytecode: { object: Hex } };
 async function deploy(name: string, args: readonly unknown[] = []): Promise<Address> {
   const artifact = artifacts(name);
+  const prior = deployments[name];
+  if (prior) {
+    const receipt = await publicClient.waitForTransactionReceipt({ hash: prior.transactionHash });
+    if (receipt.status !== 'success' || !receipt.contractAddress) throw new Error('Saved deployment failed');
+    prior.address = receipt.contractAddress; prior.gasUsed = receipt.gasUsed.toString(); prior.runtimeBytes = (artifact.deployedBytecode.object.length - 2) / 2;
+    saveState();
+    return receipt.contractAddress;
+  }
   const gasPrice = await publicClient.getGasPrice();
   const gas = await publicClient.estimateGas({ account: wallet.account.address,
     data: (await import('viem')).encodeDeployData({ abi: artifact.abi, bytecode: artifact.bytecode.object, args }) });
   // Explicit bounds prevent an unexpected estimate from consuming an unbounded testnet balance.
-  if (gas > 5_000_000n || gasPrice > 100_000_000_000n) throw new Error('Deployment exceeds gas/fee safety bound');
+  console.log(`${name}: estimate ${gas} gas at ${gasPrice} wei/gas`);
+  if (gas > 12_000_000n || gasPrice > 100_000_000_000n) throw new Error('Deployment exceeds gas/fee safety bound');
   reserveFee(gas, gasPrice);
+  saveState();
   const hash = await wallet.deployContract({ abi: artifact.abi, bytecode: artifact.bytecode.object, args, gas, gasPrice });
+  deployments[name] = { transactionHash: hash };
+  saveState();
   mkdirSync('evidence', { recursive: true });
   writeFileSync('evidence/deployment-progress.json', JSON.stringify({ network: live ? 'sepolia' : 'local', contract: name, transactionHash: hash, status: 'submitted' }, null, 2) + '\n');
   console.log(`${name}: submitted ${hash}`);
   const receipt = await publicClient.waitForTransactionReceipt({ hash });
   if (receipt.status !== 'success' || !receipt.contractAddress) throw new Error(`Deployment failed: ${name}`);
   deployments[name] = { address: receipt.contractAddress, transactionHash: hash, gasUsed: receipt.gasUsed.toString(), runtimeBytes: (artifact.deployedBytecode.object.length - 2) / 2 };
+  saveState();
   return receipt.contractAddress;
+}
+const reusedVerifier = process.argv.find(arg => arg.startsWith('--reuse-verifier='))?.split('=')[1] as Address | undefined;
+if (reusedVerifier && !deployments.ERC7913LMSVerifier) {
+  const receipt = await publicClient.getTransactionReceipt({ hash: JSON.parse(readFileSync('evidence/deployment-progress.json', 'utf8')).transactionHash });
+  if (receipt.status !== 'success' || receipt.contractAddress?.toLowerCase() !== reusedVerifier.toLowerCase() || await publicClient.getCode({ address: reusedVerifier }) !== artifacts('ERC7913LMSVerifier').deployedBytecode.object) throw new Error('Reused verifier receipt or runtime mismatch');
+  reserveFee(receipt.gasUsed, receipt.effectiveGasPrice);
+  deployments.ERC7913LMSVerifier = { address: reusedVerifier, transactionHash: receipt.transactionHash, gasUsed: receipt.gasUsed.toString(), runtimeBytes: (artifacts('ERC7913LMSVerifier').deployedBytecode.object.length - 2) / 2 };
+  saveState();
 }
 const verifier = await deploy('ERC7913LMSVerifier');
 const account = await deploy('PQAccount', [verifier, keyInfo.publicKey, 0n]);
@@ -100,6 +136,8 @@ const actionGasPrice = await publicClient.getGasPrice();
 if (actionGasPrice > 100_000_000_000n) throw new Error('Action exceeds gas-price bound');
 reserveFee(estimatedGas, actionGasPrice);
 const hash = await wallet.sendTransaction({ to: account, data: executeData, gas: estimatedGas, gasPrice: actionGasPrice });
+state.actionHash = hash;
+saveState();
 const receipt = await publicClient.waitForTransactionReceipt({ hash });
 if (receipt.status !== 'success') throw new Error('Protected action failed');
 const after = (await publicClient.call({ to: target, data: getter })).data;
