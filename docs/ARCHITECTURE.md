@@ -85,6 +85,28 @@ One directory on one local machine is the operational boundary. Full directory r
 
 ## Zama integration boundary
 
-This is the planned next integration, not an implemented or deployed component. After the Sepolia gate, create an isolated encrypted counter or allowance. `PQAccount` calls the application, so `msg.sender` at the FHE input conversion is the account, not the relayer. Input encryption and proof construction must use that actual caller context. Grant ciphertext permission to the application and a deliberately chosen decryption identity, not implicitly to the transaction relayer. Signing the ciphertext handle and proof bytes binds them but does not make the proof valid or grant decryption permission. No claim about FHE secrecy follows from the plain-counter tests.
+The implemented isolated example lives in `examples/zama`. The same Sepolia account calls `ConfidentialCounter.increment`; the target sees the account as `msg.sender`. Input encryption is bound to the counter and checksummed account address. The signed calldata binds the ciphertext handle and proof. The target rejects a consumed input handle, imports the input under FHEVM rules, performs encrypted addition and grants output access to itself plus one immutable viewer. The relayer receives no grant, and public decryption is disabled.
 
-The implementation must independently test caller binding, input-proof rejection, ciphertext reuse policy, ACL grants and denied decryption. Current evidence has no Zama result; no active Zama application is modified.
+```mermaid
+sequenceDiagram
+  participant O as Owner/client
+  participant R as Relayer
+  participant A as Existing PQAccount
+  participant C as ConfidentialCounter
+  participant Z as Zama FHEVM
+  participant V as Authorized viewer
+  O->>O: Encrypt input bound to counter and account
+  O->>O: Sign exact call with unique LMS leaf
+  O->>R: Signed public instruction and input proof
+  R->>A: Submit authorized call
+  A->>A: Verify scope/signature; advance nonce
+  A->>C: increment(handle,proof)
+  C->>C: Reject consumed input handle
+  C->>Z: Import input; encrypted addition
+  C->>Z: Grant contract and viewer access
+  V->>Z: Authorized user-decryption request
+  Z-->>V: Demo result 7
+  Note over R,Z: Relayer ACL denied; global public decryption disabled
+```
+
+Nine mock tests challenge caller/contract proof binding, malformed proofs, replay, modified actions, repeated ciphertext and decryption permissions. The live public examiner checks raw LMS authorization, receipts, historical state, exact constructor/runtime, input consumption, per-user ACLs, global public-decryption flag and refusal bytes. Viewer decryption is an operator observation, distinct from public examination; neither establishes the security of the FHE protocol itself. FHEVM can accept empty proof for an already permitted handle or zero; the demonstrated new input has a nonempty proof. No active Zama application is modified.

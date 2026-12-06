@@ -36,7 +36,7 @@ Initial local deployment receipts: verifier 575,866 gas / 2,429 runtime bytes; a
 
 ## Cryptographic and authorization checks
 
-`forge test` initially passes 35 tests across the RFC vectors, differential corpus, HSS adapter, parser/mutation fuzz properties, account authorization and gas suite. Six fuzz properties run 512 cases each with a pinned seed. Official Appendix F gives two complete HSS examples and four extracted LMS levels. The lms-go corpus contributes 371 differential cases (21 valid), a separate H20 corpus and 32 samples in each measured parameter set. These fixture verdicts originated in Bedrock; the fresh independent Python check is separate evidence.
+`forge test` passes 38 tests across the RFC vectors, differential corpus, HSS adapter, parser/mutation fuzz properties, account authorization and gas suite. Six fuzz properties run 512 cases each with a pinned seed. Official Appendix F gives two complete HSS examples and four extracted LMS levels. The lms-go corpus contributes 371 differential cases (21 valid), a separate H20 corpus and 32 samples in each measured parameter set. These fixture verdicts originated in Bedrock; the fresh independent Python check is separate evidence.
 
 `python3 examiner/check.py --out examiner/results.json`: 1,087 independent checks, zero mismatches. Four source corpora are SHA-256 pinned and the checker refuses missing or substituted input. `python3 examiner/mutations.py`: 7/7 deliberately broken mathematical rules detected. `python3 scripts/mutations.py`: 4/4 Solidity defects detected by existing acceptance tests. The latter mutates the actual implementation in temporary copies and requires named test failures; compiler/tool failures do not count as detection.
 
@@ -56,7 +56,7 @@ The SDK typechecks including its deployment script and tests, and its canonical 
 | H10 / W8 | 1,452 | 1,088,472 / 1,273,019 / 1,586,517 |
 | H15 / W4 | 2,668 | 159,405 / 177,699 / 192,895 |
 
-Raw output: `evidence/lms-gas.json`. Smaller signatures can require considerably more verification work. Philogy's published Safe flow has different cryptography, operation scope and EVM settings; no speedup claim or equivalent head-to-head benchmark is established. Rotation and failure-path transaction gas, equivalent competitor costs, and Zama overhead remain to measure.
+Raw output: `evidence/lms-gas.json`. Smaller signatures can require considerably more verification work. Philogy's published Safe flow has different cryptography, operation scope and EVM settings; no speedup claim or equivalent head-to-head benchmark is established. The mined Sepolia replay measures one failure path; other failure classes and equivalent full-account/rotation competitor costs remain to measure. The two Sepolia application totals cover different operations, so subtracting them is not an isolated Zama overhead measurement.
 
 ## Gate status
 
@@ -67,7 +67,7 @@ Raw output: `evidence/lms-gas.json`. Smaller signatures can require considerably
 | 3 Ethereum account | Local authorization, rejection and migration tests pass; full local signed-action receipt independently examined |
 | 4 Signer/tooling | Passed: durable signer, 16 top-level Go race tests, 4 independent RFC signatures and 2 re-derived keys, typed SDK and CLI |
 | 5 Sepolia proof | Passed: real protected action, mined replay refusal, 48 independent receipt/state/runtime checks |
-| 6 Zama example | Isolated FHE example passes 9 local mock tests; live proof pending; active apps unchanged |
+| 6 Zama example | Passed: isolated live encrypted update, viewer decryption, relayer denial, 100 public examiner checks; active apps unchanged |
 | 7 Independent review/benchmarks | Separate AI examiner and initial costs exist; professional audit, full analysis and fair competitor benchmark remain outstanding |
 | 8 Developer publication | Initial docs and reproduction command exist; final publication and complete acceptance remain outstanding |
 
@@ -84,3 +84,9 @@ python3 examiner/live.py evidence/sepolia.json --require-sepolia --out evidence/
 ```
 
 An actual passing run must record deployed addresses, source commit and dirty state, settings, signed public instruction, transaction hashes, gas and expected state. The independent examiner must pass against real historical RPC data. It trusts that RPC and does not prove consensus, unseen signing-state behavior or FHE confidentiality.
+
+## Live Zama proof and independent scope
+
+The same account authorized the [encrypted counter update](https://sepolia.etherscan.io/tx/0x1f23c7222c72dbe373b05bf066a08ebb133a15bc96807042a93a70b25378b71d), using 973,061 gas. The counter deployment used 4,332,352 gas. The operator's authorized viewer decrypted 7, and the relayer's SDK request was refused with an explicit ACL denial. Public examination passes 100 checks, including disabled global public decryption. The examiner proves public observations and code bindings, while the private decryption result remains an operator observation. It does not prove KMS/coprocessor cryptography, host consensus or professional audit.
+
+Raw results: `evidence/zama-sepolia.json`, `evidence/zama-sepolia-examined.json`, `evidence/zama-examiner-controls.json`. Full instructions and precise limits are in ZAMA.md; independent review is in FHE_REVIEW.md. The benchmark comparison is now freshly measured in BENCHMARKS.md: Philogy uses less bare verification execution gas, LMS uses less signature calldata. No full-account speedup claim is made.

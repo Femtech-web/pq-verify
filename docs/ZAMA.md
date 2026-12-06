@@ -1,9 +1,8 @@
 # Zama confidential counter example
 
-**Acceptance status:** the isolated contract compiles, nine FHEVM mock tests pass,
-and TypeScript checking passes. Live Sepolia execution is pending; only an
-`evidence/zama-sepolia.json` manifest with `status: complete` and independently
-checked receipts can establish the live milestone. A mock result is not live FHE.
+**Acceptance status:** live Sepolia operation passed. The selected viewer decrypted the result as 7; the relayer received an explicit ACL denial. The [protected encrypted update](https://sepolia.etherscan.io/tx/0x1f23c7222c72dbe373b05bf066a08ebb133a15bc96807042a93a70b25378b71d) used **973,061 gas**. The public examiner passes **100 checks with zero mismatches**, including exact creation/runtime code, historical authorization and state, viewer/relayer ACLs and disabled public decryption. Public checks do not independently establish private plaintext or the protocol's cryptographic security.
+
+The counter is `0x7D55994D9a98C291a09E74316B2d575551836A7F`; deployment used 4,332,352 gas. Nine mock tests and TypeScript checks also pass. A mock result alone is not live FHE evidence.
 
 **What we built**
 
@@ -157,3 +156,20 @@ Hardhat plugin, not presented as the newest general Zama SDK.
 See the official [encrypted-input guide](https://docs.zama.org/protocol/solidity-guides/smart-contract/inputs),
 [bound input test example](https://docs.zama.org/protocol/solidity-guides/getting-started/quick-start-tutorial/test_the_fhevm_contract),
 and [current SDK authentication guide](https://github.com/zama-ai/sdk/blob/main/docs/gitbook/src/guides/authentication.md).
+
+## Independently examine the public proof
+
+From the repository root after building both the main contracts and the example:
+
+```sh
+python3 examiner/zama.py evidence/zama-sepolia.json --env-file .env --out evidence/zama-sepolia-examined.json
+python3 examiner/zama_controls.py
+```
+
+Only an RPC URL is needed for the public examiner; it reads no private signing/viewer key. If Python lacks trusted CA configuration, add `--ca-file /etc/ssl/cert.pem` using a valid trusted bundle on your system. TLS verification remains enabled.
+
+The examiner checks the actual constructor bytes and arguments, known immutable values, compiler/source hashes and all runtime bytes. Hardhat normalizes exactly two relative imports in its ZamaConfig entry point; that specific transformation is reconstructed, while every other source byte remains checked. The direct ACL query also requires the result's global public-decryption flag to be false, separately from per-user grants. Four offline controls detect substituted account/viewer, corrupted runtime and changed local source.
+
+The live client records ACL observations at the successful action's exact block and validates the same recorded values. An earlier unpinned snapshot was inconsistent across RPC reads and was corrected; the independent historical query establishes the result. Six live negative cases are pinned simulations, including an explicit nested `InputAlreadyConsumed` error and input-verifier `InvalidSigner(address)` for the alternate caller context.
+
+FHEVM 0.11.1 can accept an empty proof for an already permitted handle or zero. This application still requires the PQ account and one-time input-handle policy; do not claim every possible signed update must contain a fresh nonempty proof. The demonstrated positive action does contain one. See [FHE_REVIEW.md](FHE_REVIEW.md) for independent review and limits.

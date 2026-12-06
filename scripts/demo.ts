@@ -78,7 +78,7 @@ const binary = resolve('signer/pq-lms');
 mkdirSync('.secrets', { recursive: true, mode: 0o700 });
 interface Deployment { address?: Address; transactionHash: Hex; gasUsed?: string; runtimeBytes?: number }
 interface RunState { wallet: Address; keyDirectory: string; publicKey: Hex; deployments: Record<string, Deployment>; maximumFees: string; actionHash?: Hex }
-const statePath = resolve('.secrets/sepolia-demo.json');
+const statePath = resolve(live ? '.secrets/sepolia-demo.json' : '.secrets/local-demo.json');
 let state: RunState | undefined = live && existsSync(statePath) ? JSON.parse(readFileSync(statePath, 'utf8')) as RunState : undefined;
 if (state && state.wallet.toLowerCase() !== wallet.account.address.toLowerCase()) throw new Error('Saved run uses another relayer');
 if (state?.actionHash) throw new Error('Action already submitted; inspect saved receipt before another live run');
@@ -91,7 +91,6 @@ state ??= { wallet: wallet.account.address, keyDirectory, publicKey: keyInfo.pub
 const deployments = state.deployments;
 let maximumFees = BigInt(state.maximumFees);
 function saveState() {
-  if (!live) return;
   state!.maximumFees = maximumFees.toString();
   writeFileSync(statePath + '.tmp', JSON.stringify(state, null, 2) + '\n', { mode: 0o600 });
   renameSync(statePath + '.tmp', statePath);
@@ -125,7 +124,7 @@ async function deploy(name: string, args: readonly unknown[] = []): Promise<Addr
   deployments[name] = { transactionHash: hash };
   saveState();
   mkdirSync('evidence', { recursive: true });
-  writeFileSync('evidence/deployment-progress.json', JSON.stringify({ network: live ? 'sepolia' : 'local', contract: name, transactionHash: hash, status: 'submitted' }, null, 2) + '\n');
+  writeFileSync(live ? 'evidence/sepolia-deployment-progress.json' : 'evidence/local-deployment-progress.json', JSON.stringify({ network: live ? 'sepolia' : 'local', contract: name, transactionHash: hash, status: 'submitted' }, null, 2) + '\n');
   console.log(`${name}: submitted ${hash}`);
   const receipt = await publicClient.waitForTransactionReceipt({ hash });
   if (receipt.status !== 'success' || !receipt.contractAddress) throw new Error(`Deployment failed: ${name}`);

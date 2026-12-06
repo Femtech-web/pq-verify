@@ -45,8 +45,8 @@ async function main() {
     readFileSync(join(root, ".secrets/sepolia-demo.json"), "utf8"),
   );
   const [relayer] = await ethers.getSigners();
-  const accountAddress: string = original.account;
-  const verifierAddress: string = original.verifier;
+  const accountAddress: string = ethers.getAddress(original.account);
+  const verifierAddress: string = ethers.getAddress(original.verifier);
   const publicKey: string = original.publicKey;
   if (
     accountAddress.toLowerCase() !==
@@ -80,7 +80,10 @@ async function main() {
     viewer.address.toLowerCase() !== viewerInfo.address.toLowerCase()
   )
     throw new Error("Viewer separation failed");
-  if (result.account && result.account !== accountAddress)
+  if (
+    result.account &&
+    String(result.account).toLowerCase() !== accountAddress.toLowerCase()
+  )
     throw new Error("Existing FHE evidence belongs to another account");
   if (result.viewer && result.viewer !== viewer.address)
     throw new Error("Existing FHE evidence belongs to another viewer");
@@ -127,6 +130,15 @@ async function main() {
     );
   result.sourceSha256 = sourceHashes;
   save();
+  async function waitForReceipt(hash: string) {
+    const until = Date.now() + 180_000;
+    while (Date.now() < until) {
+      const receipt = await ethers.provider.getTransactionReceipt(hash);
+      if (receipt) return receipt;
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+    throw new Error("Timed out waiting for the saved transaction receipt");
+  }
   async function send(
     label: string,
     request: { to?: string; data?: string; value?: bigint },
@@ -135,11 +147,7 @@ async function main() {
     const previous = receipts[label] as { transactionHash: string } | undefined;
     let receipt;
     if (previous?.transactionHash) {
-      receipt = await ethers.provider.waitForTransaction(
-        previous.transactionHash,
-        1,
-        180000,
-      );
+      receipt = await waitForReceipt(previous.transactionHash);
     } else {
       const estimated = await relayer.estimateGas(request);
       const gasLimit = (estimated * 12n + 9n) / 10n;
@@ -158,7 +166,7 @@ async function main() {
       });
       receipts[label] = { transactionHash: tx.hash, status: "pending" };
       save();
-      receipt = await tx.wait(1, 180000);
+      receipt = await waitForReceipt(tx.hash);
     }
     if (!receipt || receipt.status !== 1) throw new Error("Transaction failed");
     receipts[label] = {
@@ -257,6 +265,7 @@ async function main() {
     request: { to: string; data: string },
     expectedSelector: string,
   ) {
+    if (negatives.some((item) => item.name === label)) return;
     stage = label;
     let rejected = false;
     let selector: string | undefined;
@@ -352,21 +361,23 @@ async function main() {
       signatureError,
     );
   }
-  await send("AuthorizedEncryptedIncrement", {
+  const actionReceipt = await send("AuthorizedEncryptedIncrement", {
     to: accountAddress,
     data: encode(a),
   });
-  const handle: string = await counter.encryptedCount();
+  const observation = { blockTag: actionReceipt.blockNumber };
+  const handle: string = await counter.encryptedCount(observation);
   if (handle === ethers.ZeroHash) throw new Error("Uninitialized ciphertext");
   result.encryptedHandle = handle;
   result.acl = {
-    viewer: await counter.canDecrypt(viewer.address),
-    relayer: await counter.canDecrypt(relayer.address),
+    viewer: await counter.canDecrypt(viewer.address, observation),
+    relayer: await counter.canDecrypt(relayer.address, observation),
+    blockNumber: actionReceipt.blockNumber,
   };
   save();
   if (
-    !(await counter.canDecrypt(viewer.address)) ||
-    (await counter.canDecrypt(relayer.address))
+    !(result.acl as { viewer: boolean }).viewer ||
+    (result.acl as { relayer: boolean }).relayer
   )
     throw new Error("Unexpected decryption ACL");
   await denied(
@@ -453,6 +464,7 @@ async function main() {
       encoding: "utf8",
     }).trim().length > 0;
   delete result.failedStage;
+  delete result.failedReason;
   result.status = "complete";
   result.claims = {
     authorization: "real LMS signature through the existing Sepolia account",
@@ -476,12 +488,26 @@ async function main() {
     }),
   );
 }
-main().catch(() => {
+main().catch((error: unknown) => {
+  const failure = error as { message?: string; cause?: { message?: string } };
+  let reason = [failure?.message, failure?.cause?.message]
+    .filter(Boolean)
+    .join("; ")
+    .split("\n")[0];
+  for (const secret of [
+    process.env.SEPOLIA_PRIVATE_KEY,
+    process.env.SEPOLIA_RPC_URL,
+  ])
+    if (secret) reason = reason.replaceAll(secret, "[redacted]");
+  reason = reason
+    .replace(/https?:\/\/[^\s]+/g, "[service endpoint]")
+    .slice(0, 350);
+  result.failedReason = reason;
   result.status = "incomplete";
   result.failedStage = stage;
   save();
   console.error(
-    `Live FHE demonstration incomplete at stage: ${stage}. Check configuration/services; evidence records only observed outcomes.`,
+    `Live FHE demonstration incomplete at stage: ${stage}. ${reason}`,
   );
   process.exitCode = 1;
 });

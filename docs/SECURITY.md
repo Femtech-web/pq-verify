@@ -15,7 +15,7 @@ The adversary can control the relayer, reorder or withhold instructions, change 
 | Signing state | Process locking, serialized handle access, durable reservation, cached retries | Full rollback/cloned seed/malicious filesystem remain unsafe |
 | Successor signer | Rotation requires current signer authorization; epoch invalidates queued old instructions | No ownership proof; wrong key can lock account permanently |
 | Host Ethereum | Ordinary contract execution | Native relayer signature and chain consensus are not made post-quantum |
-| Zama | No integration result yet | No ciphertext/decryption security conclusion from this project yet |
+| Zama | Isolated live encrypted update; exact public ACL/runtime/receipt checks and operator viewer decryption | Underlying proof/KMS/coprocessor cryptography and private plaintext are not independently established by public examination |
 
 LMS must never sign different messages with the same one-time leaf. Account nonces reject repeated authorizations but do not solve that requirement. Even a rejected or unmined signature can expose a leaf; never reset state because a transaction failed. The software signer is not SP 800-208 compliant hardware. See [NIST SP 800-208](https://csrc.nist.gov/pubs/sp/800/208/final) and signer/README.md for precise operational limits.
 

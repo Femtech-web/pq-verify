@@ -22,7 +22,18 @@ try:
     else:
         raise RuntimeError('Local chain did not become ready')
     subprocess.run(['npm', 'run', 'demo:local'], cwd=root, env=env, check=True)
-    subprocess.run(['python3', 'examiner/live.py', 'evidence/local.json', '--rpc-env', 'LOCAL_RPC_URL', '--out', 'evidence/local-examined.json'], cwd=root, env=env, check=True)
+    def examine(name, runtime=False):
+        command = ['python3', 'examiner/live.py', 'evidence/' + name + '.json', '--rpc-env', 'LOCAL_RPC_URL', '--out', 'evidence/' + name + '-examined.json']
+        if runtime:
+            command.append('--check-runtime')
+        outcome = subprocess.run(command, cwd=root, env=env, check=True, capture_output=True, text=True)
+        import json
+        report = json.loads(outcome.stdout)
+        print(name + ': ' + str(len(report['checks'])) + ' examiner checks, ' + str(report['mismatches']) + ' mismatches')
+    examine('local', runtime=True)
+    subprocess.run(['node', '--import', 'tsx', 'scripts/rotation.ts'], cwd=root, env=env, check=True)
+    examine('local-rotation')
+    examine('local-after-rotation', runtime=True)
 finally:
     chain.terminate()
     chain.wait(timeout=10)

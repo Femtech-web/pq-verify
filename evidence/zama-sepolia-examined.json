@@ -1,0 +1,542 @@
+{
+  "schemaVersion": 1,
+  "scope": "FHE public authorization, receipt, state-handle, input-consumption, constructor, runtime and ACL examination",
+  "runtimeChecked": true,
+  "chainId": 11155111,
+  "transactionHash": "0x1f23c7222c72dbe373b05bf066a08ebb133a15bc96807042a93a70b25378b71d",
+  "blockNumber": 12285133,
+  "gasUsed": "973061",
+  "checks": [
+    {
+      "check": "RPC chain matches manifest",
+      "passed": true,
+      "observed": 11155111
+    },
+    {
+      "check": "Ethereum Sepolia chain ID",
+      "passed": true,
+      "observed": 11155111
+    },
+    {
+      "check": "independent EIP-712 digest matches",
+      "passed": true,
+      "observed": "0x47c1f880a4ae09e6eb7a0e93ec3ef3992c869db2cfd57494d102e649cd451749"
+    },
+    {
+      "check": "independent LMS signature verification",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "canonical receipt block",
+      "passed": true,
+      "observed": "0x8105113dcf07be66d0a1e2b022f586d6defefcf87a0a727229c6f993e33e3777"
+    },
+    {
+      "check": "receipt succeeded",
+      "passed": true,
+      "observed": "0x1"
+    },
+    {
+      "check": "transaction sent to account",
+      "passed": true,
+      "observed": "0xe5fd877b8004e4dbb970aab4eea04d7df0365470"
+    },
+    {
+      "check": "transaction input exactly bound",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "outer transaction sends no extra value",
+      "passed": true,
+      "observed": "0x0"
+    },
+    {
+      "check": "deadline valid at mined block",
+      "passed": true,
+      "observed": 1796598540
+    },
+    {
+      "check": "authorized verifier before action",
+      "passed": true,
+      "observed": "0x000000000000000000000000bc85baed7912ecabc44eb8c2ec1b66a61b1a4ac4"
+    },
+    {
+      "check": "signer epoch before action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "check": "signer epoch after action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "check": "account nonce before action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "check": "account nonce after action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000002"
+    },
+    {
+      "check": "target state before action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "check": "target state after action",
+      "passed": true,
+      "observed": "0x43b966ec3b8a0667c307efe5597751777cbcc34084ff0000000000aa36a70500"
+    },
+    {
+      "check": "observable target state changes",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "authorized public key before action",
+      "passed": true,
+      "observed": "0x000000060000000393f1ee66ef8d699b990b5904ee30a795c4c306bbe1ec3e34e50720153e04d66a3684dec50a8bd780717064fa38f3e3a6"
+    },
+    {
+      "check": "eth_call refusal: replay",
+      "passed": true,
+      "observed": "0x756688fe"
+    },
+    {
+      "check": "eth_call refusal: modified calldata",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "eth_call refusal: modified target",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "eth_call refusal: modified deadline",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "FHE signed target is isolated counter",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE account matches signed account",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE canonical handle/proof encoding",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE proof is nonempty",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE account immutable",
+      "passed": true,
+      "observed": "0x000000000000000000000000e5fd877b8004e4dbb970aab4eea04d7df0365470"
+    },
+    {
+      "check": "FHE viewer immutable",
+      "passed": true,
+      "observed": "0x0000000000000000000000001793ab7b89b89d81cb1df51969e4a57f0c50956c"
+    },
+    {
+      "check": "FHE viewer ACL granted",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "check": "FHE relayer ACL denied",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "check": "FHE account has no viewer grant",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "check": "FHE contract retains ciphertext ACL",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "check": "FHE input unconsumed before action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "check": "FHE input consumed after action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "check": "FHE viewer separate from relayer",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE output is not publicly decryptable",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "check": "FHE recorded ACL snapshot agrees",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE deployment canonical/successful",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE compiler/settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE build input matches normalized local source: @fhevm/solidity/config/ZamaConfig.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE compiler source hash: @fhevm/solidity/config/ZamaConfig.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE build input matches normalized local source: @fhevm/solidity/lib/cryptography/FhevmECDSA.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE compiler source hash: @fhevm/solidity/lib/cryptography/FhevmECDSA.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE build input matches normalized local source: @fhevm/solidity/lib/FHE.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE compiler source hash: @fhevm/solidity/lib/FHE.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE build input matches normalized local source: @fhevm/solidity/lib/FheType.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE compiler source hash: @fhevm/solidity/lib/FheType.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE build input matches normalized local source: @fhevm/solidity/lib/Impl.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE compiler source hash: @fhevm/solidity/lib/Impl.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE build input matches normalized local source: contracts/ConfidentialCounter.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE compiler source hash: contracts/ConfidentialCounter.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE build input matches normalized local source: encrypted-types/EncryptedTypes.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE compiler source hash: encrypted-types/EncryptedTypes.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE operator source hash: contracts/ConfidentialCounter.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE operator source hash: hardhat.config.ts",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE operator source hash: package-lock.json",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE known immutable bindings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE exact compiled runtime",
+      "passed": true,
+      "observed": "0x55bfece7ebb7c1f400559bb682e9f9e96608bdab17a6f4e0b2583cedd1f52090"
+    },
+    {
+      "check": "FHE runtime equals recorded public bytes",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE exact compiled constructor and arguments",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE direct zero-value deployment by relayer",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE reuses original account and verifier",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/adapters/ERC7913LMSVerifier.sol",
+      "passed": true,
+      "observed": "0x385ef088d3b90443fdaa73fb6745bf40cf115122210899e4358aa2741535cdd8"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/crypto/LMS.sol",
+      "passed": true,
+      "observed": "0xbd589e7f059fadb26846774df82f0fb420f5569dae35a967eb809b53b4517972"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/crypto/VerifyStatus.sol",
+      "passed": true,
+      "observed": "0xdb9d3eb92cb722edfd2c8c443921bf5dbb62fbbc153472959ac382026de9f226"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": "0x2b06ad2b0e38ac0b553ce428dc17afff62857f511239049964ee11dc4480886b"
+    },
+    {
+      "check": "ERC7913LMSVerifier compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913LMSVerifier deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0x2d58205082fa2c89aed838b78827814652a29de769c805f1665ecf29c536ddf1",
+        "artifactKeccak256": "0x2d58205082fa2c89aed838b78827814652a29de769c805f1665ecf29c536ddf1"
+      }
+    },
+    {
+      "check": "PQAccount source hash: contracts/accounts/PQAccount.sol",
+      "passed": true,
+      "observed": "0x296adfafc9868abf215bc3e9ead65cd9590f58e866e0ce2183d72f71ba15de4f"
+    },
+    {
+      "check": "PQAccount source hash: contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": "0x2b06ad2b0e38ac0b553ce428dc17afff62857f511239049964ee11dc4480886b"
+    },
+    {
+      "check": "PQAccount compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "PQAccount deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0xa74b5adf2a7afcffed840fbfd62c40293f5b5e43541713d633389e468b3eddf8",
+        "artifactKeccak256": "0xa74b5adf2a7afcffed840fbfd62c40293f5b5e43541713d633389e468b3eddf8"
+      }
+    },
+    {
+      "check": "ProtectedCounter source hash: contracts/examples/ProtectedCounter.sol",
+      "passed": true,
+      "observed": "0x9ac791b960f785dab154c8b8cc00b7eb5013ef862828e84668628f38da13b2ab"
+    },
+    {
+      "check": "ProtectedCounter compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ProtectedCounter deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0xc137a20ad94db345b9ca6ef3e5a065329c3f85b81f21a6d1dd24201d978e8be6",
+        "artifactKeccak256": "0xc137a20ad94db345b9ca6ef3e5a065329c3f85b81f21a6d1dd24201d978e8be6"
+      }
+    },
+    {
+      "check": "FHE negative action independently signed: reused-ciphertext-fresh-authorization",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE reuse attempt carries original input",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE negative action independently signed: proof-bound-to-relayer",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE refusal request derived independently: direct-relayer-call",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE historical refusal: direct-relayer-call",
+      "passed": true,
+      "observed": "0xc515539f"
+    },
+    {
+      "check": "FHE recorded refusal bytes match RPC: direct-relayer-call",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE refusal request derived independently: modified-calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE historical refusal: modified-calldata",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "FHE recorded refusal bytes match RPC: modified-calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE refusal request derived independently: invalid-lms-signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE historical refusal: invalid-lms-signature",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "FHE recorded refusal bytes match RPC: invalid-lms-signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE refusal request derived independently: replayed-authorization",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE historical refusal: replayed-authorization",
+      "passed": true,
+      "observed": "0x756688fe"
+    },
+    {
+      "check": "FHE recorded refusal bytes match RPC: replayed-authorization",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE refusal request derived independently: reused-ciphertext-fresh-authorization",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE historical refusal: reused-ciphertext-fresh-authorization",
+      "passed": true,
+      "observed": "0x15fcd67500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000004426c3c8700000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "check": "FHE recorded refusal bytes match RPC: reused-ciphertext-fresh-authorization",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE duplicate input error is explicit",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE refusal request derived independently: proof-bound-to-relayer",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE historical refusal: proof-bound-to-relayer",
+      "passed": true,
+      "observed": "0x15fcd67500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000024bf18af43000000000000000000000000223d68742f99d4d5b694160dc70810c7b11051a500000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "check": "FHE recorded refusal bytes match RPC: proof-bound-to-relayer",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE alternate-context proof fails input signer validation",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "FHE all required refusal cases observed",
+      "passed": true,
+      "observed": null
+    }
+  ],
+  "mismatches": 0,
+  "limits": [
+    "RPC provider and canonical-chain data are trusted; this is not a light client",
+    "Before/after checks require one relevant operation per examined block",
+    "Derived eth_call refusals are simulations; only separately checked minedRejections establish failed receipts",
+    "LMS signer state, unseen signatures, Zama confidentiality and professional audit are not proved",
+    "FHE constructor and FHE/base runtime checks bind local artifacts and source hashes; compiler/build integrity remains trusted",
+    "Public examination cannot derive or independently prove ciphertext plaintext; operator decryption is reported separately",
+    "This does not independently validate Zama input-proof mathematics, coprocessor computation or KMS cryptography",
+    "Alternate-context proof construction is recorded by the operator; its actual historical refusal is independently checked",
+    "ACL denial is publicly observed; the operator's SDK denial is not a forged raw KMS request or professional confidentiality audit"
+  ],
+  "fheConstructorChecked": true,
+  "operatorReportedDecryption": {
+    "value": "7",
+    "expected": "7",
+    "matches": true
+  },
+  "operatorReportedRelayerDenial": {
+    "rejected": true,
+    "reason": "Explicit user-decryption ACL denial for the relayer and exact ciphertext handle"
+  }
+}

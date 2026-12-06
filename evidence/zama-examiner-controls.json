@@ -1,0 +1,23 @@
+{
+  "scope": "offline FHE examiner source/runtime controls; no decryption or RPC security proof",
+  "mutants": 4,
+  "detected": 4,
+  "results": [
+    {
+      "mutation": "substituted viewer",
+      "detected": true
+    },
+    {
+      "mutation": "substituted account",
+      "detected": true
+    },
+    {
+      "mutation": "corrupted deployed runtime",
+      "detected": true
+    },
+    {
+      "mutation": "local source substitution",
+      "detected": true
+    }
+  ]
+}

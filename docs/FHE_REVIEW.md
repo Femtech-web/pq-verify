@@ -1,0 +1,48 @@
+# Independent FHE integration review
+
+Date: 2026-12-07. Reviewer: a separate AI agent that did not implement the LMS cryptographic core, account, confidential contract, live FHE client, or FHE examiner. This was a bounded code and recorded-evidence review, not a professional audit, a cryptographic proof, or an independent remote replay of the live run.
+
+Reviewed: `examples/zama/contracts/ConfidentialCounter.sol`, `examples/zama/scripts/live.ts`, `examples/zama/test/ConfidentialCounter.ts`, `examiner/zama.py`, the reused examiner in `examiner/live.py`, the installed FHEVM 0.11.1 `FHE.sol`/`Impl.sol`/configuration, and relevant local host-contract interfaces. No implementation files or external repositories were changed by this reviewer.
+
+## Assessment
+
+No critical authorization or ACL implementation defect was identified in this finite review. The counter accepts calls only from its immutable account. The live client encrypts for the confidential target and **account** caller, rather than for the transaction relayer. `FHE.fromExternal` passes `msg.sender` into the protocol input check. The signed account calldata covers both handle and full input proof. This preserves the distinction between the outer transaction sender and the actual FHE input user.
+
+The consumed-input mapping prevents an accepted handle being used again through a newly signed account nonce. Setting that bit before `fromExternal` does not permanently burn an invalid input: a downstream revert rolls the whole call back, including account nonce and consumed-input state. The tests explicitly exercise this rollback and distinguish account replay from fresh-authorization ciphertext reuse.
+
+Every new stored result receives `FHE.allowThis`, so later encrypted additions can use it. Only the immutable viewer receives an explicit output permission; the outer relayer and account receive no viewer grant. The public handle getter returns a ciphertext identifier. It does not decrypt. The uint64 arithmetic wraps modulo 2^64 and should remain described as a counter demonstration, not a safe financial balance.
+
+## Findings and limits
+
+| ID | Finding | Disposition |
+| --- | --- | --- |
+| FHE-R1 | `examiner/zama.py` explicitly checks FHE and base-account runtimes after calling the generic examiner with `check_runtime=False`, but initially retained `runtimeChecked: false` and the inherited statement that runtime/source equivalence was not requested. | Fixed in the inspected examiner source: it sets runtime/constructor flags and replaces the stale limit with compiler-trust language. The original actual source/runtime checks were present; this did not make an invalid runtime pass. A regenerated remote report remains the acceptance evidence. |
+| FHE-R2 | `canDecrypt` queries per-user `FHE.isAllowed`; a user-decryption SDK denial alone does not independently rule out a separately enabled public-decryption path. | The inspected examiner now queries the configured ACL's `isAllowedForDecryption(handle)` at the accepted action block and requires false. Remote rerun was pending at review close. The reviewed counter does not call `makePubliclyDecryptable`; protocol correctness and governance remain trusted. |
+| FHE-R3 | The live wrong-caller negative record initially required the outer `ExecutionFailed(bytes)` selector. That establishes a downstream refusal but does not independently identify the precise input-proof failure. | Fixed in the inspected examiner source: it requires a 36-byte nested `InvalidSigner(address)` error, selector `0xbf18af43`. Remote rerun was pending at review close. The claimed alternate user context still comes from operator construction unless the proof attestation is independently decoded and verified. The examiner correctly discloses this boundary. |
+| FHE-R4 | FHEVM 0.11.1 also permits an empty proof for an already verified handle allowed to the sender, and a zero-handle path producing encrypted zero. | No account-authorization bypass: the immutable account remains the only caller. Avoid claiming every conceivable accepted call must include a fresh nonempty proof. The demonstrated action's examiner does require a nonempty proof. The consumed-input map still applies. |
+| FHE-R5 | Restored saved authorizations are not silently refreshed when their nonce or deadline becomes stale. | Safe failure boundary. Before a new broadcast, gas estimation executes the account checks and rejects stale authorization. The script does not rewind signer state or reissue a used leaf. An operator must inspect unresolved transaction state; this is not a production transaction coordinator. |
+| FHE-R6 | Some prose files still described live execution as pending at the moment this review read them. | Update publication status from the final accepted evidence without changing its actual scope. Historical `eth_call` refusals must remain labeled simulations, not mined rejected transactions. |
+
+These rows record the review-time state. Later fixes and regenerated evidence should be read alongside this report; a requested improvement is not implicitly a completed check.
+
+## Examiner and build binding
+
+The FHE examiner reconstructs the signed account digest and transaction calldata independently, verifies LMS with the separate Python implementation, checks a canonical successful receipt, reads nonce and target handle before/after the accepted block, and checks input consumption and ACL observations at pinned blocks. It derives modification and replay requests rather than trusting frontend status labels. An RPC transport error without explicit matching revert data does not count as a refusal. A missing or substituted required refusal fails the set comparison.
+
+The runtime checker reads the local Hardhat build input, checks every participating source against installed local bytes and metadata hashes, identifies immutable variable IDs from the AST, and patches only the reviewed `pqAccount` and `viewer` fields. The two allowed Hardhat import normalizations are scoped to the known `ZamaConfig.sol` entry point and exact import strings; arbitrary source mismatches are not normalized away. It checks deployment initcode plus constructor arguments separately from runtime bytes. These checks trust the local compiler and artifacts. They do not independently reproduce the compiler or authenticate every Zama protocol dependency's deployed code.
+
+The reviewer executed a **local-only** check using `zama.build_runtime` against the actual recorded manifest: **19 source/settings/immutable checks, zero mismatches**; the patched **2,443-byte** runtime matched the recorded public runtime. The creation artifact was 3,305 bytes before constructor arguments. The reviewer separately recomputed digests and Python LMS validity for the accepted, reused-input and wrong-caller authorizations: all three matched and verified; nonces were 1, 2 and 2, with signer epoch 1. This independently checks the raw signed evidence without signing, broadcasting, reading private keys, or making network requests.
+
+The primary implementer's live public report was inspected at **98 checks, zero mismatches**, for transaction `0x1f23c7222c72dbe373b05bf066a08ebb133a15bc96807042a93a70b25378b71d`. The reviewer did not independently requery that RPC in this task. A subsequent strengthened examiner run can legitimately change the check count; use its actual regenerated report, not this historical count, for the final public claim.
+
+After the source fixes, the reviewer independently ran `python3 examiner/zama_controls.py` locally. The valid source/runtime control passed, and **4/4 negative controls were detected**: substituted viewer, substituted account, corrupted runtime and changed local source. These control results are in `evidence/zama-examiner-controls.json`. They challenge source/immutable binding; they do not exercise live ACL queries, input-proof mathematics or plaintext decryption.
+
+## Recovery and privacy claims
+
+The live script persists maximum fee reservations and transaction hashes before awaiting external work, checks chain ID, refuses mock FHEVM, and keeps a dedicated viewer key separate from the funded relayer. It restores saved bigint fields without changing the signed payload and pins the result/ACL snapshot to the action receipt block. A crash after provider submission but before saving the transaction hash remains a disclosed inspection/reconciliation case. No general automatic recovery guarantee is established.
+
+The viewer-decryption result of 7 is **operator-reported private authorization**, checked by the live client. A public observer cannot infer plaintext from a ciphertext handle. The read-only examiner correctly carries it as `operatorReportedDecryption`; it does not transform that value into an independently proven plaintext claim. The relayer's SDK denial is explicitly an ACL precheck, not a forged raw request that challenged the threshold KMS. The viewer's own decryption authentication remains classical EIP-712. The demo intentionally publishes its disposable input/result 7, so it demonstrates encrypted operation and permissions rather than secrecy of that published value.
+
+The combined demonstration does not prove Zama's input-proof mathematics, FHE computation, threshold cryptography, remaining post-quantum migration, Ethereum consensus security, or unseen LMS signer-state safety. No professional audit is claimed.
+
+Final parent-run public examination: **100 checks, zero mismatches**, including the reviewed runtime metadata, global public-decryption flag and exact invalid-input-signer error. The independent reviewer did not perform that network run; the machine-readable result is evidence/zama-sepolia-examined.json.
