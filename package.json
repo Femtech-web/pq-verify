@@ -1,0 +1,27 @@
+{
+  "name": "pq-verify",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Experimental RFC8554 and ERC7913 authorization for Ethereum",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "test": "node --import tsx --test test/sdk/*.test.ts",
+    "demo:local": "node --env-file-if-exists=.env --import tsx scripts/demo.ts",
+    "prepare:sepolia": "node --import tsx scripts/demo.ts --prepare-sepolia",
+    "demo:sepolia": "node --env-file=.env --import tsx scripts/demo.ts --sepolia"
+  },
+  "dependencies": {
+    "viem": "2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

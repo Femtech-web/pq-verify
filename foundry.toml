@@ -10,7 +10,7 @@ optimizer = true
 optimizer_runs = 10000
 bytecode_hash = "none"
 cbor_metadata = false
-fs_permissions = [{ access = "read", path = "test/vectors" }]
+fs_permissions = [{ access = "read", path = "test/vectors" }, { access = "read-write", path = "evidence" }]
 gas_limit = 500000000
 
 [profile.default.fuzz]

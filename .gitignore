@@ -10,3 +10,6 @@ signer/pq-lms
 signer/keys/
 broadcast/
 .DS_Store
+__pycache__/
+*.pyc
+.cache/

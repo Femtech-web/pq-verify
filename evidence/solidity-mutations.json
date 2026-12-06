@@ -1,0 +1,27 @@
+{
+  "scope": "Solidity implementation mutation controls",
+  "results": [
+    {
+      "mutation": "wrong LMS message domain",
+      "test": "test_rfc8554_eachLevelVerifiesAsLms",
+      "detected": true
+    },
+    {
+      "mutation": "replay nonce check removed",
+      "test": "test_replayRejected",
+      "detected": true
+    },
+    {
+      "mutation": "calldata binding removed",
+      "test": "test_modifiedCalldataRejected",
+      "detected": true
+    },
+    {
+      "mutation": "rotation epoch not advanced",
+      "test": "test_rotationAwayAndBackDoesNotRevivePresignedInstruction",
+      "detected": true
+    }
+  ],
+  "detected": 4,
+  "mutants": 4
+}

@@ -1,0 +1,55 @@
+# Independent examiner
+
+This component was written by a separate AI reviewer from RFC 8554, without importing the Solidity verifier, Go signer, or TypeScript digest encoder. It is engineering cross-checking, not a professional audit or proof of cryptographic security.
+
+From the repository root:
+
+```sh
+python3 examiner/check.py --out examiner/results.json
+python3 examiner/mutations.py
+```
+
+The fixture check requires all four pinned input corpora, rejects missing or substituted fixtures, and returns nonzero for a mismatch. `results.json` records each verdict and SHA-256 hashes of every input fixture. Both published RFC Appendix F HSS examples are checked, their four LMS components are checked separately, the pinned lms-go differential and gas corpora are checked, and additional malformed encodings are rejected. The deterministic parser cases are smoke tests, not exhaustive parser fuzzing. The valid corpus does not cover every combination of supported LMS/LM-OTS types or HSS levels.
+
+`mutations.py` deliberately changes seven mathematical rules in an in-memory copy of this examiner. The published RFC vector must detect each change. This demonstrates useful negative controls for the independent implementation; it is not a Solidity mutation-testing result.
+
+## Examine an actual protected action
+
+`live.py` reads a JSON-RPC endpoint and never signs or broadcasts transactions. It needs Python 3 and the Foundry `cast` command for Ethereum Keccak-256. Python's SHA3-256 is a different algorithm and is intentionally not substituted.
+
+```sh
+python3 examiner/live.py evidence/sepolia.json --require-sepolia --out evidence/examined-sepolia.json
+```
+
+The endpoint is read from `SEPOLIA_RPC_URL`, or a variable selected with `--rpc-env`. Do not publish a credential-bearing RPC URL. For a local Anvil endpoint use `--rpc-env LOCAL_RPC_URL` and omit `--require-sepolia`.
+
+The manifest must contain these fields; numeric quantities use decimal strings:
+
+```json
+{
+  "chainId": "11155111",
+  "account": "0x<20-byte address>",
+  "verifier": "0x<20-byte address>",
+  "publicKey": "0x<RFC8554 LMS public key>",
+  "target": "0x<20-byte address>",
+  "value": "0",
+  "data": "0x<target calldata>",
+  "nonce": "0",
+  "signerEpoch": "1",
+  "deadline": "<Unix seconds>",
+  "signature": "0x<RFC8554 LMS signature>",
+  "digest": "0x<32-byte EIP712 digest>",
+  "transactionHash": "0x<32-byte transaction hash>",
+  "expected": {
+    "getter": "0x<encoded target view call>",
+    "before": "0x<ABI return bytes before transaction>",
+    "after": "0x<different ABI return bytes after transaction>"
+  }
+}
+```
+
+The examiner independently recomputes the digest and signature validity, reconstructs the account transaction calldata, checks the mined receipt and canonical block, reads the authorized verifier/public key, signer epoch and nonce before execution, and reads the resulting nonce, signer epoch and target state. Epoch must remain unchanged for ordinary actions and increase by one for an authorized signer rotation. It derives replay, changed-calldata, changed-target and changed-deadline attempts using the original signature and checks exact contract error selectors. Those refusals are `eth_call` simulations at pinned blocks; they are not mined failed transaction receipts. Other refusal calls can be supplied in a `rejections` array.
+
+Historical state queries must be supported by the RPC. There must be only one relevant state-changing operation per examined block for the before/after comparisons to attribute the change precisely. An unavailable historical query fails instead of silently treating unsupported evidence as success.
+
+This does not establish source/runtime-bytecode equivalence, host-chain consensus security, absence of undisclosed signing-index reuse, future signer-state safety, or Zama ciphertext confidentiality. A malicious RPC can fabricate answers; this tool is not a light client. No live Sepolia result is asserted until an actual manifest and endpoint pass the command.

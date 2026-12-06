@@ -1,0 +1,64 @@
+# Evidence and milestone gates
+
+Date: December 6, 2026. This repository is separate from Bedrock and active Zama projects. No public publishing or mainnet activity has occurred.
+
+## Demonstrated locally
+
+The Go development signer generated a fresh H10/W4 LMS key and signed the exact SDK/contract EIP-712 authorization digest. A separate public Anvil relayer deployed the standalone verifier, account and protected counter and submitted a zero-ETH instruction. The protected state changed from 0 to 42. The separate Python examiner reproduced the digest and signature verification, checked the transaction/receipt/historical nonce and key state, and independently derived replay and modified-instruction refusals: 22 checks, zero mismatches. Those refusals are historical `eth_call` simulations, not mined failed Sepolia transactions.
+
+Public artifacts: `evidence/local.json`, `evidence/local-examined.json`. These are **local chain ID 31337 results**, not Sepolia receipts. The chain is disposable; use `make reproduce` to regenerate new evidence, rather than trying to resolve a local hash on a public explorer. Key randomness, deployment addresses, timestamps, signature coefficients and gas may differ on each run.
+
+Observed initial H10/W4 action: 301,204 total transaction gas; 2,508-byte signature; 56-byte public key; 2,852-byte account execution calldata with 41,660 EIP-2028 calldata gas. Key generation was about 371 ms and CLI signing about 551 ms on this machine; these timings include process startup/tree preparation and are not a representative hardware survey. Fresh runs replace these sample values in the JSON.
+
+Initial local deployment receipts: verifier 575,866 gas / 2,429 runtime bytes; account 1,126,682 gas / 4,382 bytes; counter 125,626 gas / 329 bytes. Measurements use Solidity 0.8.28, Cancun, optimizer 10,000 runs, no metadata hash. Compiler output size alone does not prove deployed source equivalence.
+
+## Cryptographic and authorization checks
+
+`forge test` initially passes 35 tests across the RFC vectors, differential corpus, HSS adapter, parser/mutation fuzz properties, account authorization and gas suite. Six fuzz properties run 512 cases each with a pinned seed. Official Appendix F gives two complete HSS examples and four extracted LMS levels. The lms-go corpus contributes 371 differential cases (21 valid), a separate H20 corpus and 32 samples in each measured parameter set. These fixture verdicts originated in Bedrock; the fresh independent Python check is separate evidence.
+
+`python3 examiner/check.py --out examiner/results.json`: 1,087 independent checks, zero mismatches. Four source corpora are SHA-256 pinned and the checker refuses missing or substituted input. `python3 examiner/mutations.py`: 7/7 deliberately broken mathematical rules detected. `python3 scripts/mutations.py`: 4/4 Solidity defects detected by existing acceptance tests. The latter mutates the actual implementation in temporary copies and requires named test failures; compiler/tool failures do not count as detection.
+
+The account suite rejects wrong signer, wrong account, wrong chain, changed target, calldata, value, recipient or deadline, expired and replayed instructions, direct verifier substitution, nested execution, and failed downstream calls. Rotation-away-and-back cannot revive a future-nonce instruction because each signature binds signerEpoch. The reference account intentionally cannot detect unsafe offchain LMS leaf reuse.
+
+The SDK typechecks including its deployment script and tests, and its canonical digest matches Solidity in the complete local action. The dependency lock contains patched viem/tsx versions; the installation audit reported zero known npm vulnerabilities after updating them. This is dependency metadata, not a security audit of the project.
+
+## Measured verification costs
+
+`test/LMSGas.t.sol` measures the ERC-7913 adapter execution in a separate call frame over 32 signatures per set. The measurement includes call/encoding overhead and excludes intrinsic transaction and outer calldata costs. First-call address access differs from subsequent warm calls; do not treat this as exact cold transaction gas.
+
+| LMS / LMOTS | Signature bytes | Min / mean / max execution gas |
+| --- | ---: | ---: |
+| H5 / W4 | 2,348 | 151,006 / 170,618 / 197,041 |
+| H10 / W2 | 4,620 | 101,153 / 108,194 / 114,555 |
+| H10 / W4 | 2,508 | 157,283 / 175,858 / 199,143 |
+| H10 / W8 | 1,452 | 1,088,472 / 1,273,019 / 1,586,517 |
+| H15 / W4 | 2,668 | 159,405 / 177,699 / 192,895 |
+
+Raw output: `evidence/lms-gas.json`. Smaller signatures can require considerably more verification work. Philogy's published Safe flow has different cryptography, operation scope and EVM settings; no speedup claim or equivalent head-to-head benchmark is established. Rotation and failure-path transaction gas, equivalent competitor costs, and Zama overhead remain to measure.
+
+## Gate status
+
+| Phase | State |
+| --- | --- |
+| 1 Discovery | Bedrock source located and attributed; roadmap and standards checked; competitor research recorded in DISCOVERY.md |
+| 2 LMS/HSS core | Local acceptance suite passes; broader H25 and full HSS combination coverage remain limitations |
+| 3 Ethereum account | Local authorization, rejection and migration tests pass; full local signed-action receipt independently examined |
+| 4 Signer/tooling | Local signer and SDK action work; signer concurrency/crash regression results recorded in signer/README.md when complete |
+| 5 Sepolia proof | Not deployed: no Sepolia endpoint or dedicated funded relayer configured in this environment |
+| 6 Zama example | Not implemented; gated on the real plain Sepolia proof; active apps unchanged |
+| 7 Independent review/benchmarks | Separate AI examiner and initial costs exist; professional audit, full analysis and fair competitor benchmark remain outstanding |
+| 8 Developer publication | Initial docs and reproduction command exist; final publication and complete acceptance remain outstanding |
+
+The strongest December 7 update remains a real Sepolia authorized state change with reproducible refusals. It is not yet demonstrated here. If no live configuration becomes available, the credible update is the local standardized verification/account result with its actual limitations.
+
+## Live proof procedure
+
+Configure `SEPOLIA_RPC_URL` and `SEPOLIA_PRIVATE_KEY` locally for a dedicated testnet relayer. No private value belongs in a commit, screenshot or chat. The demo uses zero-ETH protected actions and a cumulative maximum fee budget of 0.02 testnet ETH; it refuses unexpected chain IDs or excessive estimates. Inspect the configured relayer and source before running:
+
+```sh
+npm run prepare:sepolia
+npm run demo:sepolia
+python3 examiner/live.py evidence/sepolia.json --require-sepolia --out evidence/sepolia-examined.json
+```
+
+An actual passing run must record deployed addresses, source commit and dirty state, settings, signed public instruction, transaction hashes, gas and expected state. The independent examiner must pass against real historical RPC data. It trusts that RPC and does not prove consensus, unseen signing-state behavior or FHE confidentiality.

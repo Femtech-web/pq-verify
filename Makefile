@@ -1,0 +1,17 @@
+.PHONY: setup build verify reproduce
+setup:
+	npm ci --ignore-scripts
+build:
+	forge build
+	cd signer && go build -o pq-lms ./cmd/pq-lms
+	npm run build
+verify: build
+	forge fmt --check
+	forge test
+	cd signer && go test -race ./...
+	npm run typecheck
+	npm test
+	python3 examiner/check.py --out examiner/results.json
+	python3 examiner/mutations.py
+reproduce: setup verify
+	python3 scripts/reproduce.py

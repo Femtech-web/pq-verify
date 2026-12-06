@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "scope": "independent transaction, digest, signature and state examination",
+  "chainId": 31337,
+  "transactionHash": "0xa21b9fd24b040996a5bee83054ed93ae865a1b88cd16ea029a791ed83662d862",
+  "blockNumber": 7,
+  "gasUsed": "301204",
+  "checks": [
+    {
+      "check": "RPC chain matches manifest",
+      "passed": true,
+      "observed": 31337
+    },
+    {
+      "check": "independent EIP-712 digest matches",
+      "passed": true,
+      "observed": "0x4b78ce613ce2f91b0beae9af2fd59c9e14b5fc43e5c5c764180aff77e17a7d36"
+    },
+    {
+      "check": "independent LMS signature verification",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "canonical receipt block",
+      "passed": true,
+      "observed": "0x0c5a27427bfb762bca6b2f220f4a91c48d93dfbebdc11bdb02a7ab111dd7cc97"
+    },
+    {
+      "check": "receipt succeeded",
+      "passed": true,
+      "observed": "0x1"
+    },
+    {
+      "check": "transaction sent to account",
+      "passed": true,
+      "observed": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9"
+    },
+    {
+      "check": "transaction input exactly bound",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "outer transaction sends no extra value",
+      "passed": true,
+      "observed": "0x0"
+    },
+    {
+      "check": "deadline valid at mined block",
+      "passed": true,
+      "observed": 1796569875
+    },
+    {
+      "check": "authorized verifier before action",
+      "passed": true,
+      "observed": "0x000000000000000000000000cf7ed3acca5a467e9e704c703e8d87f634fb0fc9"
+    },
+    {
+      "check": "signer epoch before action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "check": "signer epoch after action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "check": "account nonce before action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "check": "account nonce after action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "check": "target state before action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "check": "target state after action",
+      "passed": true,
+      "observed": "0x000000000000000000000000000000000000000000000000000000000000002a"
+    },
+    {
+      "check": "observable target state changes",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "authorized public key before action",
+      "passed": true,
+      "observed": "0x0000000600000003eb061b0a5667971e8b46675632f19046fd526fafed71be5417d1823fee0dc832b46cab26ef95a0f70d2de3e57b1c3fd8"
+    },
+    {
+      "check": "eth_call refusal: replay",
+      "passed": true,
+      "observed": "0x756688fe"
+    },
+    {
+      "check": "eth_call refusal: modified calldata",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "eth_call refusal: modified target",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "eth_call refusal: modified deadline",
+      "passed": true,
+      "observed": "0x8baa579f"
+    }
+  ],
+  "mismatches": 0,
+  "limits": [
+    "RPC provider and canonical-chain data are trusted; this is not a light client",
+    "Before/after checks require one relevant operation per examined block",
+    "eth_call refusals are simulations, not mined refusal receipts",
+    "Runtime bytecode/source equivalence is not established by this command",
+    "LMS signer state, unseen signatures, Zama confidentiality and professional audit are not proved"
+  ]
+}
