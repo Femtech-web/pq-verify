@@ -40,6 +40,9 @@ APIs without a deprecation period.
   security. Account nonces do not prevent this. The bundled signer is a
   development tool, not hardware custody (it does not meet NIST SP 800-208's
   module requirements).
+- **`PQAccount` does not sign a gas amount.** A relayer can starve a target's inner
+  call of gas if the target catches that failure instead of reverting. Only
+  authorize targets that revert when their work fails (see the threat model).
 - **This is application-level post-quantum authorization, not a post-quantum
   Ethereum.** Transactions are still sent by ordinary ECDSA accounts, and Ethereum
   consensus is unchanged.

@@ -1,7 +1,8 @@
 # Contracts
 
-Solidity 0.8.28, EVM `cancun` (needs the SHA-256 precompile at `0x02`). Nothing here
-has had a professional security audit.
+Solidity 0.8.28 or later, EVM `cancun` or later (`LMS.sol` uses `MCOPY`). Verification
+also needs the SHA-256 precompile at address `0x02`, which every Ethereum network has
+but some other EVM chains may not. Nothing here has had a professional security audit.
 
 | Path | Status | Purpose |
 | --- | --- | --- |
@@ -11,7 +12,7 @@ has had a professional security audit.
 | `interfaces/IERC7913SignatureVerifier.sol` | Interface | ERC-7913 `verify(key, hash, signature)` |
 | `adapters/ERC7913LMSVerifier.sol` | Reusable verifier, experimental | Stateless ERC-7913 verifier for 56-byte LMS keys |
 | `adapters/ERC7913HSSVerifier.sol` | Reusable verifier, experimental | Stateless ERC-7913 verifier for 60-byte HSS keys |
-| `accounts/PQAccount.sol` | Reference example | One-signer account showing safe authorization: EIP-712 scope, nonce, deadline, signer epoch, rotation |
+| `accounts/PQAccount.sol` | Reference example | One-signer account showing one tested authorization pattern: EIP-712 scope, nonce, deadline, signer epoch, rotation |
 | `examples/ProtectedCounter.sol` | Demo target | A counter that only its configured account may change |
 | `experimental/ERC7913MLDSA44Verifier.sol` | Research only, not in the npm package | Per-key ML-DSA-44 adapter that is only safe with trusted, seed-bound registration (see `docs/MLDSA.md`) |
 

@@ -4,7 +4,7 @@ All notable changes are recorded here. This project follows
 [Semantic Versioning](https://semver.org/); `0.x` releases may contain breaking
 changes.
 
-## 0.1.0 — unreleased
+## 0.1.0 — 2026-12-07
 
 First public release candidate. Experimental and unaudited.
 
@@ -33,6 +33,22 @@ First public release candidate. Experimental and unaudited.
 
 - `pq-lms` Go development signer (H10/W4, 1,024 leaves, 8 reserved for rotation)
   ships as source under `signer/`.
+
+### Fixed
+
+- The Go keystore refuses to sign on a closed handle, and journal records can no
+  longer be overwritten. Before, misusing two handles in one process could release
+  one leaf for two digests (not reachable through the `pq-lms` CLI).
+
+### Known issues
+
+- `PQAccount` does not sign a gas amount, so a relayer can starve a target's inner
+  call if the target catches that failure instead of reverting. Only authorize
+  targets that revert on failure. A signed gas field is planned for the next
+  release; it changes the authorization digest.
+- `PQAccount` accepts any verifier address that has code, including an
+  EIP-7702-delegated account whose code its ECDSA key can change. Use only immutable
+  verifier contracts.
 
 ### Breaking changes from the pre-release archives
 

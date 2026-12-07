@@ -1,90 +1,93 @@
-# Development LMS signer
+# pq-lms: development LMS signer
 
-This is a software development signer, adapted from Bedrock commit
-`69ea4b2e1044322dc72c3c702e29fcea08f30b97` (MIT, copyright 2026 Femtech-web).
-Cryptographic operations use pinned Trail of Bits `lms-go`
-`v0.0.0-20250218220503-d2f2806cebf9`; provenance is preserved in `go.mod` and `go.sum`.
-This is not a professionally audited signer and does not meet NIST SP 800-208
-hardware requirements. Use development/testnet keys only.
+`pq-lms` creates LMS keys and signs 32-byte digests for PQ-Verify. It is a
+**development and testnet tool**: the seed is stored in a local file, and it does not
+meet NIST SP 800-208's hardware requirements. It has not been audited.
 
-From this directory:
+Cryptography comes from Trail of Bits'
+[`lms-go`](https://github.com/trailofbits/lms-go), pinned in `go.mod`/`go.sum`. The
+signer is adapted from Femtech-web's Bedrock (MIT).
+
+## Build
+
+Requires Go 1.24+ and a local Unix filesystem with working `flock` and `fsync`.
 
 ```sh
-go build -o pq-lms ./cmd/pq-lms
-./pq-lms parameters
-./pq-lms keygen --dir .secrets/example
-./pq-lms status --dir .secrets/example
-./pq-lms pubkey --dir .secrets/example
-./pq-lms inspect --public-key 0xPUBLIC_KEY
-./pq-lms sign --dir .secrets/example --digest 0x32_BYTE_DIGEST
-./pq-lms verify --public-key 0xPUBLIC_KEY --digest 0x32_BYTE_DIGEST --signature 0xSIGNATURE
+# From a project that installed the npm package: build into your project, not node_modules.
+go build -C node_modules/pq-verify/signer -o "$PWD/pq-lms" ./cmd/pq-lms
+
+# From a clone of the repository:
+go build -C signer -o "$PWD/pq-lms" ./cmd/pq-lms
+```
+
+Keep the binary and every key directory out of `node_modules` (reinstalling deletes
+them) and out of version control.
+
+## Commands
+
+All commands print JSON to stdout; errors go to stderr with a nonzero exit code. No
+command ever prints the private seed.
+
+| Command | Purpose |
+| --- | --- |
+| `pq-lms keygen --dir DIR` | Create a new H10/W4 key in an empty directory and print its public key |
+| `pq-lms pubkey --dir DIR` / `status --dir DIR` | Show the public key, next leaf and remaining capacity |
+| `pq-lms sign --dir DIR --digest 0x…` | Sign 32 digest bytes with the next unused leaf |
+| `pq-lms sign --dir DIR --digest 0x… --rotation` | Same, allowed to use the 8 leaves reserved for key rotation |
+| `pq-lms verify --public-key 0x… --digest 0x… --signature 0x…` | Verify a signature locally |
+| `pq-lms inspect --public-key 0x…` | Decode a public key's parameters |
+| `pq-lms parameters` | Show the signer's and the verifier's supported parameters |
+
+`sign` signs the exact 32 bytes it is given, with no Ethereum `personal_sign` prefix.
+In JSON output the LM-OTS type is called `otsType`; the SDK calls it `lmotsType`.
+
+## Keys and capacity
+
+Keys use `LMS_SHA256_M32_H10` with `LMOTS_SHA256_N32_W4` (types 6/3): a 56-byte public
+key, 2,508-byte signatures and 1,024 one-time leaves. The last 8 leaves are reserved
+for `--rotation`, leaving 1,016 for ordinary actions. When ordinary leaves run out,
+signing stops; rotate to a new key before then. HSS signing is not implemented.
+
+## State rules
+
+An LMS leaf must sign exactly one message. The signer enforces this for one key
+directory on one machine:
+
+- A file lock stops two processes using the same directory at once.
+- Before signing, the next leaf is reserved and written to disk (`fsync`). A crash
+  after that point burns the leaf; it is never handed out again.
+- Every signature is saved in `journal/` before it is returned. Signing the same digest
+  again returns the saved signature without using a new leaf. Any other change (a new
+  deadline, nonce or calldata) is a new digest and uses a new leaf, even if the earlier
+  transaction never landed.
+- A missing, corrupt or mismatched state or journal stops signing.
+
+What it **cannot** protect against:
+
+- **Copies.** Never copy, sync or back up a live key directory and sign from the copy,
+  and never run one seed on two machines. Two copies can sign different messages with
+  the same leaf, which can let an attacker forge signatures.
+- **Rollback.** Restoring an older snapshot of the whole directory can reuse leaves.
+- **A hostile machine.** Anyone who can write to the directory can corrupt or roll back
+  its state. The key file is plaintext (mode 0600).
+
+If state is lost, retire the key and rotate to a new one through an authorized path.
+Do not try to rebuild state from memory or from chain data: a signature can be revealed
+without ever being mined.
+
+## Tests (repository only)
+
+The npm package ships the signer's source without its tests. In a clone of the
+repository:
+
+```sh
+cd signer
 go test -race ./...
-# Research checkout only: public RFC fixtures are not shipped in the npm package.
 go run ./cmd/pq-lms rfc-check --vectors ../test/vectors/rfc8554/vectors.json
 ```
 
-Replace the illustrative hex placeholders. Commands emit JSON to stdout; errors
-use stderr and a nonzero exit status. A public key/signature is not a private seed.
-No command prints the private seed. `verify` verifies the exact 32 digest bytes,
-without adding an Ethereum personal-message prefix or hashing them again.
-
-The user-facing signer generates only `LMS_SHA256_M32_H10` with
-`LMOTS_SHA256_N32_W4` (types 6/3): a 56-byte public key, 2,508-byte signature,
-and 1,024 one-time leaves. Eight leaves are reserved for rotation, leaving 1,016
-ordinary actions. `sign --rotation` permits those eight leaves, but does not inspect
-the digest: the operator must prepare the correct onchain rotation authorization.
-Internal H5 keys keep lifecycle tests fast; this is not an additional advertised
-CLI parameter set. Public verification accepts the Solidity library's SHA-256/M32
-LMS type range 5–9 and LM-OTS type range 1–4. HSS signing is not implemented.
-
-## Local state rules
-
-`key.json` contains secret material. `state.json` and `journal/` record leaf use.
-One exclusive filesystem lock excludes another process using the same directory;
-a mutex serializes goroutines sharing a handle. Before computing a signature,
-the signer atomically writes and fsyncs the advanced leaf counter, then fsyncs
-the directory. It persists the complete signature before releasing it.
-A reservation remains consumed after interruption. There is no reclaim or
-restore command. Losing `state.json` fails closed: retire this key and rotate
-using another previously authorized recovery path, or rebuild only with an
-external trustworthy monotonic record under expert supervision.
-
-Retrying exactly the same digest returns the saved signature without consuming
-another leaf. A new deadline, nonce, target or payload is a new digest and consumes
-a new leaf even when the earlier transaction never lands. Failed transactions do
-not refund signing capacity. `status` reports the next leaf after checking both
-state and journal; an intact journal prevents state-only rollback from reissuing
-released leaves. An intact state prevents journal deletion from rewinding the
-counter. Journal leaf names and embedded signature indices must agree. Every
-complete journal record must also cryptographically verify against its recorded
-digest and public key; corruption in an unrelated record stops new signing.
-
-There is no dependency on a QoreChain contract or blockchain high-water marker.
-The application nonce and signing index serve different purposes. An account
-nonce prevents replay of an accepted action; it cannot prevent two signatures
-being exposed from one LMS leaf before either action lands.
-
-## Operational limits
-
-- Never clone the seed/key directory or run it on two machines. Local locks cannot
-  coordinate copies. `TestResidualClonedDirectoryReusesLeaf` demonstrates this.
-- Never restore a snapshot of all signing state. Full rollback can reuse leaves.
-  `TestResidualFullDirectoryRollbackReusesLeaf` deliberately demonstrates that
-  unresolved risk; a passing residual test is evidence of the limitation.
-- An attacker with local write access can corrupt or roll back secret state.
-  File permissions, local trusted storage and exclusive operator control are
-  assumptions. The key file is plaintext mode 0600, not encrypted hardware.
-- Filesystem durability depends on fsync/rename semantics being honored. Network
-  filesystems, VM rollback, sync clients and storage-controller behavior are not
-  covered by this development implementation.
-- Do not close a handle or change crash injection concurrently with signing.
-- Key exhaustion is terminal for new digests. Rotate before ordinary capacity
-  is exhausted. Cached signatures remain retrievable for idempotent retries.
-
-The source retains the vector generation tools for independently comparing the
-Solidity verifier against lms-go. Those tools create public test fixtures from
-fresh disposable keys and do not use an operator keystore. They are not a safe
-production signing API.
-
-For fault-by-fault guarantees, actual OS-process crash/concurrency tests, and the
-required manual recovery actions, see [signer operations](../docs/SIGNER_OPERATIONS.md).
+The tests run real OS processes, crash the signer at each stage, race workers for the
+last leaves and corrupt the journal. Two tests,
+`TestResidualClonedDirectoryReusesLeaf` and `TestResidualFullDirectoryRollbackReusesLeaf`,
+deliberately show the copy and rollback limits above. Details are in
+[docs/SIGNER_OPERATIONS.md](../docs/SIGNER_OPERATIONS.md).

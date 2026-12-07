@@ -33,7 +33,7 @@ signing state, the verifier contract chosen by the owner, or the owner's machine
 | ERC-7913 adapters | Exact 32-byte message (no prefix), canonical key formats, magic value only on success | State of any kind; they can be called by anyone with any key |
 | `PQAccount` (reference) | Stored verifier and key; EIP-712 binding of chain, account, target, value, calldata, nonce, deadline, signer and epoch; sequential nonce; per-call value ceiling; reentrancy guard; rotation only through a signed self-call | Safety of the target call; strength of a verifier the owner installs; ERC-4337/1271; recovery if the key is lost |
 | SDK | Exact digest encoding; one-block state snapshot; refusing stale nonce/signer instead of silently re-signing; owner-approved verifier list and new-key proof before rotation | Anything a caller bypasses: the contract does not require the SDK |
-| `pq-lms` signer | One process per key directory (file lock); leaf reserved and fsynced before signing; signature journaled before release; corrupted journal stops signing | Copies, backups or rollbacks of the directory; a hostile filesystem; hardware-grade key protection |
+| `pq-lms` signer | One process per key directory (file lock); closed handles cannot sign; leaf reserved and fsynced before signing; signature journaled (never overwritten) before release; a corrupt or conflicting journal stops signing | Copies, backups or rollbacks of the directory; a hostile filesystem; hardware-grade key protection |
 | Relayer | Nothing; it is untrusted | — |
 
 ## Assumptions
@@ -59,13 +59,22 @@ signing state, the verifier contract chosen by the owner, or the owner's machine
 - **Retry after failure.** If a target call fails, the whole transaction reverts
   and the nonce is not consumed, so the signed instruction remains valid until its
   deadline. Use short deadlines.
+- **Gas griefing by relayers (open issue).** The signed instruction does not fix a gas
+  amount. If a target contract *catches* the failure of a gas-hungry inner call
+  instead of reverting, a relayer can supply just enough gas for `execute` to succeed
+  while that inner call runs out of gas: the nonce is used and the intended work never
+  happens. An independent review demonstrated this on 2026-12-07. Targets that revert
+  on any failure, like `ProtectedCounter`, are not affected. Until `PQAccount` signs a
+  gas amount, only authorize calls to targets that revert when their work fails.
 - **Unsafe rotation.** Rotating to a wrong key, the wrong verifier type or a
   malicious verifier can lock or compromise the account. The SDK checks this; the
   contract cannot.
 - **Verifier choice is permanent until rotated.** `PQAccount` only checks that the
   verifier has code when it is set. Use immutable, reviewed verifier deployments;
   a verifier that later reverts or returns garbage makes every call revert, which
-  locks the account.
+  locks the account. An EIP-7702-delegated account also has code and passes this
+  check, but its ECDSA key can re-point it to any contract, including one that
+  accepts every signature. Never use such an address as a verifier.
 - **Expensive rejection.** A canonical-looking invalid W8 signature was found that
   costs more to reject than a valid one (about 1.66M gas). HSS rejects a bad final
   level only after verifying earlier levels. Set gas budgets.

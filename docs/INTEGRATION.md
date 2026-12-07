@@ -11,13 +11,15 @@ npm install pq-verify viem       # SDK, CLI and Solidity sources
 ```
 
 - ESM only, Node.js 22 or later. `viem` `^2.25.0` is a peer dependency.
+- TypeScript must use `moduleResolution` `node16`, `nodenext` or `bundler` to resolve
+  the subpaths.
 - `pq-verify` (root), `pq-verify/authorization` and `pq-verify/migration` are
   platform-neutral and safe to bundle for browsers.
 - `pq-verify/signer` and `pq-verify/submission` use `node:child_process` and
   `node:fs`. Never import them in browser code, and never put signing keys in a
   browser.
 
-Solidity with Foundry (`solc` 0.8.28+, EVM `cancun`+):
+Solidity with Foundry (`solc` 0.8.28+, EVM `cancun`+ because `LMS.sol` uses `MCOPY`):
 
 ```toml
 [profile.default]
@@ -32,9 +34,14 @@ import {IERC7913SignatureVerifier} from "pq-verify/contracts/interfaces/IERC7913
 import {ERC7913LMSVerifier} from "pq-verify/contracts/adapters/ERC7913LMSVerifier.sol";
 ```
 
-You can also add the repository as a Foundry dependency at a release tag
-(`forge install Femtech-web/pq-verify@v0.1.0`) and remap `pq-verify/` to
-`lib/pq-verify/`. Both routes give the same `contracts/` sources.
+Once the repository and its `v0.1.0` tag are public, you can instead run
+`forge install Femtech-web/pq-verify@v0.1.0` and remap `pq-verify/` to
+`lib/pq-verify/`. The supported contracts are identical either way; the git checkout
+also contains `contracts/experimental/`, which the npm package leaves out.
+
+To reproduce the deployed Sepolia bytecode exactly, compile with
+`optimizer = true`, `optimizer_runs = 10000`, `bytecode_hash = "none"` and
+`cbor_metadata = false`, as in this repository's `foundry.toml`.
 
 ## Option A: call the verifier from your own contract
 
@@ -50,6 +57,7 @@ contract MyApp {
     function act(uint256 arg, uint256 deadline, bytes calldata signature) external {
         require(block.timestamp <= deadline, "expired");
         bytes32 digest = _hashTypedData(arg, nonce, deadline); // EIP-712, binds chain + this contract
+        // 1M gas covers H10/W4 keys; W8 keys need about 1.7M.
         try verifier.verify{gas: 1_000_000}(key, digest, signature) returns (bytes4 r) {
             require(r == IERC7913SignatureVerifier.verify.selector, "bad signature");
         } catch {
@@ -85,6 +93,8 @@ version.
 - **Match the key format.** `ERC7913LMSVerifier` takes 56-byte LMS keys;
   `ERC7913HSSVerifier` takes 60-byte HSS keys (`u32 levels || LMS key`). A key
   registered with the wrong verifier never verifies, which can lock an account.
+- **Use an immutable verifier contract.** An EIP-7702-delegated account has code but
+  can be re-pointed by its ECDSA key; never configure one as a verifier.
 - **Choose the parameter set deliberately.** The verifier accepts all 20 LMS
   pairs, but only H10/W4 has a signer here and live transactions. Restrict
   accepted types in your registration flow if you need to.
@@ -94,8 +104,22 @@ version.
 `PQAccount` stores one verifier and key and executes calls whose EIP-712 digest
 (chain, account, target, value, calldata hash, nonce, deadline, signer hash,
 signer epoch) was signed. Anyone may relay. It does **not** implement ERC-4337 or
-ERC-1271. Deploy it with your verifier, key and a per-call ETH ceiling
-(`maxValue`).
+ERC-1271.
+
+Deploy it with a verifier, your public key and a per-call ETH ceiling (`maxValue`),
+then deploy targets that trust the account. For example, with Foundry from a project
+that installed the package:
+
+```sh
+KEY=$(./pq-lms pubkey --dir .secrets/lms | jq -r .publicKey)
+VERIFIER=0xbc85BaeD7912ecabc44eb8c2ec1b66a61b1A4Ac4   # Sepolia; or deploy ERC7913LMSVerifier yourself
+forge create node_modules/pq-verify/contracts/accounts/PQAccount.sol:PQAccount \
+  --rpc-url "$RPC_URL" --account deployer --broadcast --constructor-args "$VERIFIER" "$KEY" 0
+forge create node_modules/pq-verify/contracts/examples/ProtectedCounter.sol:ProtectedCounter \
+  --rpc-url "$RPC_URL" --account deployer --broadcast --constructor-args <account address>
+```
+
+The counter takes the account's address, so deploy the account first.
 
 ```ts
 import { createPublicClient, http } from 'viem';
@@ -110,9 +134,14 @@ await assertAuthorizationCurrent(client, authorization); // before relaying
 // relayer: account.execute(target, value, data, authorization.nonce, deadline, signature)
 ```
 
+- **Known issue:** the signed instruction does not include a gas amount. If a target
+  catches the failure of an expensive inner call instead of reverting, a relayer can
+  make that call run out of gas while the instruction still counts as used. Only
+  authorize targets that revert on failure. A signed gas field is planned.
 - `prepareAuthorization` reads the verifier, key, nonce, epoch and `maxValue` at
   one block and rejects a wrong chain, an expired deadline or a value above the
-  ceiling. Quantities are `bigint`; hex must be whole bytes.
+  ceiling. Quantities are `bigint`; hex must be whole bytes. If your client has no
+  `chain` configured, pass `{ expectedChainId }` as the fourth argument.
 - `assertAuthorizationCurrent` fails if the nonce or signer changed. It never
   silently updates fields, because that would be a different instruction that
   needs a new signature and a new leaf.
@@ -120,16 +149,38 @@ await assertAuthorizationCurrent(client, authorization); // before relaying
   throw; they are not treated as "invalid".
 - Rotation: [MIGRATION.md](MIGRATION.md). Relay outbox: [SUBMISSION.md](SUBMISSION.md).
 
+### Recompute a digest from the command line
+
+`npx pq-verify digest authorization.json` prints the digest an instruction must be
+signed over. The file holds the `Authorization` fields; numbers may be JSON numbers or
+decimal strings:
+
+```json
+{
+  "chainId": 11155111,
+  "account": "0xe5Fd877b8004e4dBb970Aab4eea04d7df0365470",
+  "verifier": "0xbc85BaeD7912ecabc44eb8c2ec1b66a61b1A4Ac4",
+  "publicKey": "0x00000006000000033…",
+  "signerEpoch": "1",
+  "target": "0x92005bB6a758fE95a3BcE6aA80336bc3139b9515",
+  "value": "0",
+  "data": "0x3fb5c1cb…",
+  "nonce": "2",
+  "deadline": "1796576496"
+}
+```
+
 ## The development signer
 
 ```sh
-cd node_modules/pq-verify/signer && go build -o ../../../pq-lms ./cmd/pq-lms && cd -
+go build -C node_modules/pq-verify/signer -o "$PWD/pq-lms" ./cmd/pq-lms
 ./pq-lms keygen --dir .secrets/lms    # prints the public key, never the seed
 ./pq-lms status --dir .secrets/lms
 ```
 
 Requires Go 1.24+ and a local Unix filesystem with working `flock` and `fsync`.
-Add `.secrets/` and the binary to `.gitignore`.
+Build into your project as shown, never into `node_modules` (a reinstall deletes it),
+and add `.secrets/` and the binary to `.gitignore`.
 
 - It creates **H10/W4** keys only: 1,024 leaves, the last 8 reserved for
   `--rotation` signing.
