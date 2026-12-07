@@ -45,7 +45,11 @@ export const recordedProof = {
   blockNumber: BigInt(recordedExamination.blockNumber),
   examinerChecks: recordedExamination.checks.length,
   examinerMismatches: recordedExamination.mismatches,
-  replay: { transactionHash: recordedReplay.transactionHash as Hex, gasUsed: recordedReplay.gasUsed, status: recordedReplay.status },
+  replay: {
+    transactionHash: recordedReplay.transactionHash as Hex,
+    gasUsed: recordedReplay.gasUsed,
+    status: recordedReplay.status,
+  },
 };
 
 const repository = 'https://github.com/Femtech-web/pq-verify';

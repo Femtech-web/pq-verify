@@ -23,12 +23,18 @@ export function App() {
         <p className="tag">Experimental · Unaudited · Sepolia testnet</p>
         <h1>This counter only changes with a post‑quantum signature.</h1>
         <p className="intro">
-          A smart contract on Ethereum Sepolia checks a hash-based LMS signature before it acts. No valid signature, no change.
+          A smart contract on Ethereum Sepolia checks a hash-based LMS signature before it acts. No valid signature, no
+          change.
         </p>
       </header>
 
       <main>
-        <LiveCounter state={live.state} error={live.error} loading={live.loading} onRefresh={() => void live.refresh()} />
+        <LiveCounter
+          state={live.state}
+          error={live.error}
+          loading={live.loading}
+          onRefresh={() => void live.refresh()}
+        />
 
         <div className="switch" role="group" aria-label="Choose a demo">
           <button type="button" aria-pressed={mode === 'proof'} onClick={() => setMode('proof')}>
@@ -39,13 +45,17 @@ export function App() {
           </button>
         </div>
 
-        {mode === 'proof' ? <RecordedProof /> : <SubmitAuthorization live={live.state} onConfirmed={() => void live.refresh()} />}
+        {mode === 'proof' ? (
+          <RecordedProof />
+        ) : (
+          <SubmitAuthorization live={live.state} onConfirmed={() => void live.refresh()} />
+        )}
       </main>
 
       <footer>
         <p>
-          Not audited. The signature check happens inside the app; Ethereum transactions themselves are still signed with
-          ECDSA.
+          Not audited. The signature check happens inside the app; Ethereum transactions themselves are still signed
+          with ECDSA.
         </p>
         <nav aria-label="Project links">
           <ExternalLink href={links.sdk}>SDK</ExternalLink>

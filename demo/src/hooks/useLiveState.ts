@@ -30,13 +30,27 @@ export function useLiveState() {
       const blockNumber = await publicClient.getBlockNumber({ cacheTime: 0 });
       const account = { address: deployment.account, abi: accountAbi, blockNumber } as const;
       const [counter, nonce, signerEpoch, verifier, publicKey] = await Promise.all([
-        publicClient.readContract({ address: deployment.counter, abi: counterAbi, functionName: 'number', blockNumber }),
+        publicClient.readContract({
+          address: deployment.counter,
+          abi: counterAbi,
+          functionName: 'number',
+          blockNumber,
+        }),
         publicClient.readContract({ ...account, functionName: 'nonce' }),
         publicClient.readContract({ ...account, functionName: 'signerEpoch' }),
         publicClient.readContract({ ...account, functionName: 'verifier' }),
         publicClient.readContract({ ...account, functionName: 'publicKey' }),
       ]);
-      setState({ chainId, blockNumber, counter, nonce, signerEpoch, verifier, publicKey, scheme: inspectLmsKey(publicKey) });
+      setState({
+        chainId,
+        blockNumber,
+        counter,
+        nonce,
+        signerEpoch,
+        verifier,
+        publicKey,
+        scheme: inspectLmsKey(publicKey),
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message.split('\n')[0] : String(e));
     } finally {

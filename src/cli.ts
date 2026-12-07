@@ -14,7 +14,8 @@ This tool never signs. Signing uses the separate pq-lms development signer.`;
 function quantity(json: Record<string, unknown>, name: string): bigint {
   const value = json[name];
   if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) return BigInt(value);
-  if (typeof value !== 'string' || !/^(0|[1-9][0-9]*)$/.test(value)) throw new Error(`${name} must be a decimal string`);
+  if (typeof value !== 'string' || !/^(0|[1-9][0-9]*)$/.test(value))
+    throw new Error(`${name} must be a decimal string`);
   return BigInt(value);
 }
 

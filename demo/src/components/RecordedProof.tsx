@@ -9,9 +9,16 @@ import { TamperCheck } from './TamperCheck';
 import { TechnicalDetails } from './TechnicalDetails';
 
 const authorization: Authorization = {
-  chainId: proof.chainId, account: proof.account, verifier: proof.verifier, publicKey: proof.publicKey,
-  signerEpoch: proof.signerEpoch, target: proof.target, value: proof.value, data: proof.data,
-  nonce: proof.nonce, deadline: proof.deadline,
+  chainId: proof.chainId,
+  account: proof.account,
+  verifier: proof.verifier,
+  publicKey: proof.publicKey,
+  signerEpoch: proof.signerEpoch,
+  target: proof.target,
+  value: proof.value,
+  data: proof.data,
+  nonce: proof.nonce,
+  deadline: proof.deadline,
 };
 
 interface Live {
@@ -45,14 +52,25 @@ export function RecordedProof() {
   }, []);
 
   const signed: StepStatus = !live ? 'pending' : live.digestMatches ? 'done' : 'failed';
-  const verified: StepStatus = live?.signatureValid === undefined ? (live?.error ? 'failed' : 'pending') : live.signatureValid ? 'done' : 'failed';
-  const replay: StepStatus = !live?.replay ? (live?.error ? 'failed' : 'pending') : live.replay.ok ? 'failed' : 'refused';
+  const verified: StepStatus =
+    live?.signatureValid === undefined ? (live?.error ? 'failed' : 'pending') : live.signatureValid ? 'done' : 'failed';
+  const replay: StepStatus = !live?.replay
+    ? live?.error
+      ? 'failed'
+      : 'pending'
+    : live.replay.ok
+      ? 'failed'
+      : 'refused';
 
   return (
     <section className="panel" aria-labelledby="proof-title">
       <h2 id="proof-title">What happened on 6 December</h2>
       <p className="sub">Your browser re-checks the recorded transaction against Sepolia. No wallet needed.</p>
-      {live?.error && <p className="error" role="alert">Could not reach Sepolia: {live.error}</p>}
+      {live?.error && (
+        <p className="error" role="alert">
+          Could not reach Sepolia: {live.error}
+        </p>
+      )}
 
       <ol className="checks">
         <Step status={signed} title="An instruction was signed: “set the counter to 42”">

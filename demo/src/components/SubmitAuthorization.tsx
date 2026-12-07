@@ -66,7 +66,11 @@ export function SubmitAuthorization({ live, onConfirmed }: Props) {
     setChecks(undefined);
     setSubmission({ stage: 'idle' });
     try {
-      const payload = parsePayload(text, { chainId: deployment.chain.id, account: deployment.account, counter: deployment.counter });
+      const payload = parsePayload(text, {
+        chainId: deployment.chain.id,
+        account: deployment.account,
+        counter: deployment.counter,
+      });
       setChecks({ payload });
       const a = payload.authorization;
       let stale: string | undefined;
@@ -113,7 +117,9 @@ export function SubmitAuthorization({ live, onConfirmed }: Props) {
       setSubmission({ stage: 'confirmed', receipt, replay });
     } catch (e) {
       const text =
-        e instanceof BaseError && e.walk(x => x instanceof UserRejectedRequestError) ? 'Cancelled in your wallet.' : message(e);
+        e instanceof BaseError && e.walk(x => x instanceof UserRejectedRequestError)
+          ? 'Cancelled in your wallet.'
+          : message(e);
       setSubmission({ stage: 'error', message: text, hash });
     }
   }
@@ -126,8 +132,8 @@ export function SubmitAuthorization({ live, onConfirmed }: Props) {
     <section className="panel" aria-labelledby="live-title">
       <h2 id="live-title">Increment the counter</h2>
       <p className="sub">
-        You need an instruction signed with this account’s LMS key. Signing happens on the key holder’s computer; this page
-        never sees the key.
+        You need an instruction signed with this account’s LMS key. Signing happens on the key holder’s computer; this
+        page never sees the key.
       </p>
 
       <div className="box">
@@ -141,7 +147,9 @@ PQ_LMS_BIN=../signer/pq-lms \\
 PQ_LMS_KEY_DIR=/path/to/account/key \\
 npm run sign-increment > authorization.json`}</code>
           </pre>
-          <p className="sub">Uses one one-time leaf of the key. The file holds no secret and expires after 15 minutes.</p>
+          <p className="sub">
+            Uses one one-time leaf of the key. The file holds no secret and expires after 15 minutes.
+          </p>
         </details>
       </div>
 
@@ -155,11 +163,22 @@ npm run sign-increment > authorization.json`}</code>
         <h3>
           <label htmlFor="payload">2. Paste it</label>
         </h3>
-        <textarea id="payload" rows={4} spellCheck={false} value={text} onChange={e => setText(e.target.value)} placeholder="Contents of authorization.json" />
+        <textarea
+          id="payload"
+          rows={4}
+          spellCheck={false}
+          value={text}
+          onChange={e => setText(e.target.value)}
+          placeholder="Contents of authorization.json"
+        />
         <button type="submit" disabled={!text.trim() || checking}>
           {checking ? 'Checking…' : 'Check'}
         </button>
-        {problem && <p className="error" role="alert">{problem}</p>}
+        {problem && (
+          <p className="error" role="alert">
+            {problem}
+          </p>
+        )}
         {checks && (
           <ol className="checks" aria-live="polite">
             <Step status="done" title={`Sets the counter to ${checks.payload.newNumber}`} />
@@ -180,7 +199,15 @@ npm run sign-increment > authorization.json`}</code>
           <p className="sub">Your wallet pays the Sepolia gas (about 0.5M) but cannot change the instruction.</p>
           {isConnected ? (
             <button type="button" onClick={() => void submit()} disabled={busy}>
-              {{ idle: 'Send with my wallet', wallet: 'Confirm in your wallet…', submitted: 'Waiting for a block…', confirmed: 'Sent', error: 'Try again' }[submission.stage]}
+              {
+                {
+                  idle: 'Send with my wallet',
+                  wallet: 'Confirm in your wallet…',
+                  submitted: 'Waiting for a block…',
+                  confirmed: 'Sent',
+                  error: 'Try again',
+                }[submission.stage]
+              }
             </button>
           ) : (
             <button type="button" onClick={openConnectModal}>
@@ -192,9 +219,19 @@ npm run sign-increment > authorization.json`}</code>
       )}
 
       {submission.stage === 'confirmed' && checks && (
-        <TamperCheck authorization={checks.payload.authorization} signature={checks.payload.signature} signedNumber={checks.payload.newNumber} />
+        <TamperCheck
+          authorization={checks.payload.authorization}
+          signature={checks.payload.signature}
+          signedNumber={checks.payload.newNumber}
+        />
       )}
-      {checks && <TechnicalDetails authorization={checks.payload.authorization} signature={checks.payload.signature} digest={checks.payload.digest} />}
+      {checks && (
+        <TechnicalDetails
+          authorization={checks.payload.authorization}
+          signature={checks.payload.signature}
+          digest={checks.payload.digest}
+        />
+      )}
     </section>
   );
 }
@@ -213,17 +250,21 @@ function Progress({ submission }: { submission: Submission }) {
     case 'error':
       return (
         <p className="error" role="alert">
-          {submission.message} {submission.hash && <ExternalLink href={explorer('tx', submission.hash)}>View transaction</ExternalLink>}
+          {submission.message}{' '}
+          {submission.hash && <ExternalLink href={explorer('tx', submission.hash)}>View transaction</ExternalLink>}
         </p>
       );
     case 'confirmed':
       return (
         <div className="result result-ok" aria-live="polite">
           <p>
-            Done. The counter changed in block {formatNumber(submission.receipt.blockNumber)} ({formatNumber(submission.receipt.gasUsed)} gas).{' '}
+            Done. The counter changed in block {formatNumber(submission.receipt.blockNumber)} (
+            {formatNumber(submission.receipt.gasUsed)} gas).{' '}
             <ExternalLink href={explorer('tx', submission.receipt.transactionHash)}>View transaction</ExternalLink>
           </p>
-          {submission.replay && !submission.replay.ok && <p>Sending the same instruction again would be rejected ({submission.replay.error}).</p>}
+          {submission.replay && !submission.replay.ok && (
+            <p>Sending the same instruction again would be rejected ({submission.replay.error}).</p>
+          )}
         </div>
       );
   }

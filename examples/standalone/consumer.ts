@@ -2,12 +2,26 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import {
-  createPublicClient, createWalletClient, http, hashTypedData, encodeFunctionData,
-  parseAbi, toFunctionSelector, type Abi, type Address, type Hex,
+  createPublicClient,
+  createWalletClient,
+  http,
+  hashTypedData,
+  encodeFunctionData,
+  parseAbi,
+  toFunctionSelector,
+  type Abi,
+  type Address,
+  type Hex,
 } from 'viem';
 import { foundry } from 'viem/chains';
 import { mnemonicToAccount } from 'viem/accounts';
-import { ERC7913_MAGIC, inspectLmsKey, encodeSigner, verifyOnchain, supportedParameters } from 'pq-verify/authorization';
+import {
+  ERC7913_MAGIC,
+  inspectLmsKey,
+  encodeSigner,
+  verifyOnchain,
+  supportedParameters,
+} from 'pq-verify/authorization';
 import { signDigest } from 'pq-verify/signer';
 import * as rootEntry from 'pq-verify';
 
@@ -65,23 +79,43 @@ const journalAbi = parseAbi([
   'function trustedVerifier() view returns (address)',
   'function trustedKey() view returns (bytes)',
 ]);
-assert.equal((await publicClient.readContract({ address: journal, abi: journalAbi, functionName: 'trustedVerifier' })).toLowerCase(), verifier.toLowerCase());
-assert.equal(await publicClient.readContract({ address: journal, abi: journalAbi, functionName: 'trustedKey' }), trustedKey);
+assert.equal(
+  (
+    await publicClient.readContract({ address: journal, abi: journalAbi, functionName: 'trustedVerifier' })
+  ).toLowerCase(),
+  verifier.toLowerCase(),
+);
+assert.equal(
+  await publicClient.readContract({ address: journal, abi: journalAbi, functionName: 'trustedKey' }),
+  trustedKey,
+);
 const deadline = (await publicClient.getBlock()).timestamp + 3600n;
 const message = { number: 42n, nonce: 0n, deadline };
-const types = { SetNumber: [
-  { name: 'number', type: 'uint256' },
-  { name: 'nonce', type: 'uint256' },
-  { name: 'deadline', type: 'uint256' },
-] } as const;
+const types = {
+  SetNumber: [
+    { name: 'number', type: 'uint256' },
+    { name: 'nonce', type: 'uint256' },
+    { name: 'deadline', type: 'uint256' },
+  ],
+} as const;
 function actionDigest(application: Address, chainId = 31337): Hex {
   return hashTypedData({
     domain: { name: 'FreshApprovalJournal', version: '1', chainId, verifyingContract: application },
-    types, primaryType: 'SetNumber', message,
+    types,
+    primaryType: 'SetNumber',
+    message,
   });
 }
 const digest = actionDigest(journal);
-assert.equal(await publicClient.readContract({ address: journal, abi: journalAbi, functionName: 'digest', args: [42n, 0n, deadline] }), digest);
+assert.equal(
+  await publicClient.readContract({
+    address: journal,
+    abi: journalAbi,
+    functionName: 'digest',
+    args: [42n, 0n, deadline],
+  }),
+  digest,
+);
 assert.notEqual(digest, actionDigest(otherJournal));
 assert.notEqual(digest, actionDigest(journal, 31338));
 
@@ -92,7 +126,15 @@ assert.equal(await verifyOnchain(publicClient, verifier, trustedKey, digest, sig
 assert.equal(await verifyOnchain(publicClient, verifier, untrustedKey, digest, wrongKeySignature), true);
 assert.equal(await verifyOnchain(publicClient, verifier, trustedKey, digest, wrongKeySignature), false);
 const verifierAbi = parseAbi(['function verify(bytes key,bytes32 hash,bytes signature) view returns (bytes4)']);
-assert.equal(await publicClient.readContract({ address: verifier, abi: verifierAbi, functionName: 'verify', args: [trustedKey, digest, signature] }), ERC7913_MAGIC);
+assert.equal(
+  await publicClient.readContract({
+    address: verifier,
+    abi: verifierAbi,
+    functionName: 'verify',
+    args: [trustedKey, digest, signature],
+  }),
+  ERC7913_MAGIC,
+);
 
 const checks: Record<string, unknown>[] = [];
 async function state(address: Address = journal) {
@@ -103,7 +145,11 @@ async function state(address: Address = journal) {
 }
 async function expectRejected(label: string, address: Address, number: bigint, signature_: Hex, errorName: string) {
   const before = await state(address);
-  const data = encodeFunctionData({ abi: journalAbi, functionName: 'setNumber', args: [number, 0n, deadline, signature_] });
+  const data = encodeFunctionData({
+    abi: journalAbi,
+    functionName: 'setNumber',
+    args: [number, 0n, deadline, signature_],
+  });
   let revertData: Hex | undefined;
   try {
     await publicClient.call({ account: account.address, to: address, data, gas: 1_500_000n });
@@ -116,7 +162,11 @@ async function expectRejected(label: string, address: Address, number: bigint, s
       current = current.cause as typeof current;
     }
   }
-  assert.equal(revertData?.slice(0, 10), toFunctionSelector(`${errorName}()`), `${label}: expected specific policy rejection`);
+  assert.equal(
+    revertData?.slice(0, 10),
+    toFunctionSelector(`${errorName}()`),
+    `${label}: expected specific policy rejection`,
+  );
   // Force broadcast to demonstrate a mined refusal, not merely a simulation failure.
   const hash = await wallet.sendTransaction({ to: address, data, gas: 1_500_000n });
   const receipt = await publicClient.waitForTransactionReceipt({ hash });
@@ -131,7 +181,13 @@ await expectRejected('other-application-domain', otherJournal, 42n, signature, '
 const wrongChainSignature = signDigest(binary, trustedDirectory, actionDigest(journal, 31338));
 await expectRejected('other-chain-domain', journal, 42n, wrongChainSignature, 'InvalidAuthorization');
 assert.deepEqual(await state(), { number: 0n, nonce: 0n });
-const hash = await wallet.writeContract({ address: journal, abi: journalAbi, functionName: 'setNumber', args: [42n, 0n, deadline, signature], gas: 1_500_000n });
+const hash = await wallet.writeContract({
+  address: journal,
+  abi: journalAbi,
+  functionName: 'setNumber',
+  args: [42n, 0n, deadline, signature],
+  gas: 1_500_000n,
+});
 const receipt = await publicClient.waitForTransactionReceipt({ hash });
 assert.equal(receipt.status, 'success');
 assert.deepEqual(await state(), { number: 42n, nonce: 1n });
@@ -140,12 +196,24 @@ console.log(`authorized-state-change: 0 -> 42, nonce 0 -> 1, gas=${receipt.gasUs
 await expectRejected('replay', journal, 42n, signature, 'BadNonce');
 assert.deepEqual(await state(), { number: 42n, nonce: 1n });
 const result = {
-  scope: 'Fresh independent AI consumer exercise; local development only, not a human adoption study or professional audit',
-  chainId: 31337, verifier, journal, otherJournal, trustedKey, untrustedKey,
-  digest, deadline, signatureBytes: 2508, checks,
+  scope:
+    'Fresh independent AI consumer exercise; local development only, not a human adoption study or professional audit',
+  chainId: 31337,
+  verifier,
+  journal,
+  otherJournal,
+  trustedKey,
+  untrustedKey,
+  digest,
+  deadline,
+  signatureBytes: 2508,
+  checks,
   finalState: await state(),
   trustedSignerStatus: cli('status', '--dir', trustedDirectory),
   untrustedSignerStatus: cli('status', '--dir', untrustedDirectory),
 };
-writeFileSync('results.local.json', JSON.stringify(result, (_, value) => typeof value === 'bigint' ? value.toString() : value, 2) + '\n');
+writeFileSync(
+  'results.local.json',
+  JSON.stringify(result, (_, value) => (typeof value === 'bigint' ? value.toString() : value), 2) + '\n',
+);
 console.log('PASS: independent application, public SDK and packaged signer/contracts; results.local.json written');

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+out/
+cache/
+lib/
+.cache/
+evidence/
+algorithms/
+examples/zama/
+demo/node_modules/
+demo/dist/
+**/package-lock.json
+*.md
+*.json
+*.sol

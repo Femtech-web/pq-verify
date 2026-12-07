@@ -18,9 +18,15 @@ export function TechnicalDetails({ authorization: a, signature, digest }: Props)
     args: [a.target, a.value, a.data, a.nonce, a.deadline, signature],
   });
   const rows: [string, string][] = [
-    ['Scheme', `${schemeName(scheme)}, RFC 8554 (LMS type ${scheme.lmsType}, LM-OTS type ${scheme.lmotsType}); one-time leaf ${leafIndex(signature)} of ${formatNumber(scheme.capacity)}`],
+    [
+      'Scheme',
+      `${schemeName(scheme)}, RFC 8554 (LMS type ${scheme.lmsType}, LM-OTS type ${scheme.lmotsType}); one-time leaf ${leafIndex(signature)} of ${formatNumber(scheme.capacity)}`,
+    ],
     ['Signed digest (EIP-712, no personal_sign prefix)', digest],
-    ['Covers', `chain ${a.chainId}, account ${a.account}, target ${a.target}, value ${a.value}, calldata ${a.data}, nonce ${a.nonce}, deadline ${a.deadline}, signer epoch ${a.signerEpoch}`],
+    [
+      'Covers',
+      `chain ${a.chainId}, account ${a.account}, target ${a.target}, value ${a.value}, calldata ${a.data}, nonce ${a.nonce}, deadline ${a.deadline}, signer epoch ${a.signerEpoch}`,
+    ],
     ['Public key', `${byteLength(a.publicKey)} bytes: ${a.publicKey}`],
     ['Signature', `${formatNumber(byteLength(signature))} bytes: ${signature.slice(0, 42)}…`],
     ['execute() calldata', `${formatNumber(byteLength(calldata))} bytes`],

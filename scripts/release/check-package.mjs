@@ -24,15 +24,49 @@ const run = (command, args, cwd, env = process.env) =>
   execFileSync(command, args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
 // 1. Exact tarball contents.
-const files = run('tar', ['-tzf', archive], tmpdir()).trim().split('\n').map(f => f.replace(/^package\//, ''));
-const forbidden = [/^\.env/, /(^|\/)\.secrets\//, /node_modules\//, /^src\//, /^test\//, /^evidence\//, /^examples\//,
-  /^algorithms\//, /^docs\//, /^scripts\//, /^contracts\/experimental\//, /_test\.go$/, /coverage-vectors|review-vectors/,
-  /\.pyc?$/, /\.log$/, /(^|\/)key\.json$/];
-check('tarball excludes secrets, tests, evidence, research and experimental code',
-  files.every(f => !forbidden.some(p => p.test(f))), files.filter(f => forbidden.some(p => p.test(f))).join(', ') || undefined);
-for (const required of ['package.json', 'README.md', 'LICENSE', 'NOTICE.md', 'SECURITY.md', 'CHANGELOG.md',
-  'dist/index.js', 'dist/index.d.ts', 'dist/cli.js', 'contracts/adapters/ERC7913LMSVerifier.sol',
-  'contracts/adapters/ERC7913HSSVerifier.sol', 'contracts/crypto/LMS.sol', 'signer/cmd/pq-lms/main.go', 'signer/go.sum']) {
+const files = run('tar', ['-tzf', archive], tmpdir())
+  .trim()
+  .split('\n')
+  .map(f => f.replace(/^package\//, ''));
+const forbidden = [
+  /^\.env/,
+  /(^|\/)\.secrets\//,
+  /node_modules\//,
+  /^src\//,
+  /^test\//,
+  /^evidence\//,
+  /^examples\//,
+  /^algorithms\//,
+  /^docs\//,
+  /^scripts\//,
+  /^contracts\/experimental\//,
+  /_test\.go$/,
+  /coverage-vectors|review-vectors/,
+  /\.pyc?$/,
+  /\.log$/,
+  /(^|\/)key\.json$/,
+];
+check(
+  'tarball excludes secrets, tests, evidence, research and experimental code',
+  files.every(f => !forbidden.some(p => p.test(f))),
+  files.filter(f => forbidden.some(p => p.test(f))).join(', ') || undefined,
+);
+for (const required of [
+  'package.json',
+  'README.md',
+  'LICENSE',
+  'NOTICE.md',
+  'SECURITY.md',
+  'CHANGELOG.md',
+  'dist/index.js',
+  'dist/index.d.ts',
+  'dist/cli.js',
+  'contracts/adapters/ERC7913LMSVerifier.sol',
+  'contracts/adapters/ERC7913HSSVerifier.sol',
+  'contracts/crypto/LMS.sol',
+  'signer/cmd/pq-lms/main.go',
+  'signer/go.sum',
+]) {
   check(`tarball contains ${required}`, files.includes(required));
 }
 const sha256 = createHash('sha256').update(readFileSync(archive)).digest('hex');
@@ -42,7 +76,11 @@ let installSpec = archive;
 if (registryVersion) {
   const integrity = run('npm', ['view', `pq-verify@${registryVersion}`, 'dist.integrity'], tmpdir()).trim();
   const local = `sha512-${createHash('sha512').update(readFileSync(archive)).digest('base64')}`;
-  check(`registry pq-verify@${registryVersion} is byte-identical to the tested tarball`, integrity === local, integrity);
+  check(
+    `registry pq-verify@${registryVersion} is byte-identical to the tested tarball`,
+    integrity === local,
+    integrity,
+  );
   check('registry version matches the tarball version', registryVersion === expectedVersion);
   installSpec = `pq-verify@${registryVersion}`;
 }
@@ -95,33 +133,72 @@ async function freePort() {
   return new Promise((done, fail) => {
     const server = createServer();
     server.on('error', fail);
-    server.listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => done(port)); });
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      server.close(() => done(port));
+    });
   });
 }
 
 for (const [index, viem] of viemVersions.entries()) {
   const project = mkdtempSync(join(tmpdir(), `pq-verify-consumer-${viem}-`));
   console.log(`\nconsumer project ${project} (viem ${viem})`);
-  writeFileSync(join(project, 'package.json'), JSON.stringify({ name: 'outside-consumer', private: true, type: 'module' }, null, 2));
-  run('npm', ['install', '--no-audit', '--no-fund', installSpec, `viem@${viem}`, 'typescript@5.9.3', '@types/node@22.20.7'], project);
+  writeFileSync(
+    join(project, 'package.json'),
+    JSON.stringify({ name: 'outside-consumer', private: true, type: 'module' }, null, 2),
+  );
+  run(
+    'npm',
+    ['install', '--no-audit', '--no-fund', installSpec, `viem@${viem}`, 'typescript@5.9.3', '@types/node@22.20.7'],
+    project,
+  );
   const installed = JSON.parse(readFileSync(join(project, 'node_modules/pq-verify/package.json'), 'utf8'));
-  check(`[viem ${viem}] installed ${installSpec === archive ? 'tarball' : installSpec} version ${installed.version}`, installed.version === expectedVersion);
-  check(`[viem ${viem}] single viem copy (peer dependency)`, !run('npm', ['ls', 'viem', '--all', '--parseable'], project)
-    .includes('node_modules/pq-verify/node_modules/viem'));
+  check(
+    `[viem ${viem}] installed ${installSpec === archive ? 'tarball' : installSpec} version ${installed.version}`,
+    installed.version === expectedVersion,
+  );
+  check(
+    `[viem ${viem}] single viem copy (peer dependency)`,
+    !run('npm', ['ls', 'viem', '--all', '--parseable'], project).includes('node_modules/pq-verify/node_modules/viem'),
+  );
 
-  const esm = run('node', ['--input-type=module', '-e', `
+  const esm = run(
+    'node',
+    [
+      '--input-type=module',
+      '-e',
+      `
     const root = await import('pq-verify');
     const subpaths = await Promise.all(['pq-verify/authorization', 'pq-verify/migration', 'pq-verify/signer', 'pq-verify/submission'].map(s => import(s)));
     console.log(JSON.stringify({ root: Object.keys(root).sort(), signer: Object.keys(subpaths[2]), submission: Object.keys(subpaths[3]).length }));
-  `], project);
+  `,
+    ],
+    project,
+  );
   const exported = JSON.parse(esm);
-  check(`[viem ${viem}] ESM root and subpath imports resolve`, exported.root.includes('authorizationDigest') && exported.signer.includes('signDigest'));
+  check(
+    `[viem ${viem}] ESM root and subpath imports resolve`,
+    exported.root.includes('authorizationDigest') && exported.signer.includes('signDigest'),
+  );
   check(`[viem ${viem}] root entry does not expose the Node signer`, !exported.root.includes('signDigest'));
-  check(`[viem ${viem}] internal files are not importable`, (() => {
-    try { run('node', ['--input-type=module', '-e', "await import('pq-verify/dist/signing.js')"], project); return false; } catch { return true; }
-  })());
+  check(
+    `[viem ${viem}] internal files are not importable`,
+    (() => {
+      try {
+        run('node', ['--input-type=module', '-e', "await import('pq-verify/dist/signing.js')"], project);
+        return false;
+      } catch {
+        return true;
+      }
+    })(),
+  );
 
-  const graph = run('node', ['--input-type=module', '-e', `
+  const graph = run(
+    'node',
+    [
+      '--input-type=module',
+      '-e',
+      `
     import { readFileSync } from 'node:fs';
     import { dirname, resolve } from 'node:path';
     const seen = new Set(); const builtins = [];
@@ -132,21 +209,60 @@ for (const [index, viem] of viemVersions.entries()) {
         else if (spec.startsWith('.')) visit(resolve(dirname(file), spec)); } };
     visit(resolve('node_modules/pq-verify/dist/index.js'));
     console.log(JSON.stringify(builtins));
-  `], project);
+  `,
+    ],
+    project,
+  );
   check(`[viem ${viem}] root entry import graph has no Node built-ins`, graph.trim() === '[]', graph.trim());
 
   writeFileSync(join(project, 'consumer.ts'), consumerSource);
-  writeFileSync(join(project, 'tsconfig.json'), JSON.stringify({ compilerOptions: {
-    target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', strict: true, noEmit: true,
-    skipLibCheck: false, types: ['node'] }, include: ['consumer.ts'] }));
+  writeFileSync(
+    join(project, 'tsconfig.json'),
+    JSON.stringify({
+      compilerOptions: {
+        target: 'ES2022',
+        module: 'NodeNext',
+        moduleResolution: 'NodeNext',
+        strict: true,
+        noEmit: true,
+        skipLibCheck: false,
+        types: ['node'],
+      },
+      include: ['consumer.ts'],
+    }),
+  );
   let typecheck = '';
-  try { run('npx', ['tsc', '-p', '.'], project); } catch (error) { typecheck = String(error.stdout).slice(0, 800); }
-  check(`[viem ${viem}] strict TypeScript resolves public types (NodeNext, skipLibCheck=false)`, !typecheck, typecheck || undefined);
-  writeFileSync(join(project, 'tsconfig.bundler.json'), JSON.stringify({ compilerOptions: {
-    target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true, noEmit: true, skipLibCheck: false,
-    types: ['node'] }, include: ['consumer.ts'] }));
+  try {
+    run('npx', ['tsc', '-p', '.'], project);
+  } catch (error) {
+    typecheck = String(error.stdout).slice(0, 800);
+  }
+  check(
+    `[viem ${viem}] strict TypeScript resolves public types (NodeNext, skipLibCheck=false)`,
+    !typecheck,
+    typecheck || undefined,
+  );
+  writeFileSync(
+    join(project, 'tsconfig.bundler.json'),
+    JSON.stringify({
+      compilerOptions: {
+        target: 'ES2022',
+        module: 'ESNext',
+        moduleResolution: 'Bundler',
+        strict: true,
+        noEmit: true,
+        skipLibCheck: false,
+        types: ['node'],
+      },
+      include: ['consumer.ts'],
+    }),
+  );
   typecheck = '';
-  try { run('npx', ['tsc', '-p', 'tsconfig.bundler.json'], project); } catch (error) { typecheck = String(error.stdout).slice(0, 800); }
+  try {
+    run('npx', ['tsc', '-p', 'tsconfig.bundler.json'], project);
+  } catch (error) {
+    typecheck = String(error.stdout).slice(0, 800);
+  }
   check(`[viem ${viem}] TypeScript resolves public types (Bundler resolution)`, !typecheck, typecheck || undefined);
 
   const bin = run('npx', ['--no-install', 'pq-verify', 'inspect', `0x0000000600000003${'12'.repeat(48)}`], project);
@@ -156,13 +272,21 @@ for (const [index, viem] of viemVersions.entries()) {
   // Contracts, Go signer and an end-to-end signature on a disposable chain (once).
   mkdirSync(join(project, 'contracts'));
   writeFileSync(join(project, 'contracts/Gate.sol'), solidity);
-  writeFileSync(join(project, 'foundry.toml'), '[profile.default]\nsrc = "contracts"\nsolc_version = "0.8.28"\nevm_version = "cancun"\n' +
-    'optimizer = true\noptimizer_runs = 10000\nlibs = ["node_modules"]\nremappings = ["pq-verify/=node_modules/pq-verify/"]\n');
+  writeFileSync(
+    join(project, 'foundry.toml'),
+    '[profile.default]\nsrc = "contracts"\nsolc_version = "0.8.28"\nevm_version = "cancun"\n' +
+      'optimizer = true\noptimizer_runs = 10000\nlibs = ["node_modules"]\nremappings = ["pq-verify/=node_modules/pq-verify/"]\n',
+  );
   run('forge', ['build', '--silent'], project);
   check('Solidity sources compile from node_modules with a pq-verify/ remapping', true);
 
   const goEnv = { ...process.env, GOFLAGS: '-mod=mod' };
-  run('go', ['build', '-o', join(project, 'pq-lms'), './cmd/pq-lms'], join(project, 'node_modules/pq-verify/signer'), goEnv);
+  run(
+    'go',
+    ['build', '-o', join(project, 'pq-lms'), './cmd/pq-lms'],
+    join(project, 'node_modules/pq-verify/signer'),
+    goEnv,
+  );
   check('shipped Go signer source builds', true);
   const keys = join(project, '.secrets/lms');
   const key = JSON.parse(run(join(project, 'pq-lms'), ['keygen', '--dir', keys], project));
@@ -171,9 +295,16 @@ for (const [index, viem] of viemVersions.entries()) {
   const anvil = spawn('anvil', ['--port', String(port), '--hardfork', 'cancun', '--silent'], { stdio: 'ignore' });
   try {
     for (let i = 0; i < 100; i++) {
-      try { run('cast', ['chain-id', '--rpc-url', `http://127.0.0.1:${port}`], project); break; } catch { await new Promise(r => setTimeout(r, 100)); }
+      try {
+        run('cast', ['chain-id', '--rpc-url', `http://127.0.0.1:${port}`], project);
+        break;
+      } catch {
+        await new Promise(r => setTimeout(r, 100));
+      }
     }
-    writeFileSync(join(project, 'e2e.mjs'), `
+    writeFileSync(
+      join(project, 'e2e.mjs'),
+      `
       import { readFileSync } from 'node:fs';
       import { createPublicClient, createWalletClient, http } from 'viem';
       import { foundry } from 'viem/chains';
@@ -194,7 +325,8 @@ for (const [index, viem] of viemVersions.entries()) {
       const tampered = signature.slice(0, -2) + (signature.endsWith('00') ? '01' : '00');
       const wrongSignature = await verifyOnchain(publicClient, contractAddress, '${key.publicKey}', digest, tampered);
       console.log(JSON.stringify({ valid, wrongDigest, wrongSignature, bytes: (signature.length - 2) / 2 }));
-    `);
+    `,
+    );
     const e2e = JSON.parse(run('node', ['e2e.mjs'], project));
     check('fresh key signs via pq-verify/signer and the deployed verifier accepts it', e2e.valid && e2e.bytes === 2508);
     check('verifier rejects a different digest and a tampered signature', !e2e.wrongDigest && !e2e.wrongSignature);
@@ -203,8 +335,21 @@ for (const [index, viem] of viemVersions.entries()) {
   }
 }
 
-writeFileSync(resolve(`.cache/releases/package-check${registryVersion ? '-registry' : ''}.json`), JSON.stringify({
-  source: registryVersion ? `npm registry pq-verify@${registryVersion}` : 'local tarball', archive: archive.split('/').pop(), sha256,
-  files: files.length, node: process.version, viemVersions, checks: results,
-  failures: results.filter(r => !r.passed).length }, null, 2) + '\n');
+writeFileSync(
+  resolve(`.cache/releases/package-check${registryVersion ? '-registry' : ''}.json`),
+  JSON.stringify(
+    {
+      source: registryVersion ? `npm registry pq-verify@${registryVersion}` : 'local tarball',
+      archive: archive.split('/').pop(),
+      sha256,
+      files: files.length,
+      node: process.version,
+      viemVersions,
+      checks: results,
+      failures: results.filter(r => !r.passed).length,
+    },
+    null,
+    2,
+  ) + '\n',
+);
 console.log(`\n${results.filter(r => r.passed).length}/${results.length} package checks passed`);

@@ -27,8 +27,17 @@ export function TamperCheck({ authorization, signature, signedNumber }: Props) {
     try {
       if (!/^\d{1,30}$/.test(value)) throw new Error('Enter a whole number.');
       const number = BigInt(value);
-      const changed = { ...authorization, data: encodeFunctionData({ abi: counterAbi, functionName: 'setNumber', args: [number] }) };
-      const valid = await verifyOnchain(publicClient, changed.verifier, changed.publicKey, authorizationDigest(changed), signature);
+      const changed = {
+        ...authorization,
+        data: encodeFunctionData({ abi: counterAbi, functionName: 'setNumber', args: [number] }),
+      };
+      const valid = await verifyOnchain(
+        publicClient,
+        changed.verifier,
+        changed.publicKey,
+        authorizationDigest(changed),
+        signature,
+      );
       setVerdict({ valid, number });
     } catch (e) {
       setVerdict({ error: e instanceof Error ? e.message.split('\n')[0] : String(e) });

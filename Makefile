@@ -9,6 +9,7 @@ build:
 	npm run build
 verify: build
 	forge fmt --check
+	npm run format:check
 	forge test
 	cd signer && go test -race ./...
 	npm run typecheck

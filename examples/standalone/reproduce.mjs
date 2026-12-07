@@ -16,7 +16,8 @@ const env = {
   GOMODCACHE: resolve('.gomodcache'),
   npm_config_cache: resolve('.npm-cache'),
 };
-for (const folder of ['.bin', '.gocache', '.gomodcache', '.npm-cache', '.secrets']) mkdirSync(folder, { recursive: true });
+for (const folder of ['.bin', '.gocache', '.gomodcache', '.npm-cache', '.secrets'])
+  mkdirSync(folder, { recursive: true });
 console.log(`pq-verify archive sha256 ${createHash('sha256').update(readFileSync(archive)).digest('hex')}`);
 
 async function run(command, args, options = {}) {
@@ -24,17 +25,27 @@ async function run(command, args, options = {}) {
   process.stdout.write(display);
   log.write(display);
   const child = spawn(command, args, { cwd: root, env, ...options, stdio: ['ignore', 'pipe', 'pipe'] });
-  child.stdout.on('data', data => { process.stdout.write(data); log.write(data); });
-  child.stderr.on('data', data => { process.stderr.write(data); log.write(data); });
+  child.stdout.on('data', data => {
+    process.stdout.write(data);
+    log.write(data);
+  });
+  child.stderr.on('data', data => {
+    process.stderr.write(data);
+    log.write(data);
+  });
   await new Promise((resolve_, reject) => {
     child.on('error', reject);
-    child.on('exit', (code, signal) => code === 0 ? resolve_() : reject(new Error(`${command} failed: code=${code}, signal=${signal}`)));
+    child.on('exit', (code, signal) =>
+      code === 0 ? resolve_() : reject(new Error(`${command} failed: code=${code}, signal=${signal}`)),
+    );
   });
 }
 await run('npm', ['install', '--no-audit', '--no-fund']);
 await run('npm', ['run', 'typecheck']);
 await run('forge', ['build', '--force']);
-await run('go', ['build', '-o', resolve('.bin/pq-lms'), './cmd/pq-lms'], { cwd: resolve('node_modules/pq-verify/signer') });
+await run('go', ['build', '-o', resolve('.bin/pq-lms'), './cmd/pq-lms'], {
+  cwd: resolve('node_modules/pq-verify/signer'),
+});
 const keyRoot = resolve('.secrets', randomBytes(8).toString('hex'));
 await run(resolve('.bin/pq-lms'), ['keygen', '--dir', `${keyRoot}/trusted`]);
 await run(resolve('.bin/pq-lms'), ['keygen', '--dir', `${keyRoot}/untrusted`]);
@@ -49,9 +60,15 @@ const port = await new Promise((resolve_, reject) => {
   });
 });
 const rpc = `http://127.0.0.1:${port}`;
-const anvil = spawn('anvil', ['--host', '127.0.0.1', '--port', String(port), '--chain-id', '31337', '--hardfork', 'cancun', '--silent'], { cwd: root, env, stdio: ['ignore', 'ignore', 'pipe'] });
+const anvil = spawn(
+  'anvil',
+  ['--host', '127.0.0.1', '--port', String(port), '--chain-id', '31337', '--hardfork', 'cancun', '--silent'],
+  { cwd: root, env, stdio: ['ignore', 'ignore', 'pipe'] },
+);
 let anvilError;
-anvil.on('error', error => { anvilError = error; });
+anvil.on('error', error => {
+  anvilError = error;
+});
 anvil.stderr.on('data', data => log.write(data));
 try {
   let ready = false;
@@ -59,8 +76,15 @@ try {
     if (anvilError) throw anvilError;
     if (anvil.exitCode !== null) throw new Error(`Anvil exited ${anvil.exitCode}`);
     try {
-      const response = await fetch(rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_chainId', params: [] }) });
-      if ((await response.json()).result === '0x7a69') { ready = true; break; }
+      const response = await fetch(rpc, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_chainId', params: [] }),
+      });
+      if ((await response.json()).result === '0x7a69') {
+        ready = true;
+        break;
+      }
     } catch {}
     await new Promise(resolve_ => setTimeout(resolve_, 100));
   }
@@ -68,6 +92,6 @@ try {
   await run('npm', ['test'], { env: { ...env, RPC_URL: rpc, KEY_ROOT: keyRoot } });
 } finally {
   anvil.kill('SIGTERM');
-  await new Promise(resolve_ => anvil.exitCode !== null ? resolve_() : anvil.once('exit', resolve_));
+  await new Promise(resolve_ => (anvil.exitCode !== null ? resolve_() : anvil.once('exit', resolve_)));
   log.end();
 }

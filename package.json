@@ -80,6 +80,7 @@
   },
   "devDependencies": {
     "@types/node": "22.20.7",
+    "prettier": "3.10.2",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "viem": "2.58.10"
@@ -88,6 +89,8 @@
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "build": "npm run clean && tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "format": "prettier --write \"src/**/*.ts\" \"test/sdk/**/*.ts\" \"scripts/**/*.{ts,mjs}\" \"examples/{standalone,openzeppelin}/*.{ts,mjs}\" \"demo/{src,scripts}/**/*.{ts,tsx,mjs}\" \"demo/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/sdk/**/*.ts\" \"scripts/**/*.{ts,mjs}\" \"examples/{standalone,openzeppelin}/*.{ts,mjs}\" \"demo/{src,scripts}/**/*.{ts,tsx,mjs}\" \"demo/*.ts\"",
     "test": "node --import tsx --test test/sdk/*.test.ts",
     "prepack": "npm run build",
     "demo:local": "node --env-file-if-exists=.env --import tsx scripts/demo/demo.ts",

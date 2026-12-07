@@ -1,9 +1,20 @@
 import {
-  concat, encodeAbiParameters, hashTypedData, keccak256, parseAbi, parseAbiParameters, hexToBytes, isAddress,
-  type Address, type Hex, type PublicClient,
+  concat,
+  encodeAbiParameters,
+  hashTypedData,
+  keccak256,
+  parseAbi,
+  parseAbiParameters,
+  hexToBytes,
+  isAddress,
+  type Address,
+  type Hex,
+  type PublicClient,
 } from 'viem';
 
+/** The value an ERC-7913 verifier returns for a valid signature: `verify.selector`. */
 export const ERC7913_MAGIC = '0x024ad318' as const;
+/** ABI of the reference `PQAccount` contract, including its errors and events. */
 export const accountAbi = parseAbi([
   'constructor(address verifier_,bytes publicKey_,uint256 maxValue_)',
   'function verifier() view returns (address)',
@@ -25,10 +36,10 @@ export const accountAbi = parseAbi([
   'event Executed(uint256 indexed nonce, address indexed target, uint256 value, bytes32 dataHash)',
   'event SignerRotated(address indexed verifier, bytes publicKey)',
 ]);
-export const verifierAbi = parseAbi([
-  'function verify(bytes key,bytes32 hash,bytes signature) view returns (bytes4)',
-]);
+/** ABI of an ERC-7913 signature verifier. */
+export const verifierAbi = parseAbi(['function verify(bytes key,bytes32 hash,bytes signature) view returns (bytes4)']);
 
+/** Every field a `PQAccount` signature covers. Quantities are bigints, bytes are hex. */
 export interface Authorization {
   chainId: number;
   account: Address;
@@ -42,8 +53,12 @@ export interface Authorization {
   deadline: bigint;
 }
 
+/** Thrown when the account's onchain state no longer matches a prepared authorization. */
 export class AuthorizationStateError extends Error {
-  constructor(public readonly code: 'CHAIN_MISMATCH' | 'EXPIRED' | 'SIGNER_CHANGED' | 'NONCE_CHANGED' | 'VALUE_LIMIT', message: string) {
+  constructor(
+    public readonly code: 'CHAIN_MISMATCH' | 'EXPIRED' | 'SIGNER_CHANGED' | 'NONCE_CHANGED' | 'VALUE_LIMIT',
+    message: string,
+  ) {
     super(message);
     this.name = 'AuthorizationStateError';
   }
@@ -51,71 +66,117 @@ export class AuthorizationStateError extends Error {
 
 const UINT256_MAX = (1n << 256n) - 1n;
 function uint256(value: bigint, name: string) {
-  if (typeof value !== 'bigint' || value < 0n || value > UINT256_MAX) throw new Error(`${name} must be a uint256 bigint`);
+  if (typeof value !== 'bigint' || value < 0n || value > UINT256_MAX)
+    throw new Error(`${name} must be a uint256 bigint`);
 }
 function address(value: Address, name: string) {
   if (typeof value !== 'string' || !isAddress(value)) throw new Error(`${name} must be a valid Ethereum address`);
 }
 function bytes(value: Hex, name: string, nonempty = false) {
-  if (typeof value !== 'string' || !/^0x(?:[0-9a-fA-F]{2})*$/.test(value) || (nonempty && value === '0x')) throw new Error(`${name} must be canonical ${nonempty ? 'nonempty ' : ''}hex bytes`);
+  if (typeof value !== 'string' || !/^0x(?:[0-9a-fA-F]{2})*$/.test(value) || (nonempty && value === '0x'))
+    throw new Error(`${name} must be canonical ${nonempty ? 'nonempty ' : ''}hex bytes`);
 }
+/** Throws if any field is malformed: bad address, non-canonical hex, or a number outside uint256. */
 export function validateAuthorization(a: Authorization): void {
   if (!Number.isSafeInteger(a.chainId) || a.chainId <= 0) throw new Error('Invalid chainId');
-  address(a.account, 'account'); address(a.verifier, 'verifier'); address(a.target, 'target');
-  bytes(a.publicKey, 'publicKey', true); bytes(a.data, 'data');
-  uint256(a.value, 'value'); uint256(a.nonce, 'nonce'); uint256(a.deadline, 'deadline'); uint256(a.signerEpoch, 'signerEpoch');
+  address(a.account, 'account');
+  address(a.verifier, 'verifier');
+  address(a.target, 'target');
+  bytes(a.publicKey, 'publicKey', true);
+  bytes(a.data, 'data');
+  uint256(a.value, 'value');
+  uint256(a.nonce, 'nonce');
+  uint256(a.deadline, 'deadline');
+  uint256(a.signerEpoch, 'signerEpoch');
   if (a.signerEpoch === 0n) throw new Error('PQAccount signerEpoch starts at one');
 }
 
-const callTypes = { Call: [
-  { name: 'target', type: 'address' }, { name: 'value', type: 'uint256' },
-  { name: 'dataHash', type: 'bytes32' }, { name: 'nonce', type: 'uint256' },
-  { name: 'deadline', type: 'uint256' }, { name: 'signerHash', type: 'bytes32' },
-  { name: 'signerEpoch', type: 'uint256' },
-] } as const;
+const callTypes = {
+  Call: [
+    { name: 'target', type: 'address' },
+    { name: 'value', type: 'uint256' },
+    { name: 'dataHash', type: 'bytes32' },
+    { name: 'nonce', type: 'uint256' },
+    { name: 'deadline', type: 'uint256' },
+    { name: 'signerHash', type: 'bytes32' },
+    { name: 'signerEpoch', type: 'uint256' },
+  ],
+} as const;
 
-/** EIP-712 Call; LMS signs these exact 32 bytes, without an Ethereum personal-sign prefix. */
+/**
+ * The EIP-712 digest that `PQAccount` verifies. The LMS key signs these exact 32 bytes,
+ * with no Ethereum `personal_sign` prefix.
+ */
 export function authorizationDigest(a: Authorization): Hex {
   validateAuthorization(a);
   return hashTypedData({
     domain: { name: 'PQAccount', version: '1', chainId: a.chainId, verifyingContract: a.account },
-    types: callTypes, primaryType: 'Call',
-    message: { target: a.target, value: a.value, dataHash: keccak256(a.data), nonce: a.nonce,
-      deadline: a.deadline, signerHash: keccak256(concat([a.verifier, a.publicKey])), signerEpoch: a.signerEpoch },
+    types: callTypes,
+    primaryType: 'Call',
+    message: {
+      target: a.target,
+      value: a.value,
+      dataHash: keccak256(a.data),
+      nonce: a.nonce,
+      deadline: a.deadline,
+      signerHash: keccak256(concat([a.verifier, a.publicKey])),
+      signerEpoch: a.signerEpoch,
+    },
   });
 }
 
-/** RFC 8554 identifiers the Solidity parser accepts. Vector coverage differs per pair; see docs/ALGORITHMS.md. */
+/** RFC 8554 type identifiers the Solidity verifier accepts. Test coverage differs per pair; see docs/ALGORITHMS.md. */
 export const supportedParameters = Object.freeze({
-  lmsTypes: Object.freeze([5, 6, 7, 8, 9]), lmotsTypes: Object.freeze([1, 2, 3, 4]),
+  lmsTypes: Object.freeze([5, 6, 7, 8, 9]),
+  lmotsTypes: Object.freeze([1, 2, 3, 4]),
   hssLevels: Object.freeze({ min: 1, max: 8 }),
   developmentSigner: Object.freeze({ lmsType: 6, lmotsType: 3, capacity: 1024, reservedForRotation: 8 }),
 });
 
-/** Inspect canonical raw RFC 8554 public keys; this does not validate their provenance. */
+/** Decodes a 56-byte LMS public key. It checks the format only, not who owns the key. */
 export function inspectLmsKey(key: Hex) {
   bytes(key, 'key', true);
   const data = hexToBytes(key);
   if (data.length !== 56) throw new Error('Expected a 56-byte LMS public key');
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
-  const lmsType = view.getUint32(0, false), lmotsType = view.getUint32(4, false);
-  if (lmsType < 5 || lmsType > 9 || lmotsType < 1 || lmotsType > 4) throw new Error('Unsupported RFC 8554 parameter type');
+  const lmsType = view.getUint32(0, false),
+    lmotsType = view.getUint32(4, false);
+  if (lmsType < 5 || lmsType > 9 || lmotsType < 1 || lmotsType > 4)
+    throw new Error('Unsupported RFC 8554 parameter type');
   const height = (lmsType - 4) * 5;
-  return { lmsType, lmotsType, height, capacity: 2 ** height, publicKeyBytes: 56,
-    signatureBytes: 44 + 32 * ([265, 133, 67, 34][lmotsType - 1] + height) };
+  return {
+    lmsType,
+    lmotsType,
+    height,
+    capacity: 2 ** height,
+    publicKeyBytes: 56,
+    signatureBytes: 44 + 32 * ([265, 133, 67, 34][lmotsType - 1] + height),
+  };
 }
 
-export async function prepareAuthorization(client: PublicClient, account: Address,
+/**
+ * Builds an authorization for `account` from its current onchain state (verifier, key,
+ * nonce, signer epoch). Rejects a wrong chain, an expired deadline or a value above the
+ * account's `maxValue`.
+ */
+export async function prepareAuthorization(
+  client: PublicClient,
+  account: Address,
   action: Pick<Authorization, 'target' | 'value' | 'data' | 'deadline'>,
-  options: { expectedChainId?: number } = {}): Promise<Authorization> {
-  // Caller-owned objects may change while RPC promises are pending. Bind intent
-  // and chain policy once, before the first await (including injected transports).
+  options: { expectedChainId?: number } = {},
+): Promise<Authorization> {
+  // Copy the caller's input before any await, so later changes to that object
+  // cannot alter what gets prepared.
   action = Object.freeze({ target: action.target, value: action.value, data: action.data, deadline: action.deadline });
   const expectedChainId = options.expectedChainId ?? client.chain?.id;
   if (expectedChainId === undefined) throw new Error('Configure the client chain or supply expectedChainId');
-  address(account, 'account'); address(action.target, 'target'); bytes(action.data, 'data');
-  uint256(action.value, 'value'); uint256(action.deadline, 'deadline');
-  // One pinned block avoids composing a signer/nonce snapshot across a rotation.
+  address(account, 'account');
+  address(action.target, 'target');
+  bytes(action.data, 'data');
+  uint256(action.value, 'value');
+  uint256(action.deadline, 'deadline');
+  // Read everything at one block so the signer and nonce cannot come from either
+  // side of a rotation.
   const blockNumber = await client.getBlockNumber({ cacheTime: 0 });
   const [chainId, verifier, publicKey, nonce, signerEpoch, maxValue, block] = await Promise.all([
     client.getChainId(),
@@ -126,37 +187,73 @@ export async function prepareAuthorization(client: PublicClient, account: Addres
     client.readContract({ address: account, abi: accountAbi, functionName: 'maxValue', blockNumber }),
     client.getBlock({ blockNumber }),
   ]);
-  if (chainId !== expectedChainId) throw new AuthorizationStateError('CHAIN_MISMATCH', 'RPC chain differs from the configured application chain');
+  if (chainId !== expectedChainId)
+    throw new AuthorizationStateError('CHAIN_MISMATCH', 'RPC chain differs from the configured application chain');
   if (action.value > maxValue) throw new AuthorizationStateError('VALUE_LIMIT', 'Action exceeds account maxValue');
-  if (action.deadline < block.timestamp) throw new AuthorizationStateError('EXPIRED', 'Authorization deadline has passed');
+  if (action.deadline < block.timestamp)
+    throw new AuthorizationStateError('EXPIRED', 'Authorization deadline has passed');
   const result = { ...action, chainId, account, verifier, publicKey, nonce, signerEpoch };
   validateAuthorization(result);
   return Object.freeze(result);
 }
 
-/** No automatic nonce/epoch refresh: that would authorize a different instruction. */
+/**
+ * Throws `AuthorizationStateError` if the account has moved on since `a` was prepared.
+ * It never refreshes fields itself: a changed instruction needs a new signature.
+ */
 export async function assertAuthorizationCurrent(client: PublicClient, a: Authorization): Promise<void> {
   a = Object.freeze({ ...a });
   validateAuthorization(a);
   const current = await prepareAuthorization(client, a.account, a, { expectedChainId: a.chainId });
-  if (current.nonce !== a.nonce) throw new AuthorizationStateError('NONCE_CHANGED', 'Account nonce changed; inspect pending or mined operations');
-  if (current.signerEpoch !== a.signerEpoch || current.verifier.toLowerCase() !== a.verifier.toLowerCase() || current.publicKey.toLowerCase() !== a.publicKey.toLowerCase()) throw new AuthorizationStateError('SIGNER_CHANGED', 'Signer authority changed; old instructions must not be silently re-signed');
+  if (current.nonce !== a.nonce)
+    throw new AuthorizationStateError('NONCE_CHANGED', 'Account nonce changed; inspect pending or mined operations');
+  if (
+    current.signerEpoch !== a.signerEpoch ||
+    current.verifier.toLowerCase() !== a.verifier.toLowerCase() ||
+    current.publicKey.toLowerCase() !== a.publicKey.toLowerCase()
+  )
+    throw new AuthorizationStateError(
+      'SIGNER_CHANGED',
+      'Signer authority changed; old instructions must not be silently re-signed',
+    );
 }
 
-/** An encoded standalone signer for OpenZeppelin SignatureChecker consumers. */
+/** Encodes `verifier || key`, the signer format used by OpenZeppelin's `SignatureChecker`. */
 export function encodeSigner(verifier: Address, key: Hex): Hex {
-  address(verifier, 'verifier'); bytes(key, 'key', true);
+  address(verifier, 'verifier');
+  bytes(key, 'key', true);
   return concat([verifier, key]);
 }
 
-export async function verifyOnchain(client: PublicClient, verifier: Address, publicKey: Hex, digest: Hex, signature: Hex) {
-  address(verifier, 'verifier'); bytes(publicKey, 'publicKey', true); bytes(signature, 'signature');
+/**
+ * Asks a deployed ERC-7913 verifier whether `signature` is valid for `digest`.
+ * Returns false for an invalid signature; RPC failures throw.
+ */
+export async function verifyOnchain(
+  client: PublicClient,
+  verifier: Address,
+  publicKey: Hex,
+  digest: Hex,
+  signature: Hex,
+) {
+  address(verifier, 'verifier');
+  bytes(publicKey, 'publicKey', true);
+  bytes(signature, 'signature');
   if (!/^0x[0-9a-fA-F]{64}$/.test(digest)) throw new Error('Expected a 32-byte digest');
-  return (await client.readContract({ address: verifier, abi: verifierAbi, functionName: 'verify', args: [publicKey, digest, signature] })) === ERC7913_MAGIC;
+  return (
+    (await client.readContract({
+      address: verifier,
+      abi: verifierAbi,
+      functionName: 'verify',
+      args: [publicKey, digest, signature],
+    })) === ERC7913_MAGIC
+  );
 }
 
-/** Constructor args for deterministic review/deployment tools. */
+/** ABI-encoded `PQAccount` constructor arguments, for deployment tools. */
 export function encodeAccountConstructor(verifier: Address, publicKey: Hex, maxValue: bigint) {
-  address(verifier, 'verifier'); bytes(publicKey, 'publicKey', true); uint256(maxValue, 'maxValue');
+  address(verifier, 'verifier');
+  bytes(publicKey, 'publicKey', true);
+  uint256(maxValue, 'maxValue');
   return encodeAbiParameters(parseAbiParameters('address,bytes,uint256'), [verifier, publicKey, maxValue]);
 }

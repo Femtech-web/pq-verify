@@ -47,14 +47,22 @@ if (local.publicKey.toLowerCase() !== authorization.publicKey.toLowerCase()) {
 
 const digest = authorizationDigest(authorization);
 const signature = signDigest(binary, keyDirectory, digest);
-console.error(`Signed: set the counter to ${current + 1n} (nonce ${authorization.nonce}, ` +
-  `valid ${minutes} min, ${local.remainingOrdinary - 1} ordinary leaves left).`);
+console.error(
+  `Signed: set the counter to ${current + 1n} (nonce ${authorization.nonce}, ` +
+    `valid ${minutes} min, ${local.remainingOrdinary - 1} ordinary leaves left).`,
+);
 
-const text = (value) => (typeof value === 'bigint' || typeof value === 'number' ? String(value) : value);
-console.log(JSON.stringify({
-  kind: 'pq-verify/pqaccount-authorization',
-  version: 1,
-  authorization: Object.fromEntries(Object.entries(authorization).map(([k, v]) => [k, text(v)])),
-  signature,
-  digest,
-}, null, 2));
+const text = value => (typeof value === 'bigint' || typeof value === 'number' ? String(value) : value);
+console.log(
+  JSON.stringify(
+    {
+      kind: 'pq-verify/pqaccount-authorization',
+      version: 1,
+      authorization: Object.fromEntries(Object.entries(authorization).map(([k, v]) => [k, text(v)])),
+      signature,
+      digest,
+    },
+    null,
+    2,
+  ),
+);
