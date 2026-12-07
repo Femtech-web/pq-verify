@@ -1,24 +1,42 @@
-# Standalone packed-library consumer
+# Standalone example: your own contract, no PQAccount
 
-This is a fresh AI developer integration exercise for an experimental library. It is not a human adoption study, professional audit, production wallet or framework integration.
+`ApprovalJournal` is a small third-party contract that uses the PQ-Verify LMS verifier
+directly, with its own authorization rules. It shows the minimum an application must
+do around a verifier.
 
-Requirements: Node 22+, npm, Go 1.24+, Forge/Anvil and Solidity 0.8.28. From this directory:
+## What the contract does
+
+- Stores a trusted verifier address and a 56-byte LMS public key, set once in the
+  constructor. Callers can never supply their own.
+- Defines its own EIP-712 domain (`FreshApprovalJournal`, chain ID, contract address)
+  and action `SetNumber(number, nonce, deadline)`.
+- Calls `verify` with a fixed gas budget, treats a revert as failure, and accepts only
+  the exact ERC-7913 success value `0x024ad318`.
+- Enforces its own sequential nonce and deadline.
+
+It does not import `PQAccount` or anything from the Zama example.
+
+## What the test proves
+
+`consumer.ts` installs `pq-verify` from the packed tarball, as an outside project would,
+and on a disposable local chain:
+
+- deploys the verifier and two `ApprovalJournal` instances;
+- signs with a fresh key built from the package's Go signer source;
+- checks that the SDK's onchain verification and the contract agree;
+- executes one valid action;
+- sends five invalid ones (wrong key, changed number, other contract's domain, other
+  chain's domain, replay). Each is simulated to check the exact revert reason, then
+  mined, and the contract state is compared before and after.
+
+## Run it
+
+Requires Node.js 22+, Go 1.24+ and Foundry. From the repository root:
 
 ```sh
-node reproduce.mjs /absolute/path/to/pq-verify-0.1.0.tgz
+make verify-standalone        # make pack, then node examples/standalone/reproduce.mjs
 ```
 
-The provider preserved the exact independently tested r3 archive at
-`../../.cache/releases/r3/pq-verify-0.1.0.tgz`. To create a new candidate from the
-provider checkout, run `npm pack --pack-destination /absolute/existing/directory`
-there and pass that actual tarball to this runner.
-
-The runner installs that actual archive, typechecks public SDK imports with strict TypeScript and declaration checking, compiles the package contracts in this project, builds the package's Go signer using task-local Go caches, creates new disposable LMS keys and starts its own local Anvil chain. It stops Anvil after testing. Initial setup downloads npm/Go dependencies and may download the compiler. A sandbox can require permission for dependency downloads, binding localhost and RPC access.
-
-`ApprovalJournal` uses a constructor-configured trusted ERC-7913 verifier and 56-byte key. Its own EIP-712 `SetNumber(number,nonce,deadline)` digest binds chain and application. It accepts only exact ERC-7913 success magic, handles verifier failure, uses a fixed verification gas budget and enforces nonce/deadline. It does not import PQAccount or Zama. The package SDK's generic key inspection, signer encoding, onchain verification and Node signing helpers are used through exported package paths; the account-specific digest helpers are not needed for this application.
-
-The test checks independent offchain/onchain digest equality, direct cryptographic validity, the configured trust policy and actual mined receipts/state for a successful action plus wrong key, modified number, other application domain, other chain domain and replay. Every negative case is simulated to check the specific revert selector, then broadcast with explicit gas to produce a mined reverted receipt; state is compared before and after.
-
-The final release-r3 run passed on 2026-12-07 with SHA256 `791d400fd9d508e75f941c8a3cb62123d4bd89fa84996d756384b2b722104296`. `results-r3.json`, `reproduce-r3.log` and `release-r3.sha256` preserve that run. `results.json`, `reproduce.log` and `release.sha256` are overwritten by the next run. Signing state stays in `.secrets/` and is never rewound. Each runner invocation creates a new key directory and disposable chain.
-
-To preserve this fixture, copy the files listed in `PRESERVE_FILES.txt`. Do not copy `.secrets/`, `.bin/`, Go/npm caches, extracted `package/`, `node_modules/`, `out/` or `forge-cache/`. The fixture needs only the supplied release archive and public dependency/tool downloads; it never references a maintainer source tree or deployment artifacts.
+The runner creates new keys in an ignored `.secrets/` directory and its own Anvil
+chain, which it stops afterwards. Its log and results (`reproduce.log`,
+`results.local.json`) are ignored by git.

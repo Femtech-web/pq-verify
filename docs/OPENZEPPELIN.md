@@ -29,15 +29,14 @@ state unchanged. Each receipt records its actual total gas in the public result;
 fresh keys vary costs.
 
 ```sh
-make verify-framework
-# Or from examples/openzeppelin:
-node reproduce.mjs /absolute/path/to/pq-verify-0.1.0.tgz
+make verify-framework     # packs the SDK, then runs examples/openzeppelin/reproduce.mjs
 ```
 
-The runner installs that actual tarball, builds shipped contracts/signer, creates
-fresh keys, starts a loopback chain and stops it in `finally`. Exact public receipts,
-source hashes, final state and archive hash are in `openzeppelin-results.json` and
-`openzeppelin-release.json` there, with a copy in `evidence/openzeppelin.json`.
+The runner installs the packed tarball, builds the shipped contracts and signer,
+creates fresh keys, starts a loopback chain and stops it when done. Its receipts,
+source hashes, final state and archive hash are written to `openzeppelin-results.json`
+and `openzeppelin-release.json` in the example directory (not tracked). The recorded
+run is in `evidence/openzeppelin.json`.
 An initial artifact-path error was corrected and the full run passed. Review also
 disabled the untested inherited EntryPoint route and added its regression.
 
