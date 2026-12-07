@@ -1,0 +1,19 @@
+{
+  "name": "pq-verify-standalone-example",
+  "private": true,
+  "type": "module",
+  "description": "A third-party application that uses the pq-verify LMS verifier without PQAccount or Zama",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx consumer.ts"
+  },
+  "dependencies": {
+    "pq-verify": "file:../../.cache/releases/pq-verify-0.1.0.tgz",
+    "viem": "2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

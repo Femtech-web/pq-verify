@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@openzeppelin/contracts": "5.5.0",
-    "pq-verify": "file:../../.cache/releases/extended/pq-verify-0.1.0.tgz",
+    "pq-verify": "file:../../.cache/releases/pq-verify-0.1.0.tgz",
     "viem": "2.58.10"
   },
   "devDependencies": {

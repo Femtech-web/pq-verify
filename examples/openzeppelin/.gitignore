@@ -7,3 +7,6 @@ node_modules/
 out/
 forge-cache/
 openzeppelin-anvil.log
+openzeppelin-run.log
+openzeppelin-release.json
+openzeppelin-results.json

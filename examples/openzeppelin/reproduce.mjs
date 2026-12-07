@@ -7,9 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
 process.chdir(root);
-if (!process.argv[2]) throw new Error('Usage: node reproduce.mjs /absolute/path/to/pq-verify-0.1.0.tgz');
-const archive = resolve(process.argv[2]);
-if (!existsSync(archive)) throw new Error(`Release archive does not exist: ${archive}`);
+const archive = resolve(root, '../../.cache/releases/pq-verify-0.1.0.tgz');
+if (!existsSync(archive)) throw new Error('Run `make pack` in the repository root first');
 const log = createWriteStream('openzeppelin-run.log');
 const env = {
   ...process.env,
@@ -19,7 +18,7 @@ const env = {
 };
 for (const path of ['.bin', '.gocache', '.gomodcache', '.npm-cache', '.secrets']) mkdirSync(path, { recursive: true });
 const release = {
-  archive, sha256: createHash('sha256').update(readFileSync(archive)).digest('hex'),
+  archive: 'pq-verify-0.1.0.tgz', sha256: createHash('sha256').update(readFileSync(archive)).digest('hex'),
   openzeppelinVersion: '5.5.0', startedAt: new Date().toISOString(),
   scope: 'Local direct-relay integration; no EntryPoint, bundler, Safe, production or audit claim',
 };
@@ -35,7 +34,7 @@ async function run(command, args, options = {}) {
     child.on('exit', (code, signal) => code === 0 ? resolve_() : reject(new Error(`${command} failed: code=${code}, signal=${signal}`)));
   });
 }
-await run('npm', ['install', '--force', '--no-audit', '--no-fund', archive]);
+await run('npm', ['install', '--no-audit', '--no-fund']);
 await run('npm', ['run', 'typecheck']);
 await run('forge', ['test', '--force', '-vv']);
 await run('go', ['build', '-o', resolve('.bin/pq-lms'), './cmd/pq-lms'], { cwd: resolve('node_modules/pq-verify/signer') });

@@ -9,7 +9,7 @@ import { foundry } from 'viem/chains';
 import { mnemonicToAccount } from 'viem/accounts';
 import { ERC7913_MAGIC, inspectLmsKey, encodeSigner, verifyOnchain, supportedParameters } from 'pq-verify/authorization';
 import { signDigest } from 'pq-verify/signer';
-import { signDigest as defaultEntrySignDigest } from 'pq-verify';
+import * as rootEntry from 'pq-verify';
 
 const rpcUrl = process.env.RPC_URL ?? 'http://127.0.0.1:18547';
 const rpc = new URL(rpcUrl);
@@ -34,7 +34,7 @@ function publicKey(directory: string): Hex {
   return key as Hex;
 }
 
-assert.equal(defaultEntrySignDigest, signDigest);
+assert.equal('signDigest' in rootEntry, false, 'the root entry stays platform-neutral');
 const trustedKey = publicKey(trustedDirectory);
 const untrustedKey = publicKey(untrustedDirectory);
 assert.notEqual(trustedKey, untrustedKey);
@@ -147,5 +147,5 @@ const result = {
   trustedSignerStatus: cli('status', '--dir', trustedDirectory),
   untrustedSignerStatus: cli('status', '--dir', untrustedDirectory),
 };
-writeFileSync('results.json', JSON.stringify(result, (_, value) => typeof value === 'bigint' ? value.toString() : value, 2) + '\n');
-console.log('PASS: independent application, public SDK and packaged signer/contracts; results.json written');
+writeFileSync('results.local.json', JSON.stringify(result, (_, value) => typeof value === 'bigint' ? value.toString() : value, 2) + '\n');
+console.log('PASS: independent application, public SDK and packaged signer/contracts; results.local.json written');

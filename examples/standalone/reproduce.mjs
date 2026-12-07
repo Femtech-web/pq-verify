@@ -1,14 +1,14 @@
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
 process.chdir(root);
-const archive = resolve(process.argv[2] ?? 'pq-verify-0.1.0.tgz');
-if (!existsSync(archive)) throw new Error('Usage: node reproduce.mjs /absolute/path/to/pq-verify-0.1.0.tgz');
+const archive = resolve(root, '../../.cache/releases/pq-verify-0.1.0.tgz');
+if (!existsSync(archive)) throw new Error('Run `make pack` in the repository root first');
 const log = createWriteStream('reproduce.log');
 const env = {
   ...process.env,
@@ -17,7 +17,7 @@ const env = {
   npm_config_cache: resolve('.npm-cache'),
 };
 for (const folder of ['.bin', '.gocache', '.gomodcache', '.npm-cache', '.secrets']) mkdirSync(folder, { recursive: true });
-writeFileSync('release.sha256', createHash('sha256').update(readFileSync(archive)).digest('hex') + '  ' + archive + '\n');
+console.log(`pq-verify archive sha256 ${createHash('sha256').update(readFileSync(archive)).digest('hex')}`);
 
 async function run(command, args, options = {}) {
   const display = `$ ${command} ${args.map(a => JSON.stringify(a)).join(' ')}\n`;
@@ -31,8 +31,7 @@ async function run(command, args, options = {}) {
     child.on('exit', (code, signal) => code === 0 ? resolve_() : reject(new Error(`${command} failed: code=${code}, signal=${signal}`)));
   });
 }
-await run('npm', ['install', '--force', '--no-audit', '--no-fund', archive]);
-await run('npm', ['install', '--save-dev', '--no-audit', '--no-fund', 'typescript@5.9.3', 'tsx@4.23.15', '@types/node@22.20.7']);
+await run('npm', ['install', '--no-audit', '--no-fund']);
 await run('npm', ['run', 'typecheck']);
 await run('forge', ['build', '--force']);
 await run('go', ['build', '-o', resolve('.bin/pq-lms'), './cmd/pq-lms'], { cwd: resolve('node_modules/pq-verify/signer') });
