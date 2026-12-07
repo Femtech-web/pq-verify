@@ -14,7 +14,6 @@
   "dependencies": {
     "@rainbow-me/rainbowkit": "2.2.11",
     "@tanstack/react-query": "5.108.6",
-    "pq-verify": "file:../.cache/releases/pq-verify-0.1.0.tgz",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "viem": "2.58.10",

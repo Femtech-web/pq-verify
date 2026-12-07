@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
 process.chdir(root);
-const archive = resolve(root, '../../.cache/releases/pq-verify-0.1.0.tgz');
+const { version } = JSON.parse(readFileSync(resolve(root, '../../package.json'), 'utf8'));
+const archive = resolve(root, `../../.cache/releases/pq-verify-${version}.tgz`);
 if (!existsSync(archive)) throw new Error('Run `make pack` in the repository root first');
 const log = createWriteStream('openzeppelin-run.log');
 const env = {
@@ -18,7 +19,7 @@ const env = {
 };
 for (const path of ['.bin', '.gocache', '.gomodcache', '.npm-cache', '.secrets']) mkdirSync(path, { recursive: true });
 const release = {
-  archive: 'pq-verify-0.1.0.tgz',
+  archive: `pq-verify-${version}.tgz`,
   sha256: createHash('sha256').update(readFileSync(archive)).digest('hex'),
   openzeppelinVersion: '5.5.0',
   startedAt: new Date().toISOString(),
@@ -44,7 +45,9 @@ async function run(command, args, options = {}) {
     );
   });
 }
-await run('npm', ['install', '--no-audit', '--no-fund']);
+await run('npm', ['ci', '--no-audit', '--no-fund']);
+// The tarball is installed without saving: lockfiles never pin a locally built archive.
+await run('npm', ['install', '--no-save', '--no-audit', '--no-fund', archive]);
 await run('npm', ['run', 'typecheck']);
 await run('forge', ['test', '--force', '-vv']);
 await run('go', ['build', '-o', resolve('.bin/pq-lms'), './cmd/pq-lms'], {

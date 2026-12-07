@@ -1,6 +1,6 @@
 {
   "name": "pq-verify",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Experimental, unaudited RFC 8554 LMS/HSS signature verification for Ethereum (ERC-7913 Solidity verifiers) with an EIP-712 authorization SDK",
   "license": "MIT",
   "author": "Femtech-web",

@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
 process.chdir(root);
-const archive = resolve(root, '../../.cache/releases/pq-verify-0.1.0.tgz');
+const { version } = JSON.parse(readFileSync(resolve(root, '../../package.json'), 'utf8'));
+const archive = resolve(root, `../../.cache/releases/pq-verify-${version}.tgz`);
 if (!existsSync(archive)) throw new Error('Run `make pack` in the repository root first');
 const log = createWriteStream('reproduce.log');
 const env = {
@@ -40,7 +41,9 @@ async function run(command, args, options = {}) {
     );
   });
 }
-await run('npm', ['install', '--no-audit', '--no-fund']);
+await run('npm', ['ci', '--no-audit', '--no-fund']);
+// The tarball is installed without saving: lockfiles never pin a locally built archive.
+await run('npm', ['install', '--no-save', '--no-audit', '--no-fund', archive]);
 await run('npm', ['run', 'typecheck']);
 await run('forge', ['build', '--force']);
 await run('go', ['build', '-o', resolve('.bin/pq-lms'), './cmd/pq-lms'], {

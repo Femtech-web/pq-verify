@@ -28,11 +28,9 @@ instruction; visitors can only use the read-only mode.
 ## Run it
 
 ```sh
-make pack                          # from the repository root: builds the SDK tarball
-cd demo
-npm install
-npm run dev                        # or: npm run build && npm run preview
-npm test                           # payload validation tests
+make verify-demo                   # from the repository root: packs the SDK, installs it,
+                                   # runs the tests and builds the page
+cd demo && npm run dev             # or: npm run preview
 ```
 
 The page reads Sepolia through a public RPC; override it with

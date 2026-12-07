@@ -8,7 +8,6 @@
     "test": "node --import tsx consumer.ts"
   },
   "dependencies": {
-    "pq-verify": "file:../../.cache/releases/pq-verify-0.1.0.tgz",
     "viem": "2.58.10"
   },
   "devDependencies": {

@@ -1,4 +1,6 @@
 export GOCACHE := $(CURDIR)/.cache/go-build
+VERSION := $(shell node -p "require('./package.json').version")
+TARBALL := .cache/releases/pq-verify-$(VERSION).tgz
 
 .PHONY: setup build verify pack verify-package verify-registry verify-standalone verify-demo reproduce verify-zama verify-lifecycle setup-mldsa verify-mldsa verify-analysis verify-framework verify-memory verify-extended
 setup:
@@ -24,18 +26,18 @@ pack:
 
 # Installs the packed tarball into a fresh project outside this repository.
 verify-package: pack
-	node scripts/release/check-package.mjs .cache/releases/pq-verify-$(shell node -p "require('./package.json').version").tgz
+	node scripts/release/check-package.mjs $(TARBALL)
 
 # After publishing: the registry artifact must equal the tested tarball.
 verify-registry:
-	node scripts/release/check-package.mjs .cache/releases/pq-verify-$(shell node -p "require('./package.json').version").tgz --registry $(shell node -p "require('./package.json').version")
+	node scripts/release/check-package.mjs $(TARBALL) --registry $(VERSION)
 
 verify-standalone: pack
 	node examples/standalone/reproduce.mjs
 
 # The web demo installs the packed tarball like any outside consumer.
 verify-demo: pack
-	cd demo && npm install --no-audit --no-fund && npm test && npm run build
+	cd demo && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund ../$(TARBALL) && npm test && npm run build
 
 reproduce: setup verify
 	python3 scripts/demo/reproduce.py
