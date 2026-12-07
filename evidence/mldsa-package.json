@@ -1,0 +1,81 @@
+{
+  "scope": "Actual npm archive and installed ML-DSA development tool/core; fresh ignored private key",
+  "archiveSha256": "55f7d1098de6516267029357b8ea17e7115a9fa342fc78ec1774c9afa0d7e9ea",
+  "archiveFiles": 87,
+  "checks": [
+    {
+      "check": "archive contains no links",
+      "passed": true
+    },
+    {
+      "check": "archive excludes secrets, environments, dependencies and Python caches",
+      "passed": true
+    },
+    {
+      "check": "installed package exactly matches archive payload",
+      "passed": true
+    },
+    {
+      "check": "all 14 upstream source/helper pins ship unchanged",
+      "passed": true
+    },
+    {
+      "check": "current package source: contracts/adapters/ERC7913MLDSA44Verifier.sol",
+      "passed": true
+    },
+    {
+      "check": "current package source: scripts/mldsa-key.py",
+      "passed": true
+    },
+    {
+      "check": "current package source: algorithms/mldsa44/registration.py",
+      "passed": true
+    },
+    {
+      "check": "current package source: algorithms/mldsa44/requirements.txt",
+      "passed": true
+    },
+    {
+      "check": "current package source: algorithms/mldsa44/foundry.toml",
+      "passed": true
+    },
+    {
+      "check": "current package source: dist/authorization.js",
+      "passed": true
+    },
+    {
+      "check": "disposable private parent already provisioned",
+      "passed": true
+    },
+    {
+      "check": "installed provisioning and reloading agree",
+      "passed": true
+    },
+    {
+      "check": "installed registration validates seed and every prepared byte",
+      "passed": true
+    },
+    {
+      "check": "disposable key file has private permissions",
+      "passed": true
+    },
+    {
+      "check": "installed signer output verifies independently in PQClean C",
+      "passed": true
+    },
+    {
+      "check": "shipped isolated core builds without repository test fixtures",
+      "passed": true
+    },
+    {
+      "check": "shipped core creation and runtime bytes match tested core",
+      "passed": true
+    }
+  ],
+  "mismatches": 0,
+  "limits": [
+    "Development signer, not production custody",
+    "No public-chain ML-DSA deployment",
+    "Trusted local registration and upstream helper provenance limits remain"
+  ]
+}

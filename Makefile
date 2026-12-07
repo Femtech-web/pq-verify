@@ -52,3 +52,4 @@ verify-memory: build
 
 # Run without -j: Foundry/static-analysis steps share compiler output directories.
 verify-extended: verify verify-analysis verify-mldsa verify-framework verify-memory
+	.cache/mldsa-venv/bin/python scripts/package-mldsa.py .cache/releases/extended/pq-verify-0.1.0.tgz

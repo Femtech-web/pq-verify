@@ -44,6 +44,6 @@ provenance gap in any professional scope. Passing these new tests does not
 commission or replace that engagement. Complete parameter combinations, honest
 tall trees, formal assurance and production custody remain separate limits.
 
-Close genuine corruption, packaging, API, retry and lifecycle defects; measure late-invalid and repeated verification costs; validate clean adoption; publish precise operational guidance; expand missing parameter coverage where resources permit; and build a safely validated future ML-DSA integration when its independent gates can be met. Peak-memory profiling and full account-framework integrations remain separate evidence gaps until actually measured/tested.
+Continue fixing genuine corruption, packaging, API, retry and lifecycle defects as they are found. Local late-invalid/repeated costs, sampled verifier memory, the selected OpenZeppelin direct-relay route and the restricted ML-DSA profile now have evidence. Global memory bounds, complete HSS parameter combinations, honest tall-tree generation, full bundler integration and source regeneration of the raw Keccak core remain outside those results.
 
 External human adopter feedback, provider capacity and canonical-chain finality are not created by our test suite. We can prepare questions and integration artifacts without claiming those external results. See ADOPTION.md for questions awaiting the owner's approval before contact.

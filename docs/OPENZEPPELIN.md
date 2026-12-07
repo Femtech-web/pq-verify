@@ -28,8 +28,8 @@ Thirteen mined local outcomes include ten refusals and three successes: counter
 0 → 7, authorized signer rotation, then replacement-key counter 7 → 11. Wrong
 key, changed instruction, other account/chain, malformed signature, direct batch
 execution/rotation, replay, queued old epoch and old key are rejected with protected
-state unchanged. Those successes used 314,318 / 317,288 / 280,190 total gas on the
-recorded run. Fresh keys vary costs.
+state unchanged. Each receipt records its actual total gas in the public result;
+fresh keys vary costs.
 
 ```sh
 make verify-framework

@@ -43,7 +43,11 @@ make verify-extended
 Run without `-j`: compiler/static-analysis outputs are shared. The target runs
 root correctness/race/SDK checks, independent coverage, static gates, ML-DSA
 references/EVM/local migration, the actual packed OpenZeppelin consumer and
-streamed memory profiling. Initial dependency setup needs network; loopback
+streamed memory profiling. A final package gate checks the exact archive payload,
+all 14 upstream pins, fresh installed-key provisioning/signing against independent
+PQClean C verification and a fixture-free installed-core build matching the tested
+bytecode (17 checks, zero mismatches; `evidence/mldsa-package.json`).
+Initial dependency setup needs network; loopback
 chains may need sandbox permission. Official re-fetching is optional and checks
 fixed revision/hash pins. Runners create fresh ignored local keys.
 

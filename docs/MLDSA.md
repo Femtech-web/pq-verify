@@ -80,10 +80,9 @@ and four checked SHA-256 values. Floating pins from the earlier assessment
 differed and were refused; the authoritative fixed revision was inspected and
 deliberately pinned. Local re-signings are not labelled NIST signature answers.
 
-Observed local Cancun total gas: protected ML-DSA action **1,419,275**;
-LMS-authorized installation **1,170,667**; ML-DSA-authorized return **1,361,120**.
-Helper/core/blob deployments used 4,716,360 / 5,163,377 / 4,434,609 gas; per-key
-adapter deployment used 930,514. These are individual actual local receipts,
+Actual local Cancun transaction and deployment gas is recorded per receipt in
+`evidence/mldsa-local.json`. The protected ML-DSA action is approximately 1.4
+million total gas in the sampled runs. These are individual local receipts,
 not Sepolia prices, means or throughput guarantees. Fresh keys change costs.
 
 ```sh
@@ -97,7 +96,7 @@ Code: `contracts/adapters/ERC7913MLDSA44Verifier.sol`,
 `algorithms/mldsa44/registration.py`, `scripts/mldsa-key.py`,
 `scripts/mldsa-vectors.py`, `scripts/mldsa-demo.ts`, `examiner/mldsa.py`,
 `algorithms/mldsa44/test/Integration.t.sol`. Public results are
-`evidence/mldsa-{vectors,local,local-examined,static-analysis}.json`.
+`evidence/mldsa-{vectors,local,local-examined,static-analysis,memory,memory-examined,package}.json`.
 Independent findings and fixes are preserved in MLDSA_REVIEW.md.
 
 ## Remaining assurance and provenance limits
