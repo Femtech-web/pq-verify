@@ -19,6 +19,9 @@ const sign = (dir: string, digest: string): string =>
     }),
   ).signature;
 
+// Gas committed to the FHE counter call; the encrypted increment needs well under this.
+const CALL_GAS = 2_000_000n;
+
 describe("PQAccount + ConfidentialCounter (FHEVM mock)", function () {
   let keyDir: string,
     publicKey: string,
@@ -73,6 +76,7 @@ describe("PQAccount + ConfidentialCounter (FHEVM mock)", function () {
       target,
       0n,
       data,
+      CALL_GAS,
       nonce,
       deadline,
     );
@@ -83,6 +87,7 @@ describe("PQAccount + ConfidentialCounter (FHEVM mock)", function () {
       a.target,
       0n,
       a.data,
+      CALL_GAS,
       a.nonce,
       a.deadline,
       a.signature,

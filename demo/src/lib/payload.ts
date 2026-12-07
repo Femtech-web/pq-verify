@@ -23,7 +23,8 @@ export interface Expected {
 export class PayloadError extends Error {}
 
 const decimal = (value: unknown, name: string): bigint => {
-  if (typeof value !== 'string' || !/^(0|[1-9][0-9]*)$/.test(value)) throw new PayloadError(`${name} must be a decimal string`);
+  if (typeof value !== 'string' || !/^(0|[1-9][0-9]*)$/.test(value))
+    throw new PayloadError(`${name} must be a decimal string`);
   return BigInt(value);
 };
 
@@ -38,7 +39,8 @@ export function parsePayload(text: string, expected: Expected): SignedPayload {
   } catch {
     throw new PayloadError('This is not valid JSON.');
   }
-  if (json.kind !== PAYLOAD_KIND || json.version !== 1) throw new PayloadError('Unknown payload format. Use the demo signing script.');
+  if (json.kind !== PAYLOAD_KIND || json.version !== 1)
+    throw new PayloadError('Unknown payload format. Use the demo signing script.');
   const raw = json.authorization as Record<string, unknown> | undefined;
   if (!raw || typeof raw !== 'object') throw new PayloadError('Missing authorization.');
 
@@ -53,6 +55,7 @@ export function parsePayload(text: string, expected: Expected): SignedPayload {
       target: getAddress(String(raw.target)),
       value: decimal(raw.value, 'value'),
       data: raw.data as Hex,
+      callGas: decimal(raw.callGas, 'callGas'),
       nonce: decimal(raw.nonce, 'nonce'),
       deadline: decimal(raw.deadline, 'deadline'),
     };
@@ -62,9 +65,11 @@ export function parsePayload(text: string, expected: Expected): SignedPayload {
     throw new PayloadError(`Invalid authorization: ${(error as Error).message}`);
   }
 
-  if (authorization.chainId !== expected.chainId) throw new PayloadError(`Signed for chain ${authorization.chainId}, not Sepolia.`);
+  if (authorization.chainId !== expected.chainId)
+    throw new PayloadError(`Signed for chain ${authorization.chainId}, not Sepolia.`);
   if (authorization.account !== getAddress(expected.account)) throw new PayloadError('Signed for a different account.');
-  if (authorization.target !== getAddress(expected.counter)) throw new PayloadError('This demo only relays calls to the demo counter.');
+  if (authorization.target !== getAddress(expected.counter))
+    throw new PayloadError('This demo only relays calls to the demo counter.');
   if (authorization.value !== 0n) throw new PayloadError('This demo only relays zero-value calls.');
 
   let newNumber: bigint;
@@ -82,7 +87,8 @@ export function parsePayload(text: string, expected: Expected): SignedPayload {
   }
   const expectedBytes = inspectLmsKey(authorization.publicKey).signatureBytes;
   const bytes = hexToBytes(signature);
-  if (bytes.length !== expectedBytes) throw new PayloadError(`Expected a ${expectedBytes}-byte LMS signature, got ${bytes.length}.`);
+  if (bytes.length !== expectedBytes)
+    throw new PayloadError(`Expected a ${expectedBytes}-byte LMS signature, got ${bytes.length}.`);
 
   const digest = authorizationDigest(authorization);
   if (json.digest !== undefined && String(json.digest).toLowerCase() !== digest) {

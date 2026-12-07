@@ -53,20 +53,38 @@ def dynamic(data):
     return word(len(data)) + data + bytes((-len(data)) % 32)
 
 
+def account_version(m):
+    """PQAccount v2 commits the target call's gas; v1 manifests (before 0.2.0) have no callGas."""
+    return 2 if "callGas" in m else 1
+
+
 def digest_of(m):
     signer = keccak(raw(m["verifier"]) + raw(m["publicKey"]))
+    version = account_version(m)
     domain = keccak(b"".join((
         keccak(b"EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
-        keccak(b"PQAccount"), keccak(b"1"), word(m["chainId"]), address(m["account"]))))
-    action = keccak(b"".join((
-        keccak(b"Call(address target,uint256 value,bytes32 dataHash,uint256 nonce,uint256 deadline,bytes32 signerHash,uint256 signerEpoch)"),
-        address(m["target"]), word(m["value"]), keccak(raw(m["data"])),
-        word(m["nonce"]), word(m["deadline"]), signer, word(m["signerEpoch"]))))
+        keccak(b"PQAccount"), keccak(str(version).encode()), word(m["chainId"]), address(m["account"]))))
+    if version == 2:
+        action = keccak(b"".join((
+            keccak(b"Call(address target,uint256 value,bytes32 dataHash,uint256 callGas,uint256 nonce,"
+                   b"uint256 deadline,bytes32 signerHash,uint256 signerEpoch)"),
+            address(m["target"]), word(m["value"]), keccak(raw(m["data"])), word(m["callGas"]),
+            word(m["nonce"]), word(m["deadline"]), signer, word(m["signerEpoch"]))))
+    else:
+        action = keccak(b"".join((
+            keccak(b"Call(address target,uint256 value,bytes32 dataHash,uint256 nonce,uint256 deadline,"
+                   b"bytes32 signerHash,uint256 signerEpoch)"),
+            address(m["target"]), word(m["value"]), keccak(raw(m["data"])),
+            word(m["nonce"]), word(m["deadline"]), signer, word(m["signerEpoch"]))))
     return keccak(b"\x19\x01" + domain + action)
 
 
 def execute_calldata(m):
     data, signature = dynamic(raw(m["data"])), dynamic(raw(m["signature"]))
+    if account_version(m) == 2:
+        return selector("execute(address,uint256,bytes,uint256,uint256,uint256,bytes)") + b"".join((
+            address(m["target"]), word(m["value"]), word(7 * 32), word(m["callGas"]), word(m["nonce"]),
+            word(m["deadline"]), word(7 * 32 + len(data)), data, signature))
     return selector("execute(address,uint256,bytes,uint256,uint256,bytes)") + b"".join((
         address(m["target"]), word(m["value"]), word(6 * 32), word(m["nonce"]),
         word(m["deadline"]), word(6 * 32 + len(data)), data, signature))
@@ -252,6 +270,28 @@ def examine_mined_rejections(m, rpc, successful_block, check):
                   and data.lower() == known_error, data)
 
 
+
+def examine_starved_relay(rpc, m, block_tag, check):
+    """Replays the original instruction with increasing gas limits at the block before it
+    ran. A v2 account must refuse every underfunded relay with InsufficientGas, before any
+    limit is enough to execute: a relayer cannot trade gas for a consumed instruction."""
+    insufficient = selector("InsufficientGas()")
+    call_gas = int(m["callGas"])
+    outcomes = []
+    for gas in range(150_000, 150_000 + call_gas * 64 // 63 + 450_000, 10_000):
+        try:
+            rpc.call("eth_call", [{"to": m["account"], "data": hx(execute_calldata(m)), "gas": hex(gas)}, block_tag])
+            outcomes.append("executed")
+            break
+        except RpcError as error:
+            data = revert_data(error)
+            outcomes.append("insufficient" if isinstance(data, str) and data.startswith(hx(insufficient)) else "other")
+    first_success = outcomes.index("executed") if "executed" in outcomes else len(outcomes)
+    check("starved relay refused with InsufficientGas before any limit executes",
+          "insufficient" in outcomes[:first_success] and "executed" in outcomes,
+          {"limitsTried": len(outcomes), "insufficientGas": outcomes.count("insufficient"),
+           "otherFailures": outcomes.count("other")})
+
 def examine(m, rpc, require_sepolia=False, check_runtime=False):
     checks = []
     def check(name, condition, observed=None):
@@ -311,13 +351,15 @@ def examine(m, rpc, require_sepolia=False, check_runtime=False):
         ("modified calldata", "data", hx(raw(m["data"]) + b"\0")),
         ("modified target", "target", "0x" + (int.from_bytes(raw(m["target"]), "big") ^ 1).to_bytes(20, "big").hex()),
         ("modified deadline", "deadline", str(int(m["deadline"]) + (1 if int(m["deadline"]) < 2**256 - 1 else -1))),
-    ):
+    ) + ((("modified callGas", "callGas", str(int(m["callGas"]) + 1)),) if account_version(m) == 2 else ()):
         changed = dict(m)
         changed[field] = replacement
         rejections.append({"name": label, "at": "before",
                            "call": {"to": m["account"], "data": hx(execute_calldata(changed))},
                            "expectedError": hx(selector("InvalidSignature()"))})
     rejections.extend(m.get("rejections", []))
+    if account_version(m) == 2:
+        examine_starved_relay(rpc, m, prior_block, check)
     for refusal in rejections:
         block_tag = at_block if refusal.get("at", "after") == "after" else prior_block
         try:

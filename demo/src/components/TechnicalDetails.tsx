@@ -15,7 +15,7 @@ export function TechnicalDetails({ authorization: a, signature, digest }: Props)
   const calldata = encodeFunctionData({
     abi: accountAbi,
     functionName: 'execute',
-    args: [a.target, a.value, a.data, a.nonce, a.deadline, signature],
+    args: [a.target, a.value, a.data, a.callGas, a.nonce, a.deadline, signature],
   });
   const rows: [string, string][] = [
     [
@@ -25,7 +25,7 @@ export function TechnicalDetails({ authorization: a, signature, digest }: Props)
     ['Signed digest (EIP-712, no personal_sign prefix)', digest],
     [
       'Covers',
-      `chain ${a.chainId}, account ${a.account}, target ${a.target}, value ${a.value}, calldata ${a.data}, nonce ${a.nonce}, deadline ${a.deadline}, signer epoch ${a.signerEpoch}`,
+      `chain ${a.chainId}, account ${a.account}, target ${a.target}, value ${a.value}, calldata ${a.data}, callGas ${a.callGas}, nonce ${a.nonce}, deadline ${a.deadline}, signer epoch ${a.signerEpoch}`,
     ],
     ['Public key', `${byteLength(a.publicKey)} bytes: ${a.publicKey}`],
     ['Signature', `${formatNumber(byteLength(signature))} bytes: ${signature.slice(0, 42)}…`],

@@ -1,7 +1,7 @@
 import { accountAbi, inspectLmsKey } from 'pq-verify';
 import { useCallback, useEffect, useState } from 'react';
 import type { Address, Hex } from 'viem';
-import { counterAbi, deployment } from '../config';
+import { chain, counterAbi, deployment } from '../config';
 import { publicClient } from '../lib/client';
 
 export interface LiveState {
@@ -26,7 +26,7 @@ export function useLiveState() {
     setError(undefined);
     try {
       const chainId = await publicClient.getChainId();
-      if (chainId !== deployment.chain.id) throw new Error(`The RPC reports chain ${chainId}, not Ethereum Sepolia.`);
+      if (chainId !== chain.id) throw new Error(`The RPC reports chain ${chainId}, not Ethereum Sepolia.`);
       const blockNumber = await publicClient.getBlockNumber({ cacheTime: 0 });
       const account = { address: deployment.account, abi: accountAbi, blockNumber } as const;
       const [counter, nonce, signerEpoch, verifier, publicKey] = await Promise.all([

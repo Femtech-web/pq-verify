@@ -17,18 +17,21 @@ contract OZLMSAccount is Account, SignerERC7913, ERC7821, EIP712 {
     error InvalidAuthorization();
     error OnlySelf();
     error EntryPointDisabled();
+    error InsufficientGas();
 
     address public immutable LMS_VERIFIER;
     uint256 public actionNonce;
     uint256 public signerEpoch;
     bytes32 private constant ACTION_TYPEHASH = keccak256(
-        "Execute(bytes32 mode,bytes32 executionDataHash,uint256 nonce,uint256 deadline,uint256 signerEpoch,bytes32 signerHash)"
+        "Execute(bytes32 mode,bytes32 executionDataHash,uint256 callGas,uint256 nonce,uint256 deadline,uint256 signerEpoch,bytes32 signerHash)"
     );
+    /// @dev Bound on what the CALL opcode itself spends before forwarding gas (see PQAccount).
+    uint256 private constant CALL_OVERHEAD = 50_000;
 
     event RelayedExecution(uint256 indexed nonce, uint256 indexed signerEpoch, bytes32 executionDataHash);
 
     constructor(address verifier, bytes memory key)
-        EIP712("PQLMSOpenZeppelinAccount", "1")
+        EIP712("PQLMSOpenZeppelinAccount", "2")
         SignerERC7913(abi.encodePacked(verifier, key))
     {
         if (verifier.code.length == 0) revert InvalidSignerPolicy();
@@ -39,18 +42,31 @@ contract OZLMSAccount is Account, SignerERC7913, ERC7821, EIP712 {
     function authorizationDigest(
         bytes32 mode,
         bytes calldata executionData,
+        uint256 callGas,
         uint256 nonce,
         uint256 deadline,
         uint256 epoch
     ) public view returns (bytes32) {
-        return _hashTypedDataV4(keccak256(abi.encode(
-            ACTION_TYPEHASH, mode, keccak256(executionData), nonce, deadline, epoch, keccak256(signer())
-        )));
+        return _hashTypedDataV4(
+            keccak256(
+                abi.encode(
+                    ACTION_TYPEHASH,
+                    mode,
+                    keccak256(executionData),
+                    callGas,
+                    nonce,
+                    deadline,
+                    epoch,
+                    keccak256(signer())
+                )
+            )
+        );
     }
 
     function executeAuthorized(
         bytes32 mode,
         bytes calldata executionData,
+        uint256 callGas,
         uint256 nonce,
         uint256 deadline,
         uint256 epoch,
@@ -60,12 +76,15 @@ contract OZLMSAccount is Account, SignerERC7913, ERC7821, EIP712 {
         if (epoch != signerEpoch) revert BadEpoch();
         if (block.timestamp > deadline) revert Expired();
         // The inherited OZ signer calls OZ SignatureChecker using its stored verifier || key.
-        if (!_rawSignatureValidation(authorizationDigest(mode, executionData, nonce, deadline, epoch), signature)) {
+        if (!_rawSignatureValidation(
+                authorizationDigest(mode, executionData, callGas, nonce, deadline, epoch), signature
+            )) {
             revert InvalidAuthorization();
         }
         actionNonce = nonce + 1;
-        // Use the actual framework executor and its default self-only access policy.
-        this.execute(mode, executionData);
+        // Use the actual framework executor and its default self-only access policy, with
+        // exactly the signed gas so a relayer cannot starve it (as in PQAccount._call).
+        _executeWithGas(abi.encodeCall(this.execute, (mode, executionData)), callGas);
         emit RelayedExecution(nonce, epoch, keccak256(executionData));
     }
 
@@ -80,6 +99,21 @@ contract OZLMSAccount is Account, SignerERC7913, ERC7821, EIP712 {
     /// inherited UserOperation path until it has its own epoch/validation tests.
     function validateUserOp(PackedUserOperation calldata, bytes32, uint256) public pure override returns (uint256) {
         revert EntryPointDisabled();
+    }
+
+    function _executeWithGas(bytes memory payload, uint256 callGas) private {
+        if (gasleft() < callGas + callGas / 63 + CALL_OVERHEAD) revert InsufficientGas();
+        bool success;
+        assembly ("memory-safe") {
+            success := call(callGas, address(), 0, add(payload, 0x20), mload(payload), 0, 0)
+        }
+        if (!success) {
+            assembly ("memory-safe") {
+                let ptr := mload(0x40)
+                returndatacopy(ptr, 0, returndatasize())
+                revert(ptr, returndatasize())
+            }
+        }
     }
 
     function _setApprovedSigner(bytes memory nextSigner) private {

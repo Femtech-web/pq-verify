@@ -212,9 +212,10 @@ export async function prepareAuthorization(
 
 /**
  * Suggests a `callGas` for an action: the target call's gas estimate from the account's
- * address, plus `headroomPercent` (default 25). A signer that commits too little gas to a
- * target which catches its own failures can lose the instruction without the work being
- * done, so err on the high side. Unused gas is not charged.
+ * address, plus `headroomPercent` (default 25) and a fixed 25,000 buffer, because state can
+ * change between estimating and executing. A signer that commits too little gas to a target
+ * which catches its own failures can lose the instruction without the work being done, so
+ * err on the high side: unused committed gas is not charged.
  */
 export async function estimateCallGas(
   client: PublicClient,
@@ -234,7 +235,7 @@ export async function estimateCallGas(
   });
   // eth_estimateGas includes the 21,000 transaction base cost, which an internal call does not pay.
   const execution = estimate > 21_000n ? estimate - 21_000n : estimate;
-  return (execution * (100n + headroomPercent)) / 100n;
+  return (execution * (100n + headroomPercent)) / 100n + 25_000n;
 }
 
 /**

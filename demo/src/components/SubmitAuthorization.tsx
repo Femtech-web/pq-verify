@@ -3,7 +3,7 @@ import { accountAbi, assertAuthorizationCurrent, AuthorizationStateError, verify
 import { useState } from 'react';
 import { BaseError, UserRejectedRequestError, type Hex, type TransactionReceipt } from 'viem';
 import { useAccount, useSwitchChain, useWriteContract } from 'wagmi';
-import { deployment, explorer } from '../config';
+import { chain, deployment, explorer } from '../config';
 import type { LiveState } from '../hooks/useLiveState';
 import { simulateExecute, type Outcome } from '../lib/account';
 import { publicClient } from '../lib/client';
@@ -67,7 +67,7 @@ export function SubmitAuthorization({ live, onConfirmed }: Props) {
     setSubmission({ stage: 'idle' });
     try {
       const payload = parsePayload(text, {
-        chainId: deployment.chain.id,
+        chainId: chain.id,
         account: deployment.account,
         counter: deployment.counter,
       });
@@ -97,13 +97,13 @@ export function SubmitAuthorization({ live, onConfirmed }: Props) {
     setSubmission({ stage: 'wallet' });
     let hash: Hex | undefined;
     try {
-      if (chainId !== deployment.chain.id) await switchChainAsync({ chainId: deployment.chain.id });
+      if (chainId !== chain.id) await switchChainAsync({ chainId: chain.id });
       hash = await writeContractAsync({
         address: a.account,
         abi: accountAbi,
         functionName: 'execute',
-        args: [a.target, a.value, a.data, a.nonce, a.deadline, signature],
-        chainId: deployment.chain.id,
+        args: [a.target, a.value, a.data, a.callGas, a.nonce, a.deadline, signature],
+        chainId: chain.id,
       });
       setSubmission({ stage: 'submitted', hash });
       const receipt = await publicClient.waitForTransactionReceipt({ hash });

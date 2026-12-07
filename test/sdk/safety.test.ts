@@ -235,7 +235,7 @@ test('mutating owner policy during acceptance cannot approve a changed deploymen
   );
 });
 
-test('estimateCallGas removes the transaction base cost and adds headroom', async () => {
+test('estimateCallGas removes the transaction base cost and adds headroom plus a fixed buffer', async () => {
   let request: Record<string, unknown> | undefined;
   const mock = client({
     estimateGas: async (args: Record<string, unknown>) => {
@@ -244,8 +244,8 @@ test('estimateCallGas removes the transaction base cost and adds headroom', asyn
     },
   });
   const action = { target: a.target, value: 0n, data: a.data };
-  assert.equal(await estimateCallGas(mock, a.account, action), 125_000n);
-  assert.equal(await estimateCallGas(mock, a.account, action, 50n), 150_000n);
+  assert.equal(await estimateCallGas(mock, a.account, action), 150_000n);
+  assert.equal(await estimateCallGas(mock, a.account, action, 50n), 175_000n);
   assert.equal(request?.account, a.account, 'estimates as the account, the real caller of the target');
   await assert.rejects(estimateCallGas(mock, a.account, { ...action, data: '0x1' }), /canonical/);
 });

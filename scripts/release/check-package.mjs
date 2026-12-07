@@ -88,6 +88,7 @@ if (registryVersion) {
 const consumerSource = `
 import { authorizationDigest, prepareAuthorization, inspectLmsKey, supportedParameters, verifyOnchain,
   encodeSigner, accountAbi, verifierAbi, ERC7913_MAGIC, AuthorizationStateError, prepareSignerRotation,
+  estimateCallGas, rotationCallGas,
   type Authorization, type ApprovedVerifier } from 'pq-verify';
 import { signDigest } from 'pq-verify/signer';
 import { persistSubmission, inspectSubmission, type SubmissionRecord } from 'pq-verify/submission';
@@ -98,7 +99,7 @@ const client: PublicClient = createPublicClient({ chain: sepolia, transport: htt
 const a: Authorization = {
   chainId: 11155111, account: '0x1111111111111111111111111111111111111111',
   verifier: '0x2222222222222222222222222222222222222222', publicKey: \`0x0000000600000003\${'12'.repeat(48)}\`,
-  signerEpoch: 1n, target: '0x3333333333333333333333333333333333333333', value: 0n, data: '0x', nonce: 0n, deadline: 1n,
+  signerEpoch: 1n, target: '0x3333333333333333333333333333333333333333', value: 0n, data: '0x', callGas: 100000n, nonce: 0n, deadline: 1n,
 };
 const digest: Hex = authorizationDigest(a);
 const prepared: Promise<Authorization> = prepareAuthorization(client, a.account, a);
@@ -108,8 +109,10 @@ const sign: (b: string, d: string, h: Hex) => Hex = signDigest;
 const keep: [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown] =
   [prepared, rotation, sign, persistSubmission, inspectSubmission, accountAbi, verifierAbi, encodeSigner, verifyOnchain];
 const height: number = inspectLmsKey(a.publicKey).height;
+const estimate: Promise<bigint> = estimateCallGas(client, a.account, a);
+const rotationGas: bigint = rotationCallGas(a.publicKey, a.publicKey);
 const record: SubmissionRecord | undefined = undefined;
-export { digest, keep, height, record, ERC7913_MAGIC, AuthorizationStateError, supportedParameters };
+export { digest, keep, height, record, estimate, rotationGas, ERC7913_MAGIC, AuthorizationStateError, supportedParameters };
 `;
 
 const solidity = `// SPDX-License-Identifier: MIT

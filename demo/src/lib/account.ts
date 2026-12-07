@@ -39,7 +39,15 @@ export async function simulateExecute(authorization: Authorization, signature: H
       address: authorization.account,
       abi: accountAbi,
       functionName: 'execute',
-      args: [authorization.target, authorization.value, authorization.data, authorization.nonce, authorization.deadline, signature],
+      args: [
+        authorization.target,
+        authorization.value,
+        authorization.data,
+        authorization.callGas,
+        authorization.nonce,
+        authorization.deadline,
+        signature,
+      ],
       account: from,
     });
     return { ok: true };

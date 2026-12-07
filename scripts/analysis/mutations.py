@@ -10,8 +10,11 @@ root = Path(__file__).resolve().parents[2]
 mutants = [
     ('wrong LMS message domain', 'contracts/crypto/LMS.sol', 'D_MESG = 0x8181', 'D_MESG = 0x8180', 'test_rfc8554_eachLevelVerifiesAsLms'),
     ('replay nonce check removed', 'contracts/accounts/PQAccount.sol', 'if (actionNonce != nonce) revert InvalidNonce();', '', 'test_replayRejected'),
-    ('calldata binding removed', 'contracts/accounts/PQAccount.sol', 'keccak256(data), actionNonce', 'bytes32(0), actionNonce', 'test_modifiedCalldataRejected'),
+    ('calldata binding removed', 'contracts/accounts/PQAccount.sol', 'keccak256(data), callGas', 'bytes32(0), callGas', 'test_modifiedCalldataRejected'),
     ('rotation epoch not advanced', 'contracts/accounts/PQAccount.sol', '++signerEpoch;', '', 'test_rotationAwayAndBackDoesNotRevivePresignedInstruction'),
+    ('gas pre-check removed', 'contracts/accounts/PQAccount.sol', 'if (gasleft() < callGas + callGas / 63 + CALL_OVERHEAD) revert InsufficientGas();', '', 'test_relayerCannotConsumeInstructionWhileStarvingTheTarget'),
+    ('callGas not bound into the digest', 'contracts/accounts/PQAccount.sol', 'keccak256(data), callGas, actionNonce', 'keccak256(data), uint256(0), actionNonce', 'test_relayerCannotChangeCommittedGas'),
+    ('call forwards all gas instead of callGas', 'contracts/accounts/PQAccount.sol', 'call(callGas, target, value', 'call(gas(), target, value', 'test_targetReceivesExactlyCommittedGas'),
 ]
 results = []
 for name, file, before, after, test in mutants:

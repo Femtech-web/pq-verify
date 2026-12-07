@@ -1,29 +1,49 @@
 import { authorizationDigest, type Authorization } from 'pq-verify';
-import { encodeFunctionData } from 'viem';
+import { encodeFunctionData, type Hex } from 'viem';
 import { describe, expect, it } from 'vitest';
-import { counterAbi, recordedProof } from '../config';
+import { counterAbi } from '../config';
 import { parsePayload, PayloadError, PAYLOAD_KIND } from './payload';
 
-const expected = { chainId: 11155111, account: recordedProof.account, counter: recordedProof.target };
-const base: Authorization = { ...recordedProof, data: encodeFunctionData({ abi: counterAbi, functionName: 'setNumber', args: [43n] }) };
+const account = '0x000000000000000000000000000000000000acc0';
+const counter = '0x000000000000000000000000000000000000c0de';
+const expected = { chainId: 11155111, account, counter };
+const base: Authorization = {
+  chainId: 11155111,
+  account,
+  verifier: '0x0000000000000000000000000000000000000bee',
+  publicKey: `0x0000000600000003${'12'.repeat(48)}`,
+  signerEpoch: 1n,
+  target: counter,
+  value: 0n,
+  data: encodeFunctionData({ abi: counterAbi, functionName: 'setNumber', args: [43n] }),
+  callGas: 100_000n,
+  nonce: 2n,
+  deadline: 1_800_000_000n,
+};
+// Parsing checks the signature's length and leaf index, not its validity (the verifier
+// contract does that), so a well-formed H10/W4-sized byte string is enough here.
+const signature = `0x00000001${'ab'.repeat(2504)}` as Hex;
 
 function payload(change: Partial<Authorization> = {}, extra: Record<string, unknown> = {}) {
   const a = { ...base, ...change };
-  const strings = Object.fromEntries(Object.entries(a).filter(([k]) => k in base).map(([k, v]) => [k, typeof v === 'string' ? v : String(v)]));
-  return JSON.stringify({ kind: PAYLOAD_KIND, version: 1, authorization: strings, signature: recordedProof.signature, digest: authorizationDigest(a), ...extra });
+  const strings = Object.fromEntries(Object.entries(a).map(([k, v]) => [k, typeof v === 'string' ? v : String(v)]));
+  return JSON.stringify({
+    kind: PAYLOAD_KIND,
+    version: 1,
+    authorization: strings,
+    signature,
+    digest: authorizationDigest(a),
+    ...extra,
+  });
 }
 
 describe('parsePayload', () => {
   it('accepts an in-scope setNumber instruction and recomputes its digest', () => {
     const parsed = parsePayload(payload(), expected);
     expect(parsed.newNumber).toBe(43n);
+    expect(parsed.authorization.callGas).toBe(100_000n);
     expect(parsed.digest).toBe(authorizationDigest(base));
     expect(parsed.leaf).toBe(1);
-  });
-
-  it('accepts the recorded Sepolia instruction with its recorded digest', () => {
-    const parsed = parsePayload(payload({ data: recordedProof.data }), expected);
-    expect(parsed.digest).toBe(recordedProof.digest);
   });
 
   it.each([
@@ -36,12 +56,17 @@ describe('parsePayload', () => {
     expect(() => parsePayload(payload(change as Partial<Authorization>), expected)).toThrow(error);
   });
 
-  it('rejects a digest that does not match the instruction', () => {
-    expect(() => parsePayload(payload({}, { digest: recordedProof.digest }), expected)).toThrow(/digest/);
+  it('rejects a digest that does not match the instruction, including a changed callGas', () => {
+    expect(() =>
+      parsePayload(payload({}, { digest: authorizationDigest({ ...base, callGas: 1n }) }), expected),
+    ).toThrow(/digest/);
   });
 
-  it('rejects a truncated signature and malformed input', () => {
-    expect(() => parsePayload(payload({}, { signature: recordedProof.signature.slice(0, -2) }), expected)).toThrow(/2508-byte/);
+  it('rejects a missing callGas, a truncated signature and malformed input', () => {
+    const withoutGas = JSON.parse(payload());
+    delete withoutGas.authorization.callGas;
+    expect(() => parsePayload(JSON.stringify(withoutGas), expected)).toThrow(/callGas/);
+    expect(() => parsePayload(payload({}, { signature: signature.slice(0, -2) }), expected)).toThrow(/2508-byte/);
     expect(() => parsePayload('not json', expected)).toThrow(PayloadError);
     expect(() => parsePayload(JSON.stringify({ kind: 'other', version: 1 }), expected)).toThrow(/format/);
   });

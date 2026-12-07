@@ -4,7 +4,7 @@ import { ExternalLink } from './components/ExternalLink';
 import { LiveCounter } from './components/LiveCounter';
 import { RecordedProof } from './components/RecordedProof';
 import { SubmitAuthorization } from './components/SubmitAuthorization';
-import { links } from './config';
+import { deployed, links } from './config';
 import { useLiveState } from './hooks/useLiveState';
 
 type Mode = 'proof' | 'live';
@@ -28,29 +28,41 @@ export function App() {
         </p>
       </header>
 
-      <main>
-        <LiveCounter
-          state={live.state}
-          error={live.error}
-          loading={live.loading}
-          onRefresh={() => void live.refresh()}
-        />
+      {deployed ? (
+        <main>
+          <LiveCounter
+            state={live.state}
+            error={live.error}
+            loading={live.loading}
+            onRefresh={() => void live.refresh()}
+          />
 
-        <div className="switch" role="group" aria-label="Choose a demo">
-          <button type="button" aria-pressed={mode === 'proof'} onClick={() => setMode('proof')}>
-            See the proof
-          </button>
-          <button type="button" aria-pressed={mode === 'live'} onClick={() => setMode('live')}>
-            Try it live
-          </button>
-        </div>
+          <div className="switch" role="group" aria-label="Choose a demo">
+            <button type="button" aria-pressed={mode === 'proof'} onClick={() => setMode('proof')}>
+              See the proof
+            </button>
+            <button type="button" aria-pressed={mode === 'live'} onClick={() => setMode('live')}>
+              Try it live
+            </button>
+          </div>
 
-        {mode === 'proof' ? (
-          <RecordedProof />
-        ) : (
-          <SubmitAuthorization live={live.state} onConfirmed={() => void live.refresh()} />
-        )}
-      </main>
+          {mode === 'proof' ? (
+            <RecordedProof />
+          ) : (
+            <SubmitAuthorization live={live.state} onConfirmed={() => void live.refresh()} />
+          )}
+        </main>
+      ) : (
+        <main>
+          <section className="counter-card">
+            <p className="label">Not deployed yet</p>
+            <p className="sub">
+              The current contracts are not on Sepolia yet. The previous deployment used an earlier version of the
+              account and is no longer shown here.
+            </p>
+          </section>
+        </main>
+      )}
 
       <footer>
         <p>

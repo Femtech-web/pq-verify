@@ -82,8 +82,9 @@ const accountAbi = parseAbi([
   'function signer() view returns (bytes)',
   'function actionNonce() view returns (uint256)',
   'function signerEpoch() view returns (uint256)',
-  'function authorizationDigest(bytes32 mode,bytes executionData,uint256 nonce,uint256 deadline,uint256 epoch) view returns (bytes32)',
-  'function executeAuthorized(bytes32 mode,bytes executionData,uint256 nonce,uint256 deadline,uint256 epoch,bytes signature)',
+  'function authorizationDigest(bytes32 mode,bytes executionData,uint256 callGas,uint256 nonce,uint256 deadline,uint256 epoch) view returns (bytes32)',
+  'function executeAuthorized(bytes32 mode,bytes executionData,uint256 callGas,uint256 nonce,uint256 deadline,uint256 epoch,bytes signature)',
+  'error InsufficientGas()',
   'function execute(bytes32 mode,bytes executionData) payable',
   'function setSigner(bytes nextSigner)',
   'function supportsExecutionMode(bytes32 mode) view returns (bool)',
@@ -110,11 +111,20 @@ function batch(target: Address, callData: Hex): Hex {
 }
 const setNumberBatch = (value: bigint) =>
   batch(counter, encodeFunctionData({ abi: counterAbi, functionName: 'setNumber', args: [value] }));
-type Action = { mode: Hex; executionData: Hex; nonce: bigint; deadline: bigint; epoch: bigint; signer: Hex };
+type Action = {
+  mode: Hex;
+  executionData: Hex;
+  callGas: bigint;
+  nonce: bigint;
+  deadline: bigint;
+  epoch: bigint;
+  signer: Hex;
+};
 const types = {
   Execute: [
     { name: 'mode', type: 'bytes32' },
     { name: 'executionDataHash', type: 'bytes32' },
+    { name: 'callGas', type: 'uint256' },
     { name: 'nonce', type: 'uint256' },
     { name: 'deadline', type: 'uint256' },
     { name: 'signerEpoch', type: 'uint256' },
@@ -123,12 +133,13 @@ const types = {
 } as const;
 function digest(action: Action, application: Address = ozAccount, chainId = 31337): Hex {
   return hashTypedData({
-    domain: { name: 'PQLMSOpenZeppelinAccount', version: '1', chainId, verifyingContract: application },
+    domain: { name: 'PQLMSOpenZeppelinAccount', version: '2', chainId, verifyingContract: application },
     types,
     primaryType: 'Execute',
     message: {
       mode: action.mode,
       executionDataHash: keccak256(action.executionData),
+      callGas: action.callGas,
       nonce: action.nonce,
       deadline: action.deadline,
       signerEpoch: action.epoch,
@@ -141,7 +152,7 @@ const dataFor = (action: Action, signature: Hex) =>
   encodeFunctionData({
     abi: accountAbi,
     functionName: 'executeAuthorized',
-    args: [action.mode, action.executionData, action.nonce, action.deadline, action.epoch, signature],
+    args: [action.mode, action.executionData, action.callGas, action.nonce, action.deadline, action.epoch, signature],
   });
 async function state() {
   return {
@@ -152,7 +163,7 @@ async function state() {
   };
 }
 const checks: Record<string, unknown>[] = [];
-async function rejected(label: string, target: Address, data: Hex, errorName?: string) {
+async function rejected(label: string, target: Address, data: Hex, errorName?: string, gas = 2_000_000n) {
   const before = await state();
   const otherNonceBefore = await client.readContract({
     address: otherAccount,
@@ -162,7 +173,7 @@ async function rejected(label: string, target: Address, data: Hex, errorName?: s
   let reverted = false;
   let revertData: Hex | undefined;
   try {
-    await client.call({ account: account.address, to: target, data, gas: 2_000_000n });
+    await client.call({ account: account.address, to: target, data, gas });
   } catch (error) {
     reverted = true;
     let current = error as { data?: unknown; cause?: unknown };
@@ -174,7 +185,7 @@ async function rejected(label: string, target: Address, data: Hex, errorName?: s
   assert.equal(reverted, true, `${label}: simulation accepted`);
   if (errorName)
     assert.equal(revertData?.slice(0, 10), toFunctionSelector(`${errorName}()`), `${label}: unexpected policy failure`);
-  const hash = await wallet.sendTransaction({ to: target, data, gas: 2_000_000n });
+  const hash = await wallet.sendTransaction({ to: target, data, gas });
   const receipt = await client.waitForTransactionReceipt({ hash });
   assert.equal(receipt.status, 'reverted', label);
   assert.deepEqual(await state(), before, `${label}: failed transaction changed state`);
@@ -191,7 +202,7 @@ async function accepted(label: string, action: Action, signature: Hex) {
       address: ozAccount,
       abi: accountAbi,
       functionName: 'authorizationDigest',
-      args: [action.mode, action.executionData, action.nonce, action.deadline, action.epoch],
+      args: [action.mode, action.executionData, action.callGas, action.nonce, action.deadline, action.epoch],
     }),
     digest(action),
   );
@@ -201,7 +212,15 @@ async function accepted(label: string, action: Action, signature: Hex) {
   checks.push({ label, result: 'success', transactionHash: hash, gasUsed: receipt.gasUsed, receipt });
   console.log(`PASS ${label}: mined success, gas=${receipt.gasUsed}`);
 }
-const initial: Action = { mode, executionData: setNumberBatch(7n), nonce: 0n, deadline, epoch: 0n, signer };
+const initial: Action = {
+  mode,
+  executionData: setNumberBatch(7n),
+  callGas: 300_000n,
+  nonce: 0n,
+  deadline,
+  epoch: 0n,
+  signer,
+};
 const initialDigest = digest(initial);
 const initialSignature = sign('trusted', initialDigest);
 const wrongSignature = sign('wrong', initialDigest);
@@ -255,6 +274,8 @@ await rejected(
   encodeFunctionData({ abi: accountAbi, functionName: 'setSigner', args: [replacementSigner] }),
   'OnlySelf',
 );
+// A relayer that underfunds the signed execution is refused before the batch runs.
+await rejected('starved-relay', ozAccount, dataFor(initial, initialSignature), 'InsufficientGas', 450_000n);
 await accepted('authorized-erc7821-batch', initial, initialSignature);
 assert.deepEqual(await state(), { number: 7n, nonce: 1n, epoch: 0n, signer });
 await rejected('replay', ozAccount, dataFor(initial, initialSignature), 'BadNonce');

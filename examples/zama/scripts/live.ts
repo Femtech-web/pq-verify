@@ -6,6 +6,9 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 
+// Gas committed to the FHE counter call; the encrypted increment needs well under this.
+const CALL_GAS = 2_000_000n;
+
 const root = resolve(__dirname, "../../..");
 const resultPath = join(root, "evidence/zama-sepolia.json");
 const CAP = 20_000_000_000_000_000n;
@@ -222,6 +225,7 @@ async function main() {
       counterAddress,
       0n,
       payload,
+      CALL_GAS,
       nonce,
       deadline,
       snapshot,
@@ -243,6 +247,7 @@ async function main() {
       target: counterAddress,
       value: 0n,
       data: payload,
+      callGas: CALL_GAS,
       nonce,
       deadline,
       digest,
@@ -256,6 +261,7 @@ async function main() {
       a.target,
       0n,
       a.data,
+      a.callGas,
       a.nonce,
       a.deadline,
       a.signature,
