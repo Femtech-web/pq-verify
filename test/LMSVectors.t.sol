@@ -4,6 +4,7 @@ pragma solidity ^0.8.28;
 import {Test, console2} from "forge-std/Test.sol";
 import {VerifyStatus} from "../contracts/crypto/VerifyStatus.sol";
 import {VerifyHarness} from "./utils/VerifyHarness.sol";
+import {LMSTestSigner} from "./utils/LMSTestSigner.sol";
 
 /// Bedrock's verifier against two independent sources:
 ///  - the RFC 8554 Appendix F test cases, extracted byte for byte from the RFC text;
@@ -90,6 +91,18 @@ contract LMSVectorsTest is Test {
         }
         assertTrue(cases[0].valid);
         assertEq(cases.length, 18);
+    }
+
+    /// Anchors the Solidity test signer used by the account tests to published
+    /// RFC data: Test Case 2's H5/W8 child seed must rebuild its published key.
+    function test_testSignerReproducesRfcTestCase2ChildKey() public {
+        bytes memory seed = vm.parseJsonBytes(rfc, _case(1, ".privateKey.bottomSeed"));
+        bytes memory id = vm.parseJsonBytes(rfc, _case(1, ".privateKey.bottomI"));
+        bytes memory published = vm.parseJsonBytes(rfc, _case(1, ".lms[1].publicKey"));
+        LMSTestSigner signer = new LMSTestSigner(4, bytes16(id), bytes32(seed));
+        assertEq(signer.publicKey(), published);
+        bytes memory message = "test signer output must verify";
+        assertEq(uint8(harness.lms(published, message, signer.sign(7, message))), uint8(VerifyStatus.Valid));
     }
 
     function _case(uint256 tc, string memory field) internal pure returns (string memory) {
