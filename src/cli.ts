@@ -30,6 +30,7 @@ function readAuthorization(path: string): Authorization {
     target: json.target as Authorization['target'],
     value: quantity(json, 'value'),
     data: json.data as Authorization['data'],
+    callGas: quantity(json, 'callGas'),
     nonce: quantity(json, 'nonce'),
     deadline: quantity(json, 'deadline'),
   };

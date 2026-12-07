@@ -25,7 +25,7 @@ import {
 
 /** A signed relay transaction saved to disk, with everything needed to re-check it. */
 export interface SubmissionRecord {
-  readonly version: 1;
+  readonly version: 2;
   readonly id: Hex;
   readonly authorization: Readonly<Authorization>;
   readonly signature: Hex;
@@ -94,6 +94,7 @@ function normalizeAuthorization(a: Authorization): Authorization {
       target: getAddress(a.target),
       value: uint(a.value),
       data: hex(a.data),
+      callGas: uint(a.callGas),
       nonce: uint(a.nonce),
       deadline: uint(a.deadline),
     };
@@ -128,7 +129,7 @@ async function deriveRecord(
     const expected = encodeFunctionData({
       abi: accountAbi,
       functionName: 'execute',
-      args: [a.target, a.value, a.data, a.nonce, a.deadline, sig],
+      args: [a.target, a.value, a.data, a.callGas, a.nonce, a.deadline, sig],
     });
     if (hex(transaction.data ?? '0x') !== expected.toLowerCase())
       return invalid('Signed calldata does not exactly match the approved authorization and signature');
@@ -140,7 +141,7 @@ async function deriveRecord(
     const nonce = transaction.nonce ?? 0;
     if (!Number.isSafeInteger(nonce) || nonce < 0) return invalid('Invalid native transaction nonce');
     return Object.freeze({
-      version: 1 as const,
+      version: 2 as const,
       id: keccak256(raw),
       authorization: Object.freeze(a),
       signature: sig,
@@ -158,7 +159,7 @@ async function deriveRecord(
 function wire(record: SubmissionRecord) {
   const a = record.authorization;
   return {
-    version: 1,
+    version: 2,
     id: record.id,
     authorization: {
       chainId: a.chainId,
@@ -169,6 +170,7 @@ function wire(record: SubmissionRecord) {
       target: a.target,
       value: a.value.toString(),
       data: a.data,
+      callGas: a.callGas.toString(),
       nonce: a.nonce.toString(),
       deadline: a.deadline.toString(),
     },
@@ -247,6 +249,7 @@ export async function loadSubmission(file: string): Promise<SubmissionRecord> {
           ...a,
           signerEpoch: decimal(a.signerEpoch),
           value: decimal(a.value),
+          callGas: decimal(a.callGas),
           nonce: decimal(a.nonce),
           deadline: decimal(a.deadline),
         },

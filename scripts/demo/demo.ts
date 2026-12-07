@@ -111,6 +111,7 @@ if (live && process.argv.includes('--replay-proof')) {
     target: Address;
     value: string;
     data: Hex;
+    callGas: string;
     nonce: string;
     deadline: string;
     signature: Hex;
@@ -120,7 +121,7 @@ if (live && process.argv.includes('--replay-proof')) {
   const input = encodeFunctionData({
     abi: accountAbi,
     functionName: 'execute',
-    args: [m.target, BigInt(m.value), m.data, BigInt(m.nonce), BigInt(m.deadline), m.signature],
+    args: [m.target, BigInt(m.value), m.data, BigInt(m.callGas), BigInt(m.nonce), BigInt(m.deadline), m.signature],
   });
   const nonceBefore = await publicClient.readContract({ address: m.account, abi: accountAbi, functionName: 'nonce' });
   if (nonceBefore <= BigInt(m.nonce)) throw new Error('Original action has not consumed its nonce');
@@ -294,6 +295,8 @@ const a = await prepareAuthorization(publicClient, account, {
   target,
   value: 0n,
   data,
+  // setNumber costs about 25,000 gas; the target never catches failures.
+  callGas: 100_000n,
   deadline: latest.timestamp + 3600n,
 });
 const digest = authorizationDigest(a);
@@ -302,7 +305,7 @@ const contractDigest = await publicClient.readContract({
   address: account,
   abi: accountAbi,
   functionName: 'authorizationDigest',
-  args: [target, 0n, data, a.nonce, a.deadline],
+  args: [target, 0n, data, a.callGas, a.nonce, a.deadline],
 });
 if (digest !== contractDigest) throw new Error('SDK / Solidity digest mismatch');
 const signingStart = performance.now();
@@ -317,7 +320,7 @@ const before = (await publicClient.call({ to: target, data: getter })).data;
 const executeData = encodeFunctionData({
   abi: accountAbi,
   functionName: 'execute',
-  args: [target, 0n, data, a.nonce, a.deadline, signature],
+  args: [target, 0n, data, a.callGas, a.nonce, a.deadline, signature],
 });
 stage = 'estimate action';
 const estimatedGas = await publicClient.estimateGas({

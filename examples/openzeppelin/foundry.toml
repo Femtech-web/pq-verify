@@ -8,4 +8,9 @@ evm_version = "cancun"
 optimizer = true
 optimizer_runs = 200
 libs = ["node_modules"]
-remappings = ["pq-verify/=node_modules/pq-verify/", "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/"]
+remappings = [
+  "pq-verify/=node_modules/pq-verify/",
+  "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+  "forge-std/=../../lib/forge-std/src/",
+]
+allow_paths = ["../../lib"]

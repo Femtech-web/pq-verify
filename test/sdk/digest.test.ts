@@ -11,6 +11,7 @@ const a: Authorization = {
   target: '0x3333333333333333333333333333333333333333',
   value: 0n,
   data: '0x12345678',
+  callGas: 200000n,
   nonce: 0n,
   deadline: 2000000000n,
 };
@@ -25,6 +26,7 @@ test('every signed authorization field changes the digest', () => {
     { target: a.account },
     { value: 1n },
     { data: '0x12345679' },
+    { callGas: 200001n },
     { nonce: 1n },
     { deadline: a.deadline + 1n },
   ];

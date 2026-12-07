@@ -95,6 +95,7 @@ const prepare = (number: bigint, target: Address = counter) =>
     target,
     value: 0n,
     deadline,
+    callGas: 100_000n,
     data: encodeFunctionData({ abi: targetAbi, functionName: 'setNumber', args: [number] }),
   });
 async function envelope(a: Authorization, signature: Hex, relayer = 0, priority = 1_000_000_000n) {
@@ -111,7 +112,7 @@ async function envelope(a: Authorization, signature: Hex, relayer = 0, priority 
     data: encodeFunctionData({
       abi: accountAbi,
       functionName: 'execute',
-      args: [a.target, a.value, a.data, a.nonce, a.deadline, signature],
+      args: [a.target, a.value, a.data, a.callGas, a.nonce, a.deadline, signature],
     }),
   });
   return persistSubmission(outbox, a, signature, raw);

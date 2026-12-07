@@ -138,6 +138,7 @@ const prepare = (number: bigint) =>
     target: counter,
     value: 0n,
     deadline,
+    callGas: 100_000n,
     data: encodeFunctionData({ abi: counterAbi, functionName: 'setNumber', args: [number] }),
   });
 const lmsSign = (a: Authorization, rotation = false) =>
@@ -159,7 +160,7 @@ async function execute(
   const data = encodeFunctionData({
     abi: accountAbi,
     functionName: 'execute',
-    args: [a.target, a.value, a.data, a.nonce, a.deadline, signature],
+    args: [a.target, a.value, a.data, a.callGas, a.nonce, a.deadline, signature],
   });
   const hash = await wallet.sendTransaction({ to: account, data, gas: 3_000_000n });
   const receipt = await client.waitForTransactionReceipt({ hash });

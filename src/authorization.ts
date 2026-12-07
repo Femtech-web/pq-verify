@@ -22,8 +22,8 @@ export const accountAbi = parseAbi([
   'function nonce() view returns (uint256)',
   'function signerEpoch() view returns (uint256)',
   'function maxValue() view returns (uint256)',
-  'function authorizationDigest(address,uint256,bytes,uint256,uint256) view returns (bytes32)',
-  'function execute(address target,uint256 value,bytes data,uint256 actionNonce,uint256 deadline,bytes signature) returns (bytes)',
+  'function authorizationDigest(address,uint256,bytes,uint256,uint256,uint256) view returns (bytes32)',
+  'function execute(address target,uint256 value,bytes data,uint256 callGas,uint256 actionNonce,uint256 deadline,bytes signature) returns (bytes)',
   'function rotateSigner(address verifier_,bytes publicKey_)',
   'error InvalidSigner()',
   'error InvalidNonce()',
@@ -33,6 +33,7 @@ export const accountAbi = parseAbi([
   'error ReentrantExecution()',
   'error OnlySelf()',
   'error ExecutionFailed(bytes reason)',
+  'error InsufficientGas()',
   'event Executed(uint256 indexed nonce, address indexed target, uint256 value, bytes32 dataHash)',
   'event SignerRotated(address indexed verifier, bytes publicKey)',
 ]);
@@ -49,6 +50,8 @@ export interface Authorization {
   target: Address;
   value: bigint;
   data: Hex;
+  /** Gas the target call receives. The relayer must supply enough for all of it to arrive. */
+  callGas: bigint;
   nonce: bigint;
   deadline: bigint;
 }
@@ -85,6 +88,7 @@ export function validateAuthorization(a: Authorization): void {
   bytes(a.publicKey, 'publicKey', true);
   bytes(a.data, 'data');
   uint256(a.value, 'value');
+  uint256(a.callGas, 'callGas');
   uint256(a.nonce, 'nonce');
   uint256(a.deadline, 'deadline');
   uint256(a.signerEpoch, 'signerEpoch');
@@ -96,6 +100,7 @@ const callTypes = {
     { name: 'target', type: 'address' },
     { name: 'value', type: 'uint256' },
     { name: 'dataHash', type: 'bytes32' },
+    { name: 'callGas', type: 'uint256' },
     { name: 'nonce', type: 'uint256' },
     { name: 'deadline', type: 'uint256' },
     { name: 'signerHash', type: 'bytes32' },
@@ -110,13 +115,14 @@ const callTypes = {
 export function authorizationDigest(a: Authorization): Hex {
   validateAuthorization(a);
   return hashTypedData({
-    domain: { name: 'PQAccount', version: '1', chainId: a.chainId, verifyingContract: a.account },
+    domain: { name: 'PQAccount', version: '2', chainId: a.chainId, verifyingContract: a.account },
     types: callTypes,
     primaryType: 'Call',
     message: {
       target: a.target,
       value: a.value,
       dataHash: keccak256(a.data),
+      callGas: a.callGas,
       nonce: a.nonce,
       deadline: a.deadline,
       signerHash: keccak256(concat([a.verifier, a.publicKey])),
@@ -162,18 +168,25 @@ export function inspectLmsKey(key: Hex) {
 export async function prepareAuthorization(
   client: PublicClient,
   account: Address,
-  action: Pick<Authorization, 'target' | 'value' | 'data' | 'deadline'>,
+  action: Pick<Authorization, 'target' | 'value' | 'data' | 'callGas' | 'deadline'>,
   options: { expectedChainId?: number } = {},
 ): Promise<Authorization> {
   // Copy the caller's input before any await, so later changes to that object
   // cannot alter what gets prepared.
-  action = Object.freeze({ target: action.target, value: action.value, data: action.data, deadline: action.deadline });
+  action = Object.freeze({
+    target: action.target,
+    value: action.value,
+    data: action.data,
+    callGas: action.callGas,
+    deadline: action.deadline,
+  });
   const expectedChainId = options.expectedChainId ?? client.chain?.id;
   if (expectedChainId === undefined) throw new Error('Configure the client chain or supply expectedChainId');
   address(account, 'account');
   address(action.target, 'target');
   bytes(action.data, 'data');
   uint256(action.value, 'value');
+  uint256(action.callGas, 'callGas');
   uint256(action.deadline, 'deadline');
   // Read everything at one block so the signer and nonce cannot come from either
   // side of a rotation.
@@ -195,6 +208,33 @@ export async function prepareAuthorization(
   const result = { ...action, chainId, account, verifier, publicKey, nonce, signerEpoch };
   validateAuthorization(result);
   return Object.freeze(result);
+}
+
+/**
+ * Suggests a `callGas` for an action: the target call's gas estimate from the account's
+ * address, plus `headroomPercent` (default 25). A signer that commits too little gas to a
+ * target which catches its own failures can lose the instruction without the work being
+ * done, so err on the high side. Unused gas is not charged.
+ */
+export async function estimateCallGas(
+  client: PublicClient,
+  account: Address,
+  action: Pick<Authorization, 'target' | 'value' | 'data'>,
+  headroomPercent = 25n,
+): Promise<bigint> {
+  address(account, 'account');
+  address(action.target, 'target');
+  bytes(action.data, 'data');
+  uint256(action.value, 'value');
+  const estimate = await client.estimateGas({
+    account,
+    to: action.target,
+    value: action.value,
+    data: action.data,
+  });
+  // eth_estimateGas includes the 21,000 transaction base cost, which an internal call does not pay.
+  const execution = estimate > 21_000n ? estimate - 21_000n : estimate;
+  return (execution * (100n + headroomPercent)) / 100n;
 }
 
 /**

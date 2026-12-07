@@ -6,12 +6,13 @@ import {
   assertAuthorizationCurrent,
   authorizationDigest,
   encodeSigner,
+  estimateCallGas,
   inspectLmsKey,
   prepareAuthorization,
   verifyOnchain,
   type Authorization,
 } from '../../src/authorization.js';
-import { prepareSignerRotation, rotationAcceptanceDigest } from '../../src/migration.js';
+import { prepareSignerRotation, rotationAcceptanceDigest, rotationCallGas } from '../../src/migration.js';
 
 const a: Authorization = {
   chainId: 31337,
@@ -21,6 +22,7 @@ const a: Authorization = {
   target: '0x3333333333333333333333333333333333333333',
   value: 0n,
   data: '0x1234',
+  callGas: 200000n,
   nonce: 0n,
   deadline: 200n,
   signerEpoch: 1n,
@@ -136,6 +138,8 @@ test('new-key proof uses a separate domain and must pass before old-key authoriz
   });
   assert.equal(challenge, rotationAcceptanceDigest(action, destination.verifier, destination.publicKey));
   assert.notEqual(challenge, authorizationDigest(action));
+  assert.equal(action.callGas, 150_000n, 'a 56-byte key rotation commits 100,000 + 2 x 25,000');
+  assert.equal(rotationCallGas(a.publicKey, `0x${'00'.repeat(1312)}`), 1_125_000n);
   assert.equal(
     action.data,
     encodeFunctionData({
@@ -147,7 +151,7 @@ test('new-key proof uses a separate domain and must pass before old-key authoriz
 });
 
 test('preparation binds entry-time action and chain policy across asynchronous RPC calls', async () => {
-  const action = { target: a.target, value: a.value, data: a.data, deadline: a.deadline };
+  const action = { target: a.target, value: a.value, data: a.data, callGas: a.callGas, deadline: a.deadline };
   const options = { expectedChainId: 31337 };
   const prepared = await prepareAuthorization(
     client({
@@ -229,4 +233,19 @@ test('mutating owner policy during acceptance cannot approve a changed deploymen
     ),
     /runtime differs/,
   );
+});
+
+test('estimateCallGas removes the transaction base cost and adds headroom', async () => {
+  let request: Record<string, unknown> | undefined;
+  const mock = client({
+    estimateGas: async (args: Record<string, unknown>) => {
+      request = args;
+      return 121_000n;
+    },
+  });
+  const action = { target: a.target, value: 0n, data: a.data };
+  assert.equal(await estimateCallGas(mock, a.account, action), 125_000n);
+  assert.equal(await estimateCallGas(mock, a.account, action, 50n), 150_000n);
+  assert.equal(request?.account, a.account, 'estimates as the account, the real caller of the target');
+  await assert.rejects(estimateCallGas(mock, a.account, { ...action, data: '0x1' }), /canonical/);
 });

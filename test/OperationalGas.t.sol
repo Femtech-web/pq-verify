@@ -10,6 +10,9 @@ import {PQAccount} from "../contracts/accounts/PQAccount.sol";
 import {ProtectedCounter} from "../contracts/examples/ProtectedCounter.sol";
 import {LMSTestSigner} from "./utils/LMSTestSigner.sol";
 
+// Gas each test instruction commits to its target call.
+uint256 constant GAS = 200_000;
+
 contract OperationalProbe {
     function verify(IERC7913SignatureVerifier verifier, bytes calldata key, bytes32 digest, bytes calldata signature)
         external
@@ -287,9 +290,9 @@ contract OperationalGasTest is Test {
         uint32 leaf
     ) private view returns (bytes memory) {
         uint256 deadline = 10000;
-        bytes32 digest = account.authorizationDigest(target, 0, data, nonce, deadline);
+        bytes32 digest = account.authorizationDigest(target, 0, data, GAS, nonce, deadline);
         return abi.encodeCall(
-            account.execute, (target, 0, data, nonce, deadline, signer.sign(leaf, abi.encodePacked(digest)))
+            account.execute, (target, 0, data, GAS, nonce, deadline, signer.sign(leaf, abi.encodePacked(digest)))
         );
     }
 

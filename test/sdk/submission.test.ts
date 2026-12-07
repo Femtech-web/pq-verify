@@ -40,6 +40,7 @@ const authorization: Authorization = {
   target: '0x3333333333333333333333333333333333333333',
   value: 0n,
   data: '0x12345678',
+  callGas: 200000n,
   nonce: 0n,
   deadline: 2000000000n,
 };
@@ -48,7 +49,7 @@ const execute = (a = authorization, sig = signature) =>
   encodeFunctionData({
     abi: accountAbi,
     functionName: 'execute',
-    args: [a.target, a.value, a.data, a.nonce, a.deadline, sig],
+    args: [a.target, a.value, a.data, a.callGas, a.nonce, a.deadline, sig],
   });
 async function raw(nonce = 0, changes: Record<string, unknown> = {}) {
   return relayer.signTransaction({

@@ -5,7 +5,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { accountAbi, authorizationDigest, prepareAuthorization } from '../../src/index.js';
+import { accountAbi, authorizationDigest, prepareAuthorization, rotationCallGas } from '../../src/index.js';
 import { signDigest } from '../../src/signing.js';
 
 const rpc = process.env.LOCAL_RPC_URL ?? 'http://127.0.0.1:8548';
@@ -36,6 +36,7 @@ const action = await prepareAuthorization(client, original.account, {
     functionName: 'rotateSigner',
     args: [original.verifier, replacement.publicKey],
   }),
+  callGas: rotationCallGas(state.publicKey, replacement.publicKey),
   deadline: block.timestamp + 3600n,
 });
 if (action.publicKey !== state.publicKey) throw new Error('Local signing state does not match account');
@@ -44,7 +45,7 @@ const hash = await wallet.writeContract({
   address: action.account,
   abi: accountAbi,
   functionName: 'execute',
-  args: [action.target, action.value, action.data, action.nonce, action.deadline, signature],
+  args: [action.target, action.value, action.data, action.callGas, action.nonce, action.deadline, signature],
 });
 const receipt = await client.waitForTransactionReceipt({ hash });
 if (receipt.status !== 'success') throw new Error('Rotation failed');
@@ -86,6 +87,7 @@ const next = await prepareAuthorization(client, action.account, {
     functionName: 'setNumber',
     args: [43n],
   }),
+  callGas: 100_000n,
   deadline: action.deadline,
 });
 const nextSignature = signDigest(binary, newDirectory, authorizationDigest(next));
@@ -93,7 +95,7 @@ const nextHash = await wallet.writeContract({
   address: next.account,
   abi: accountAbi,
   functionName: 'execute',
-  args: [next.target, next.value, next.data, next.nonce, next.deadline, nextSignature],
+  args: [next.target, next.value, next.data, next.callGas, next.nonce, next.deadline, nextSignature],
 });
 const nextReceipt = await client.waitForTransactionReceipt({ hash: nextHash });
 if (
