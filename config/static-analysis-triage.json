@@ -5,22 +5,6 @@
   "scope": "root contracts; dependencies/tests/scripts filtered; isolated MLDSA core scanned separately",
   "findings": [
     {
-      "id": "5ebbbb36453c0da2cf62a6242b83d42f2262792c897ea6143a4cdd85eb02c6ae",
-      "detector": "arbitrary-send-eth",
-      "impact": "High",
-      "status": "intentional authorized execution",
-      "rationale": "PQAccount signs target/value/calldata/nonce/deadline/chain/account/signerEpoch, verifies stored signer, enforces immutable maxValue and increments nonce before the call. Arbitrary destinations are intentional only after authorization.",
-      "supportingEvidence": "PQAccount.t.sol: validAuthorization, modifiedTarget, modifiedValue, valueLimitAndRecipientBinding, wrongKey"
-    },
-    {
-      "id": "a6bbedbfa24d0be1c5113a735890105460d91b09b6d8e33c923501537c6aefee",
-      "detector": "reentrancy-eth",
-      "impact": "High",
-      "status": "reviewed guard false positive",
-      "rationale": "execute refuses executing=true; sets guard and consumes nonce before calling target. rotateSigner additionally requires self-call while executing, so a target cannot directly rotate. Guard reset after return is intentional. Whole call rolls back on failure.",
-      "supportingEvidence": "PQAccount.t.sol: reentrancyRejectedAndRollsBack, failedDownstreamExecutionDoesNotConsumeNonce, verifierSubstitutionRequiresOldSignerAuthorization"
-    },
-    {
       "id": "41e09b07252c25f169e4cdf31ee434cb73dd3800a37f4cbca4c6415c13220799",
       "detector": "incorrect-shift",
       "impact": "High",
@@ -43,30 +27,6 @@
       "status": "documented application choice",
       "rationale": "The signed target may be the zero address (including an intentional value burn); only its owner can authorize it, within maxValue. ProtectedCounter with a zero immutable account is unusable, not attacker-controlled authority. Deployment client chooses that immutable.",
       "supportingEvidence": "PQAccount.t.sol: valueLimitAndRecipientBinding, modifiedTarget; constructor trust boundary in SECURITY.md"
-    },
-    {
-      "id": "fc491284c3a3deb33f0e90a69841ccc4787fbb6371b035c8036971e4b97ae221",
-      "detector": "missing-zero-check",
-      "impact": "Low",
-      "status": "documented application choice",
-      "rationale": "The signed target may be the zero address (including an intentional value burn); only its owner can authorize it, within maxValue. ProtectedCounter with a zero immutable account is unusable, not attacker-controlled authority. Deployment client chooses that immutable.",
-      "supportingEvidence": "PQAccount.t.sol: valueLimitAndRecipientBinding, modifiedTarget; constructor trust boundary in SECURITY.md"
-    },
-    {
-      "id": "464dd00c77b4ff2f539fd38e47e510bf97906b1bde9efc9ff15a8bd70917386d",
-      "detector": "reentrancy-events",
-      "impact": "Low",
-      "status": "reviewed guard false positive",
-      "rationale": "The reentrancy guard prohibits nested execute; target cannot emit account Executed events or advance account nonce. Executed is emitted after the successful intended call.",
-      "supportingEvidence": "PQAccount.t.sol: reentrancyRejectedAndRollsBack, replayRejected"
-    },
-    {
-      "id": "b6be963f41fa7861659f91073d82ca7bac19fd4410305993ea41512de6140852",
-      "detector": "timestamp",
-      "impact": "Low",
-      "status": "intentional deadline policy",
-      "rationale": "Timestamp is used only for an inclusive authorization deadline, not randomness or pricing. Block producer timestamp tolerance and pending-state changes remain chain dependencies.",
-      "supportingEvidence": "PQAccount.t.sol: expiredRejected, deadlineBoundaryAccepted"
     },
     {
       "id": "0826842bcbce7832d583b927da8a216517a5eddcba1d88f0b2a30624e4770561",
@@ -101,16 +61,24 @@
       "supportingEvidence": "LMSVectors.t.sol, LMSProperties.t.sol; examiner/check.py; docs/SECURITY.md"
     },
     {
-      "id": "6db32c95ff44c8f07497cd591fadf18da1ce57194c8307264d5163c6ffebca1b",
-      "detector": "low-level-calls",
+      "id": "2230fc8c7832c78be2751fdafb13d07f0af4a8b5b2f617e3b033b1d95b1f3c95",
+      "detector": "timestamp",
+      "impact": "Low",
+      "status": "intentional deadline policy",
+      "rationale": "Timestamp is used only for an inclusive authorization deadline, not randomness or pricing. Block producer timestamp tolerance and pending-state changes remain chain dependencies.",
+      "supportingEvidence": "PQAccount.t.sol: expiredRejected, deadlineBoundaryAccepted"
+    },
+    {
+      "id": "808bf14db15b45940e72348a1dcf3bff7e7036c6d6b5d4e46e4e7c3d5dcaa68d",
+      "detector": "assembly",
       "impact": "Informational",
-      "status": "intentional authorized execution",
-      "rationale": "Only the exact signed target/value/data call is forwarded; success is checked, failure reverts state and propagates opaque reason bytes. Target behavior remains owner policy.",
-      "supportingEvidence": "PQAccount.t.sol: failedDownstreamExecutionDoesNotConsumeNonce, reentrancyRejectedAndRollsBack"
+      "status": "explicit gas-forwarding review surface",
+      "rationale": "PQAccount._call checks gasleft() >= callGas + callGas/63 + CALL_OVERHEAD, then calls the target with exactly callGas from assembly so no memory copy runs between the check and the CALL, and copies return data afterwards with an aligned free-memory update.",
+      "supportingEvidence": "test/GasGriefing.t.sol (sweep, fuzz, exact-gas probe, value transfer), negative control test/controls/PQAccountV1.sol, Solidity mutation controls"
     }
   ],
   "sourceSha256": {
-    "contracts/accounts/PQAccount.sol": "f73cdb465414378f7b07c10525bbc078fb040d68c3b3f49f6f0cf95ad6f138a2",
+    "contracts/accounts/PQAccount.sol": "1fab8d046dc4f8b6f98596c9f41c358a41ef3f5e105e97cc2063b649f942ed4f",
     "contracts/adapters/ERC7913HSSVerifier.sol": "67c44226a5c745da8a827982f219da090c4cb5ea7d75b78da6611c6c9c53b9d5",
     "contracts/adapters/ERC7913LMSVerifier.sol": "8b771eb5263d7ee77be12c7c16682fd4d62e21bc456e431765c031b365339468",
     "contracts/crypto/HSS.sol": "3515a78ebcb69f699111623a4d93f5889d641fe4bdf19719329a9c596951c5e3",
@@ -119,5 +87,47 @@
     "contracts/examples/ProtectedCounter.sol": "a2c044a8f2841e31505731294145de02cfe14b559df22f78427d8dcdccc49763",
     "contracts/experimental/ERC7913MLDSA44Verifier.sol": "ae0fde1e4263caf80c53f44478802e40375415434a8b6024f51fdd9993927a03",
     "contracts/interfaces/IERC7913SignatureVerifier.sol": "fffab3c3d0718908381c2706fcf3a2e439e7b95ec7ccd1f52241cdf93790c2ef"
-  }
+  },
+  "blindSpots": [
+    {
+      "detector": "arbitrary-send-eth",
+      "impact": "High",
+      "previousId": "5ebbbb36453c0da2cf62a6242b83d42f2262792c897ea6143a4cdd85eb02c6ae",
+      "reason": "No longer reported since the target call moved into inline assembly (PQAccount._call); Slither does not model assembly CALL for this detector. The underlying behavior is unchanged and remains reviewed.",
+      "rationale": "PQAccount signs target/value/calldata/nonce/deadline/chain/account/signerEpoch, verifies stored signer, enforces immutable maxValue and increments nonce before the call. Arbitrary destinations are intentional only after authorization.",
+      "supportingEvidence": "PQAccount.t.sol: validAuthorization, modifiedTarget, modifiedValue, valueLimitAndRecipientBinding, wrongKey; test/GasGriefing.t.sol"
+    },
+    {
+      "detector": "reentrancy-eth",
+      "impact": "High",
+      "previousId": "a6bbedbfa24d0be1c5113a735890105460d91b09b6d8e33c923501537c6aefee",
+      "reason": "No longer reported since the target call moved into inline assembly (PQAccount._call); Slither does not model assembly CALL for this detector. The underlying behavior is unchanged and remains reviewed.",
+      "rationale": "execute refuses executing=true; sets guard and consumes nonce before calling target. rotateSigner additionally requires self-call while executing, so a target cannot directly rotate. Guard reset after return is intentional. Whole call rolls back on failure.",
+      "supportingEvidence": "PQAccount.t.sol: reentrancyRejectedAndRollsBack, failedDownstreamExecutionDoesNotConsumeNonce, verifierSubstitutionRequiresOldSignerAuthorization; test/GasGriefing.t.sol"
+    },
+    {
+      "detector": "missing-zero-check",
+      "impact": "Low",
+      "previousId": "fc491284c3a3deb33f0e90a69841ccc4787fbb6371b035c8036971e4b97ae221",
+      "reason": "No longer reported since the target call moved into inline assembly (PQAccount._call); Slither does not model assembly CALL for this detector. The underlying behavior is unchanged and remains reviewed.",
+      "rationale": "The signed target may be the zero address (including an intentional value burn); only its owner can authorize it, within maxValue. ProtectedCounter with a zero immutable account is unusable, not attacker-controlled authority. Deployment client chooses that immutable.",
+      "supportingEvidence": "PQAccount.t.sol: valueLimitAndRecipientBinding, modifiedTarget; constructor trust boundary in SECURITY.md; test/GasGriefing.t.sol"
+    },
+    {
+      "detector": "reentrancy-events",
+      "impact": "Low",
+      "previousId": "464dd00c77b4ff2f539fd38e47e510bf97906b1bde9efc9ff15a8bd70917386d",
+      "reason": "No longer reported since the target call moved into inline assembly (PQAccount._call); Slither does not model assembly CALL for this detector. The underlying behavior is unchanged and remains reviewed.",
+      "rationale": "The reentrancy guard prohibits nested execute; target cannot emit account Executed events or advance account nonce. Executed is emitted after the successful intended call.",
+      "supportingEvidence": "PQAccount.t.sol: reentrancyRejectedAndRollsBack, replayRejected; test/GasGriefing.t.sol"
+    },
+    {
+      "detector": "low-level-calls",
+      "impact": "Informational",
+      "previousId": "6db32c95ff44c8f07497cd591fadf18da1ce57194c8307264d5163c6ffebca1b",
+      "reason": "No longer reported since the target call moved into inline assembly (PQAccount._call); Slither does not model assembly CALL for this detector. The underlying behavior is unchanged and remains reviewed.",
+      "rationale": "Only the exact signed target/value/data call is forwarded; success is checked, failure reverts state and propagates opaque reason bytes. Target behavior remains owner policy.",
+      "supportingEvidence": "PQAccount.t.sol: failedDownstreamExecutionDoesNotConsumeNonce, reentrancyRejectedAndRollsBack; test/GasGriefing.t.sol"
+    }
+  ]
 }

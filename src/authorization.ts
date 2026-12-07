@@ -213,9 +213,12 @@ export async function prepareAuthorization(
 /**
  * Suggests a `callGas` for an action: the target call's gas estimate from the account's
  * address, plus `headroomPercent` (default 25) and a fixed 25,000 buffer, because state can
- * change between estimating and executing. A signer that commits too little gas to a target
- * which catches its own failures can lose the instruction without the work being done, so
- * err on the high side: unused committed gas is not charged.
+ * change between estimating and executing. Unused committed gas is not charged.
+ *
+ * Do not rely on it for a target that catches its own failures: such a call also "succeeds"
+ * on its cheaper failure path, and an RPC's gas estimator may settle there. Set `callGas`
+ * from the gas the real work needs instead. Keep it well below the network's transaction
+ * gas cap (16,777,216 under EIP-7825), or no relayer can ever execute the instruction.
  */
 export async function estimateCallGas(
   client: PublicClient,

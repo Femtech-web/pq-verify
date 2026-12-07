@@ -90,6 +90,7 @@ def main():
     report = {'scope': triage['scope'],
               'toolVersions': expected, 'command': portable(command[:-4] + ['--fail-none', '--disable-color']),
               'sourceSha256': sources, 'findings': portable(findings), 'reviewedFindings': triage['findings'],
+              'reviewedBlindSpots': triage.get('blindSpots', []),
               'unreviewedFindingIds': unreviewed, 'staleReviewIds': stale, 'controls': checks,
               'passed': not unreviewed and not stale,
               'limitations': ['Reviewed findings remain visible; this does not mean zero findings',

@@ -363,6 +363,51 @@ contract GasGriefingTest is Test {
         return high;
     }
 
+    /// callGas + callGas/63 overflows near 2^256: checked arithmetic reverts everything.
+    function test_maximumCallGasRevertsWithoutConsumingTheInstruction() public {
+        bytes memory sig = _sign(address(target), _data(), type(uint256).max, 0);
+        vm.expectRevert(abi.encodeWithSignature("Panic(uint256)", 0x11));
+        account.execute{gas: 3_000_000}(address(target), 0, _data(), type(uint256).max, 0, deadline, sig);
+        assertEq(account.nonce(), 0);
+    }
+
+    /// Zero committed gas cannot run contract code, so the call fails and nothing is consumed.
+    function test_zeroCallGasToAContractRevertsEverything() public {
+        bytes memory sig = _sign(address(target), _data(), 0, 0);
+        vm.expectPartialRevert(PQAccount.ExecutionFailed.selector);
+        account.execute{gas: 3_000_000}(address(target), 0, _data(), 0, 0, deadline, sig);
+        assertEq(account.nonce(), 0);
+    }
+
+    /// A signature over the v1 encoding (domain version "1", no callGas) for this same
+    /// account cannot authorize anything on the v2 account.
+    function test_v1FormatSignatureIsRejectedByTheV2Account() public {
+        bytes32 domain = keccak256(
+            abi.encode(
+                keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
+                keccak256("PQAccount"),
+                keccak256("1"),
+                block.chainid,
+                address(account)
+            )
+        );
+        bytes32 call = keccak256(
+            abi.encode(
+                accountV1.CALL_TYPEHASH(),
+                address(target),
+                0,
+                keccak256(_data()),
+                0,
+                deadline,
+                account.signerHash(),
+                account.signerEpoch()
+            )
+        );
+        bytes memory sig = signer.sign(0, abi.encodePacked(keccak256(abi.encodePacked(hex"1901", domain, call))));
+        vm.expectRevert(PQAccount.InvalidSignature.selector);
+        account.execute{gas: 3_000_000}(address(target), 0, _data(), CALL_GAS, 0, deadline, sig);
+    }
+
     /// The target receives exactly the committed gas, not everything that is left.
     function test_targetReceivesExactlyCommittedGas() public {
         GasProbe probe = new GasProbe();
