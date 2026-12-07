@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 1,
-  "sourceCommit": "309c2ffb8d1184418adf50a27eaa05ac3feec4f3",
+  "schemaVersion": 2,
+  "sourceCommit": "1896c22d124eee9fe21590b4ca2335a2be126c46",
   "sourceDirty": true,
   "localConditions": {
     "compiler": "0.8.28",
@@ -15,22 +15,22 @@
     "ERC7913LMSVerifier": {
       "creationBytes": 2457,
       "runtimeBytes": 2429,
-      "artifactSha256": "5eb503bb39b321fc3c3f3c3759fb46ec8f977f895133e65dd14b3dd4ce4e91a7"
+      "artifactSha256": "0867ad15ccb73916fc44e4333bad795b830244f513ea4e76a3bcc22e80778189"
     },
     "ERC7913HSSVerifier": {
       "creationBytes": 3196,
       "runtimeBytes": 3168,
-      "artifactSha256": "79dbb638884b560177b6c2f8189e8b4fad85c866e0600d2e4ad4f0e1607893d1"
+      "artifactSha256": "4bf17dba0c11c0b547056f51c11757e197bdee09498d73c16b45d66c11121b5a"
     },
     "PQAccount": {
       "creationBytes": 5305,
       "runtimeBytes": 4382,
-      "artifactSha256": "1a1698decdbbc3849c1b1f1354b7159a49fee266f189a3a2bdf0609c5885d8b4"
+      "artifactSha256": "20ca7fa706ddefb161f33d4e56976a4b1bcfc86c08a5b95477d06440a04cb605"
     },
     "ProtectedCounter": {
       "creationBytes": 460,
       "runtimeBytes": 329,
-      "artifactSha256": "589ec47ad52e8724a797a98f20e4fe1bfce3afd6426fd619af008da2bf5f6628"
+      "artifactSha256": "1b96382a1699e40c3f6e820c3966faa6f0889da43c4a349f2db50f77228eacd0"
     }
   },
   "measured": {
@@ -157,6 +157,9 @@
       "width": 1,
       "parserAccepts": true,
       "hasValidFixture": true,
+      "hasLegacyValidFixture": true,
+      "hasNewCompleteTreeFixture": true,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 8684,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": true,
       "conservativeSha256CallBound": 273
@@ -168,6 +171,9 @@
       "width": 2,
       "parserAccepts": true,
       "hasValidFixture": true,
+      "hasLegacyValidFixture": true,
+      "hasNewCompleteTreeFixture": true,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 4460,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
       "conservativeSha256CallBound": 407
@@ -179,6 +185,9 @@
       "width": 4,
       "parserAccepts": true,
       "hasValidFixture": true,
+      "hasLegacyValidFixture": true,
+      "hasNewCompleteTreeFixture": true,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 2348,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
       "conservativeSha256CallBound": 1013
@@ -190,6 +199,9 @@
       "width": 8,
       "parserAccepts": true,
       "hasValidFixture": true,
+      "hasLegacyValidFixture": true,
+      "hasNewCompleteTreeFixture": true,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 1292,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
       "conservativeSha256CallBound": 8678
@@ -200,7 +212,10 @@
       "otsType": 1,
       "width": 1,
       "parserAccepts": true,
-      "hasValidFixture": false,
+      "hasValidFixture": true,
+      "hasLegacyValidFixture": false,
+      "hasNewCompleteTreeFixture": true,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 8844,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": true,
       "conservativeSha256CallBound": 278
@@ -212,6 +227,9 @@
       "width": 2,
       "parserAccepts": true,
       "hasValidFixture": true,
+      "hasLegacyValidFixture": true,
+      "hasNewCompleteTreeFixture": true,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 4620,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
       "conservativeSha256CallBound": 412
@@ -223,6 +241,9 @@
       "width": 4,
       "parserAccepts": true,
       "hasValidFixture": true,
+      "hasLegacyValidFixture": true,
+      "hasNewCompleteTreeFixture": true,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 2508,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
       "conservativeSha256CallBound": 1018
@@ -234,6 +255,9 @@
       "width": 8,
       "parserAccepts": true,
       "hasValidFixture": true,
+      "hasLegacyValidFixture": true,
+      "hasNewCompleteTreeFixture": true,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 1452,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
       "conservativeSha256CallBound": 8683
@@ -244,7 +268,10 @@
       "otsType": 1,
       "width": 1,
       "parserAccepts": true,
-      "hasValidFixture": false,
+      "hasValidFixture": true,
+      "hasLegacyValidFixture": false,
+      "hasNewCompleteTreeFixture": false,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 9004,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": true,
       "conservativeSha256CallBound": 283
@@ -255,7 +282,10 @@
       "otsType": 2,
       "width": 2,
       "parserAccepts": true,
-      "hasValidFixture": false,
+      "hasValidFixture": true,
+      "hasLegacyValidFixture": false,
+      "hasNewCompleteTreeFixture": false,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 4780,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
       "conservativeSha256CallBound": 417
@@ -267,6 +297,9 @@
       "width": 4,
       "parserAccepts": true,
       "hasValidFixture": true,
+      "hasLegacyValidFixture": true,
+      "hasNewCompleteTreeFixture": false,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 2668,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
       "conservativeSha256CallBound": 1023
@@ -277,7 +310,10 @@
       "otsType": 4,
       "width": 8,
       "parserAccepts": true,
-      "hasValidFixture": false,
+      "hasValidFixture": true,
+      "hasLegacyValidFixture": false,
+      "hasNewCompleteTreeFixture": false,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 1612,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
       "conservativeSha256CallBound": 8688
@@ -289,6 +325,9 @@
       "width": 1,
       "parserAccepts": true,
       "hasValidFixture": true,
+      "hasLegacyValidFixture": true,
+      "hasNewCompleteTreeFixture": false,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 9164,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": true,
       "conservativeSha256CallBound": 288
@@ -299,7 +338,10 @@
       "otsType": 2,
       "width": 2,
       "parserAccepts": true,
-      "hasValidFixture": false,
+      "hasValidFixture": true,
+      "hasLegacyValidFixture": false,
+      "hasNewCompleteTreeFixture": false,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 4940,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
       "conservativeSha256CallBound": 422
@@ -310,7 +352,10 @@
       "otsType": 3,
       "width": 4,
       "parserAccepts": true,
-      "hasValidFixture": false,
+      "hasValidFixture": true,
+      "hasLegacyValidFixture": false,
+      "hasNewCompleteTreeFixture": false,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 2828,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
       "conservativeSha256CallBound": 1028
@@ -321,7 +366,10 @@
       "otsType": 4,
       "width": 8,
       "parserAccepts": true,
-      "hasValidFixture": false,
+      "hasValidFixture": true,
+      "hasLegacyValidFixture": false,
+      "hasNewCompleteTreeFixture": false,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 1772,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
       "conservativeSha256CallBound": 8693
@@ -332,7 +380,10 @@
       "otsType": 1,
       "width": 1,
       "parserAccepts": true,
-      "hasValidFixture": false,
+      "hasValidFixture": true,
+      "hasLegacyValidFixture": false,
+      "hasNewCompleteTreeFixture": false,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 9324,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": true,
       "conservativeSha256CallBound": 293
@@ -343,7 +394,10 @@
       "otsType": 2,
       "width": 2,
       "parserAccepts": true,
-      "hasValidFixture": false,
+      "hasValidFixture": true,
+      "hasLegacyValidFixture": false,
+      "hasNewCompleteTreeFixture": false,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 5100,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
       "conservativeSha256CallBound": 427
@@ -354,7 +408,10 @@
       "otsType": 3,
       "width": 4,
       "parserAccepts": true,
-      "hasValidFixture": false,
+      "hasValidFixture": true,
+      "hasLegacyValidFixture": false,
+      "hasNewCompleteTreeFixture": false,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 2988,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
       "conservativeSha256CallBound": 1033
@@ -365,7 +422,10 @@
       "otsType": 4,
       "width": 8,
       "parserAccepts": true,
-      "hasValidFixture": false,
+      "hasValidFixture": true,
+      "hasLegacyValidFixture": false,
+      "hasNewCompleteTreeFixture": false,
+      "hasNewSparsePathFixture": true,
       "signatureBytes": 1932,
       "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
       "conservativeSha256CallBound": 8698
@@ -387,13 +447,41 @@
       2
     ],
     "digestAdapterValidTestAtLevels": [
-      1
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
     ],
+    "generatedHierarchyTreeHeight": 5,
     "allLevelParameterCombinationsCovered": false
   },
   "memory": {
     "peakVerifierMemoryBytes": null,
-    "status": "Not established. Foundry opcode-trace experiment exceeded the default 500M test gas/memory budget when materializing its trace; removed from the ordinary test suite. Caller MSIZE and deprecated gasMemoryUsed are not used as callee-memory substitutes."
+    "globalWorstCaseEstablished": false,
+    "sampledVerifierFramePeaks": {
+      "lms-h10-w2-valid": 4544,
+      "lms-h10-w4-valid": 2432,
+      "lms-h10-w4-early-malformed": 224,
+      "lms-h10-w4-late-invalid": 2432,
+      "hss-level1-h10-w4-valid": 2432,
+      "lms-h10-w8-valid": 1376,
+      "hss-level2-rfc-case2-valid": 2656,
+      "hss-level2-rfc-case2-early-malformed": 352,
+      "hss-level2-rfc-case2-late-invalid": 2656
+    },
+    "report": "evidence/memory.json",
+    "examinerChecks": 108,
+    "status": "Actual sampled deployed frames measured by bounded host-streamed traces. No global worst-case bound. Initial Foundry in-EVM trace experiment failed; see MEMORY.md."
+  },
+  "extendedCoverage": {
+    "legacyValidPairs": 9,
+    "newFullTreePairs": 8,
+    "newSparsePathPairs": 20,
+    "report": "evidence/parameter-coverage.json"
   },
   "adoptionReferences": {
     "canonicalMempoolValidationGas": 500000,
@@ -404,7 +492,7 @@
   "sourceSha256": {
     "test/OperationalGas.t.sol": "6b5cd257586f9cf3e8edd545300b80c73b72976678e25eefcc60d829e1284206",
     "scripts/performance-fixtures.py": "f8c7dda90f150aadff66b8379346c306005d24306b13de0ebf3ca4b0d02629b7",
-    "scripts/performance-report.py": "21295e37c1e89f8caac5d0f634a8a76065604f5cb5acaa3e97334f3178275976",
+    "scripts/performance-report.py": "0528b6dabaac13abe8a328d60c525128400d6205c9ed7d718580f95f434611ba",
     "contracts/crypto/LMS.sol": "76fce3d716a33c23fac49d589f5998ea2fbab918cb7a0fc521f8a2f191315fc6",
     "contracts/crypto/HSS.sol": "3515a78ebcb69f699111623a4d93f5889d641fe4bdf19719329a9c596951c5e3",
     "contracts/crypto/VerifyStatus.sol": "d942694552d479f73be82c789a5a98ef06550b85a4c2ba2dc818d2e66cc6bc82",
@@ -426,7 +514,7 @@
     "No actual-fork gas equivalence with Sepolia",
     "Finite public randomizer search is not a worst-case gas proof",
     "Full-account gas uses H5/W4 test keys; live H10/W4 receipts remain separate",
-    "All parser parameters and HSS combinations are not covered by valid vectors",
+    "All parser pairs/depths have finite verification fixtures; not all honest tall trees or HSS parameter combinations",
     "No independent professional audit"
   ]
 }

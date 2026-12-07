@@ -1,0 +1,58 @@
+$ npm "install" "--force" "--no-audit" "--no-fund" "/Users/mac/work/web3/zama/pq-verify/.cache/releases/extended/pq-verify-0.1.0.tgz"
+npm warn using --force Recommended protections disabled.
+
+changed 1 package in 1s
+$ npm "run" "typecheck"
+
+> pq-verify-openzeppelin-integration@0.1.0 typecheck
+> tsc --noEmit
+
+$ forge "test" "--force" "-vv"
+Compiling 38 files with Solc 0.8.28
+Solc 0.8.28 finished in 954.69ms
+Compiler run successful!
+2026-12-07T11:59:25.885430Z  WARN traces::etherscan: etherscan config not found
+
+Ran 13 tests for test/FrameworkBoundary.t.sol:FrameworkBoundaryTest
+[PASS] testERC1271MagicRejected() (gas: 156032)
+[PASS] testEmptyReturnRejected() (gas: 155730)
+[PASS] testExactERC7913MagicAccepted() (gas: 156089)
+[PASS] testMagicWithDirtyPaddingRejected() (gas: 155969)
+[PASS] testMalformedHSSRejected() (gas: 642346)
+[PASS] testMalformedLMSRejected() (gas: 494317)
+[PASS] testShortMagicReturnRejected() (gas: 155811)
+[PASS] testTruncatedSignerRejected() (gas: 6439)
+[PASS] testUnauthorizedBatchExecutionRejected() (gas: 1922294)
+[PASS] testUnauthorizedSignerRotationRejected() (gas: 1923209)
+[PASS] testUntestedEntryPointPathIsDisabled() (gas: 1923533)
+[PASS] testVerifierRevertRejected() (gas: 155767)
+[PASS] testWrongLMSProfileRejected() (gas: 571574)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 23.87ms (11.40ms CPU time)
+
+Ran 1 test suite in 293.22ms (23.87ms CPU time): 13 tests passed, 0 failed, 0 skipped (13 total tests)
+$ go "build" "-o" "/Users/mac/work/web3/zama/pq-verify/examples/openzeppelin/.bin/pq-lms" "./cmd/pq-lms"
+$ /Users/mac/work/web3/zama/pq-verify/examples/openzeppelin/.bin/pq-lms "keygen" "--dir" "/Users/mac/work/web3/zama/pq-verify/examples/openzeppelin/.secrets/3e71e32fc2ee1bde/trusted"
+{"capacity":1024,"config":{"params":{"LmsType":6,"OtsType":3},"reservedTail":8},"developmentOnly":true,"fingerprint":"9fc26a984706e3a9","nextLeaf":0,"publicKey":"0x000000060000000327dca3176d847a708e363d29170d7cbdd73b04a5ddefe78b7fc90af90a61d8322617d78d6d255fee070b6a1a7e1e9b04","remainingIncludingRotation":1024,"remainingOrdinary":1016}
+$ /Users/mac/work/web3/zama/pq-verify/examples/openzeppelin/.bin/pq-lms "keygen" "--dir" "/Users/mac/work/web3/zama/pq-verify/examples/openzeppelin/.secrets/3e71e32fc2ee1bde/replacement"
+{"capacity":1024,"config":{"params":{"LmsType":6,"OtsType":3},"reservedTail":8},"developmentOnly":true,"fingerprint":"6af83e3f7681b17c","nextLeaf":0,"publicKey":"0x000000060000000325965f142573c176da7d6092a7d0d75d976dfb7d64d86f65cf4da455d659ef49964d3905e183444347500287dbc7074e","remainingIncludingRotation":1024,"remainingOrdinary":1016}
+$ /Users/mac/work/web3/zama/pq-verify/examples/openzeppelin/.bin/pq-lms "keygen" "--dir" "/Users/mac/work/web3/zama/pq-verify/examples/openzeppelin/.secrets/3e71e32fc2ee1bde/wrong"
+{"capacity":1024,"config":{"params":{"LmsType":6,"OtsType":3},"reservedTail":8},"developmentOnly":true,"fingerprint":"5926e40945b9ca88","nextLeaf":0,"publicKey":"0x00000006000000037baf3b20936dc619ab11f6139243f78e44d9bd96dbe04f5a72baf0eabb57d8f5a06e15a0682aabe5f69072c44f3a5760","remainingIncludingRotation":1024,"remainingOrdinary":1016}
+$ npm "test"
+
+> pq-verify-openzeppelin-integration@0.1.0 test
+> node --import tsx integration.ts
+
+PASS wrong-key: mined rejection, gas=271639
+PASS modified-instruction: mined rejection, gas=250726
+PASS other-account-domain: mined rejection, gas=271651
+PASS other-chain-domain: mined rejection, gas=254945
+PASS malformed-signature: mined rejection, gas=89807
+PASS unauthorized-direct-batch: mined rejection, gas=23609
+PASS unauthorized-direct-rotation: mined rejection, gas=23284
+PASS authorized-erc7821-batch: mined success, gas=310145
+PASS replay: mined rejection, gas=66770
+PASS authorized-signer-rotation: mined success, gas=304745
+PASS queued-pre-rotation-signature: mined rejection, gas=68917
+PASS old-key-after-rotation: mined rejection, gas=280055
+PASS replacement-key-erc7821-batch: mined success, gas=259193
+PASS real OpenZeppelin account/signer/executor and authorized rotation; public evidence written

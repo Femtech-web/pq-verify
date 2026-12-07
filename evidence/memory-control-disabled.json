@@ -1,0 +1,49 @@
+{
+  "failed": false,
+  "gas": 21434,
+  "returnValue": "0x0000000000000000000000000000000000000000000000000000000000000001",
+  "structLogs": [
+    {
+      "pc": 0,
+      "op": "PUSH1",
+      "gas": 279000,
+      "gasCost": 3,
+      "depth": 1
+    },
+    {
+      "pc": 2,
+      "op": "PUSH2",
+      "gas": 278997,
+      "gasCost": 3,
+      "depth": 1
+    },
+    {
+      "pc": 5,
+      "op": "MSTORE",
+      "gas": 278994,
+      "gasCost": 422,
+      "depth": 1
+    },
+    {
+      "pc": 6,
+      "op": "PUSH1",
+      "gas": 278572,
+      "gasCost": 3,
+      "depth": 1
+    },
+    {
+      "pc": 8,
+      "op": "PUSH2",
+      "gas": 278569,
+      "gasCost": 3,
+      "depth": 1
+    },
+    {
+      "pc": 11,
+      "op": "RETURN",
+      "gas": 278566,
+      "gasCost": 0,
+      "depth": 1
+    }
+  ]
+}

@@ -1,0 +1,615 @@
+{
+  "scope": "independent public ML-DSA prepared-key math, runtime, signatures and cross-family account outcomes",
+  "checks": [
+    {
+      "check": "local chain",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "source pin contracts/adapters/ERC7913MLDSA44Verifier.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "source pin algorithms/mldsa44/registration.py",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "source pin scripts/mldsa-key.py",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "source pin scripts/mldsa-demo.ts",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "source pin algorithms/mldsa44/UPSTREAM.json",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "vendored pin src/MLDSA44Verifier.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "vendored pin src/IMLDSAVerifier.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "vendored pin src/FastKeccak170.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "vendored pin src/Decode.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "vendored pin src/Ntt.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "vendored pin src/InvNtt.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "vendored pin helpers/f1600_170.hex",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "vendored pin helpers/f1600_core.hex",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "vendored pin helpers/README.md",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "vendored pin tools/build_f1600_batch.py",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "vendored pin prepare/prepare.py",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "vendored pin prepare/mldsa_min.py",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "vendored pin LICENSE",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "vendored pin docs/SAFETY.md",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "complete prepared blob independently rederived",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "exact pinned Keccak helper",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "MLDSA44Verifier compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "MLDSA44Verifier source src/Decode.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "MLDSA44Verifier source src/FastKeccak170.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "MLDSA44Verifier source src/IMLDSAVerifier.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "MLDSA44Verifier source src/InvNtt.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "MLDSA44Verifier source src/MLDSA44Verifier.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "MLDSA44Verifier source src/Ntt.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "MLDSA44Verifier exact runtime and immutable set",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913MLDSA44Verifier compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913MLDSA44Verifier source contracts/adapters/ERC7913MLDSA44Verifier.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913MLDSA44Verifier source contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913MLDSA44Verifier exact runtime and immutable set",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "adapter authority core()",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "adapter authority preparedKey()",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "adapter authority coreCodeHash()",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "adapter authority preparedKeyCodeHash()",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "adapter authority rawKeyHash()",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/adapters/ERC7913LMSVerifier.sol",
+      "passed": true,
+      "observed": "0x385ef088d3b90443fdaa73fb6745bf40cf115122210899e4358aa2741535cdd8"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/crypto/LMS.sol",
+      "passed": true,
+      "observed": "0xbd589e7f059fadb26846774df82f0fb420f5569dae35a967eb809b53b4517972"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/crypto/VerifyStatus.sol",
+      "passed": true,
+      "observed": "0xdb9d3eb92cb722edfd2c8c443921bf5dbb62fbbc153472959ac382026de9f226"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": "0x2b06ad2b0e38ac0b553ce428dc17afff62857f511239049964ee11dc4480886b"
+    },
+    {
+      "check": "ERC7913LMSVerifier compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913LMSVerifier deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0x2d58205082fa2c89aed838b78827814652a29de769c805f1665ecf29c536ddf1",
+        "artifactKeccak256": "0x2d58205082fa2c89aed838b78827814652a29de769c805f1665ecf29c536ddf1"
+      }
+    },
+    {
+      "check": "PQAccount source hash: contracts/accounts/PQAccount.sol",
+      "passed": true,
+      "observed": "0x296adfafc9868abf215bc3e9ead65cd9590f58e866e0ce2183d72f71ba15de4f"
+    },
+    {
+      "check": "PQAccount source hash: contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": "0x2b06ad2b0e38ac0b553ce428dc17afff62857f511239049964ee11dc4480886b"
+    },
+    {
+      "check": "PQAccount compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "PQAccount deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0xa74b5adf2a7afcffed840fbfd62c40293f5b5e43541713d633389e468b3eddf8",
+        "artifactKeccak256": "0xa74b5adf2a7afcffed840fbfd62c40293f5b5e43541713d633389e468b3eddf8"
+      }
+    },
+    {
+      "check": "ProtectedCounter source hash: contracts/examples/ProtectedCounter.sol",
+      "passed": true,
+      "observed": "0x9ac791b960f785dab154c8b8cc00b7eb5013ef862828e84668628f38da13b2ab"
+    },
+    {
+      "check": "ProtectedCounter compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ProtectedCounter deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0x2a151056628650ef7ec5d099d12a8f47769fde9c80dd8a1516ccb06f3bf245a8",
+        "artifactKeccak256": "0x2a151056628650ef7ec5d099d12a8f47769fde9c80dd8a1516ccb06f3bf245a8"
+      }
+    },
+    {
+      "check": "independent expected scenario set",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "initial-lms-action independently specified original authority and instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "initial-lms-action canonical receipt/status",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "initial-lms-action exact scoped calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "initial-lms-action independent scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "initial-lms-action independently expected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "initial-lms-action permitted prior authority",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "lms-authorizes-mldsa-registration independently specified original authority and instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "lms-authorizes-mldsa-registration canonical receipt/status",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "lms-authorizes-mldsa-registration exact scoped calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "lms-authorizes-mldsa-registration independent scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "lms-authorizes-mldsa-registration independently expected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "lms-authorizes-mldsa-registration permitted prior authority",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "lms-authorizes-mldsa-registration exact approved migration",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "queued-lms-instruction-rejected independently specified original authority and instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "queued-lms-instruction-rejected canonical receipt/status",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "queued-lms-instruction-rejected exact scoped calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "queued-lms-instruction-rejected independent scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "queued-lms-instruction-rejected independently expected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "queued-lms-instruction-rejected exact historical refusal",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "wrong-mldsa-key-rejected independently specified original authority and instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "wrong-mldsa-key-rejected canonical receipt/status",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "wrong-mldsa-key-rejected exact scoped calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "wrong-mldsa-key-rejected independent scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "wrong-key negative is a genuine signature under the other key",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "wrong-mldsa-key-rejected independently expected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "wrong-mldsa-key-rejected exact historical refusal",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "modified-mldsa-action-rejected independently specified original authority and instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "modified-mldsa-action-rejected canonical receipt/status",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "modified-mldsa-action-rejected exact scoped calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "modified-mldsa-action-rejected independent scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "modified-action signature is genuine for the original number 7 instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "modified-mldsa-action-rejected independently expected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "modified-mldsa-action-rejected exact historical refusal",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorized-state-change independently specified original authority and instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorized-state-change canonical receipt/status",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorized-state-change exact scoped calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorized-state-change independent scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorized-state-change independently expected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorized-state-change permitted prior authority",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-replay-rejected independently specified original authority and instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-replay-rejected canonical receipt/status",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-replay-rejected exact scoped calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-replay-rejected independent scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-replay-rejected independently expected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-replay-rejected exact historical refusal",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorizes-return-to-lms independently specified original authority and instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorizes-return-to-lms canonical receipt/status",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorizes-return-to-lms exact scoped calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorizes-return-to-lms independent scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorizes-return-to-lms independently expected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorizes-return-to-lms permitted prior authority",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorizes-return-to-lms exact approved migration",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "old-lms-authorization-does-not-revive independently specified original authority and instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "old-lms-authorization-does-not-revive canonical receipt/status",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "old-lms-authorization-does-not-revive exact scoped calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "old-lms-authorization-does-not-revive independent scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "old-lms-authorization-does-not-revive independently expected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "old-lms-authorization-does-not-revive exact historical refusal",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "restored-lms-new-epoch-action independently specified original authority and instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "restored-lms-new-epoch-action canonical receipt/status",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "restored-lms-new-epoch-action exact scoped calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "restored-lms-new-epoch-action independent scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "restored-lms-new-epoch-action independently expected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "restored-lms-new-epoch-action permitted prior authority",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "independent destination possession and migration scope",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "independent destination possession and migration scope",
+      "passed": true,
+      "observed": null
+    }
+  ],
+  "mismatches": 0,
+  "limits": [
+    "Private KeyGen seed binding and entropy are producer-side trusted-host observations",
+    "RPC/compiler and independent cryptographic libraries are trusted; finite local evidence, no professional audit",
+    "Raw prepared blobs are safe only through the mandatory trusted registration path"
+  ]
+}

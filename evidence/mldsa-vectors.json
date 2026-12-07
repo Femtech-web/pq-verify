@@ -1,0 +1,448 @@
+{
+  "scope": "official public inputs, independent Python/PQClean C verdicts, private seed-bound registration controls",
+  "nistKeyGenCases": 25,
+  "nistSignatureCases": 34,
+  "officialMustAcceptAtEmptyContext": 6,
+  "derivedCases": 13,
+  "checks": [
+    {
+      "check": "NIST keyGen tcId 1: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 1: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 2: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 2: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 3: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 3: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 4: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 4: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 5: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 5: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 6: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 6: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 7: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 7: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 8: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 8: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 9: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 9: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 10: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 10: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 11: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 11: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 12: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 12: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 13: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 13: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 14: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 14: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 15: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 15: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 16: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 16: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 17: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 17: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 18: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 18: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 19: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 19: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 20: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 20: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 21: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 21: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 22: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 22: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 23: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 23: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 24: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 24: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 25: seed to exact public key",
+      "passed": true
+    },
+    {
+      "check": "NIST keyGen tcId 25: independent complete blob",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigVer-FIPS204:tc1: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigVer-FIPS204:tc2: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigVer-FIPS204:tc3: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigVer-FIPS204:tc4: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigVer-FIPS204:tc5: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigVer-FIPS204:tc6: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigVer-FIPS204:tc7: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigVer-FIPS204:tc8: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigVer-FIPS204:tc9: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigVer-FIPS204:tc10: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigVer-FIPS204:tc11: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigVer-FIPS204:tc12: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigVer-FIPS204:tc13: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigVer-FIPS204:tc14: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigVer-FIPS204:tc15: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigVer-FIPS204:tc16: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204:tc1: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204:tc8: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204:tc16: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204:tc181: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204:tc194: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204:tc196: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204-tr1:tc1: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204-tr1:tc2: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204-tr1:tc16: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204-tr1:tc31: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204-tr1:tc44: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204-tr1:tc46: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204-tr1:tc361: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204-tr1:tc375: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204-tr1:tc376: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204-tr1:tc391: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204-tr1:tc396: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "ML-DSA-sigGen-FIPS204-tr1:tc406: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "derived:valid-32-byte-digest: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "derived:wrong-message: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "derived:wrong-key: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "derived:truncated-signature: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "derived:extra-signature-byte: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "derived:commitment-bit: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "derived:nonempty-context: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "derived:prehash-confusion: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "derived:hint-overweight: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "derived:hint-nonzero-padding: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "derived:hint-duplicate-indices: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "derived:strict-norm-130994: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "derived:strict-norm--130994: independent Python and PQClean C verdict",
+      "passed": true
+    },
+    {
+      "check": "genuine retained seed and public blob registration",
+      "passed": true
+    },
+    {
+      "check": "registration rejects wrong KeyGen seed",
+      "passed": true
+    },
+    {
+      "check": "registration rejects wrong raw public key",
+      "passed": true
+    },
+    {
+      "check": "registration rejects appended raw public key",
+      "passed": true
+    },
+    {
+      "check": "registration rejects truncated blob",
+      "passed": true
+    },
+    {
+      "check": "registration rejects changed tr",
+      "passed": true
+    },
+    {
+      "check": "registration rejects changed NTT coefficient",
+      "passed": true
+    },
+    {
+      "check": "correct-sized forged blob rejected before deployment",
+      "passed": true
+    },
+    {
+      "check": "registration degeneracy floor rejects all-zero t1",
+      "passed": true
+    },
+    {
+      "check": "registration degeneracy floor rejects maximal t1",
+      "passed": true
+    }
+  ],
+  "mismatches": 0,
+  "fixtureSha256": "53deb548d7ddc36cea53c383468f6c2e46bc7a03e6c72b5ad6ed3cef783b6c3f",
+  "referenceVersions": {
+    "dilithium-py": "1.5.1",
+    "pqcrypto": "0.4.0"
+  },
+  "limits": [
+    "Independent libraries share FIPS 204 definitions; finite differential evidence, not formal proof",
+    "Private KeyGen seed binding is a trusted-host registration guarantee, not public onchain proof",
+    "Educational Python signer is not constant-time or production custody"
+  ]
+}

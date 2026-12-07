@@ -1,5 +1,12 @@
 # Expanded lifecycle review and remaining work
 
+**Follow-up:** The five repository-controlled tasks listed below were subsequently
+implemented and locally tested: parameter/HSS coverage, actual memory profiling,
+static-analysis gates, a pinned OpenZeppelin account and experimental
+seed-registered ML-DSA-44 migration. See [EXTENDED_HARDENING.md](EXTENDED_HARDENING.md)
+for current evidence and limits. The original matrix below records the preceding
+snapshot; its pending entries are not the current follow-up status.
+
 Reviewed December 7, 2026 against the eleven Afterlight lessons supplied by the
 owner. The current outcome is a better tested development library and an audit
 preparation candidate. It is not production authorization approval.

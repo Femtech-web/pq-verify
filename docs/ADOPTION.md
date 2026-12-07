@@ -2,6 +2,19 @@
 
 Assessed 2026-12-07 against primary interface/framework specifications and this repository's actual evidence. No developer interviews or outreach were performed. Rand's request is a research lead, not an established customer specification, procurement commitment, or proof of market demand.
 
+Follow-up: a pinned OpenZeppelin 5.5.0 direct-relay account/signer/ERC-7821
+example and experimental seed-registered ML-DSA-44 verification/migration now
+pass local gates. See OPENZEPPELIN.md and MLDSA.md. No ERC-4337 canonical-mempool,
+Safe, hardware-custody or external-adoption result follows. The route table
+below records the initial assessment snapshot.
+
+Deployment budgeting must distinguish the actual fork's gas dimensions.
+[EIP-8037](https://eips.ethereum.org/EIPS/eip-8037) separately meters state
+creation; its total transaction gas limit differs from the regular-execution
+cap in EIP-7825. A local Cancun helper/blob deployment cannot be priced from
+bytecode size alone or rejected solely because repriced total gas exceeds the
+older single-dimension cap. No ML-DSA Sepolia deployment is established here.
+
 ## Simple explanation
 
 The verifier is a new kind of lock. An application also needs a safe way to keep its key, decide what the key may open, replace it, pay for failed attempts, and inspect the result. A lock that works in our demonstration is useful evidence. Another wallet accepting that lock is a separate integration that must pass its own rules.

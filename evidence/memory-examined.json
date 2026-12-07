@@ -1,0 +1,443 @@
+{
+  "scope": "Local actual-runtime peak EVM memory, streamed trace and snapshot calibration examination",
+  "checks": [
+    {
+      "check": "actual local chain",
+      "passed": true
+    },
+    {
+      "check": "pinned source/fixture scripts/memory-profile.py",
+      "passed": true
+    },
+    {
+      "check": "pinned source/fixture examiner/memory_trace.py",
+      "passed": true
+    },
+    {
+      "check": "pinned source/fixture test/vectors/lmsgo/gas.json",
+      "passed": true
+    },
+    {
+      "check": "pinned source/fixture test/vectors/rfc8554/vectors.json",
+      "passed": true
+    },
+    {
+      "check": "known-child actual runtime hash",
+      "passed": true
+    },
+    {
+      "check": "known-parent actual runtime hash",
+      "passed": true
+    },
+    {
+      "check": "zero-copy actual runtime hash",
+      "passed": true
+    },
+    {
+      "check": "mcopy-source actual runtime hash",
+      "passed": true
+    },
+    {
+      "check": "staticcall-output actual runtime hash",
+      "passed": true
+    },
+    {
+      "check": "ERC7913LMSVerifier actual runtime hash",
+      "passed": true
+    },
+    {
+      "check": "ERC7913LMSVerifier exact compiler/settings",
+      "passed": true
+    },
+    {
+      "check": "ERC7913LMSVerifier exact artifact runtime",
+      "passed": true
+    },
+    {
+      "check": "ERC7913LMSVerifier compiler source contracts/adapters/ERC7913LMSVerifier.sol",
+      "passed": true
+    },
+    {
+      "check": "ERC7913LMSVerifier compiler source contracts/crypto/LMS.sol",
+      "passed": true
+    },
+    {
+      "check": "ERC7913LMSVerifier compiler source contracts/crypto/VerifyStatus.sol",
+      "passed": true
+    },
+    {
+      "check": "ERC7913LMSVerifier compiler source contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true
+    },
+    {
+      "check": "ERC7913HSSVerifier actual runtime hash",
+      "passed": true
+    },
+    {
+      "check": "ERC7913HSSVerifier exact compiler/settings",
+      "passed": true
+    },
+    {
+      "check": "ERC7913HSSVerifier exact artifact runtime",
+      "passed": true
+    },
+    {
+      "check": "ERC7913HSSVerifier compiler source contracts/adapters/ERC7913HSSVerifier.sol",
+      "passed": true
+    },
+    {
+      "check": "ERC7913HSSVerifier compiler source contracts/crypto/HSS.sol",
+      "passed": true
+    },
+    {
+      "check": "ERC7913HSSVerifier compiler source contracts/crypto/LMS.sol",
+      "passed": true
+    },
+    {
+      "check": "ERC7913HSSVerifier compiler source contracts/crypto/VerifyStatus.sol",
+      "passed": true
+    },
+    {
+      "check": "ERC7913HSSVerifier compiler source contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true
+    },
+    {
+      "check": "VerifyHarness actual runtime hash",
+      "passed": true
+    },
+    {
+      "check": "VerifyHarness exact compiler/settings",
+      "passed": true
+    },
+    {
+      "check": "VerifyHarness exact artifact runtime",
+      "passed": true
+    },
+    {
+      "check": "VerifyHarness compiler source contracts/crypto/HSS.sol",
+      "passed": true
+    },
+    {
+      "check": "VerifyHarness compiler source contracts/crypto/LMS.sol",
+      "passed": true
+    },
+    {
+      "check": "VerifyHarness compiler source contracts/crypto/VerifyStatus.sol",
+      "passed": true
+    },
+    {
+      "check": "VerifyHarness compiler source test/utils/VerifyHarness.sol",
+      "passed": true
+    },
+    {
+      "check": "known-child-4128 trace integrity",
+      "passed": true
+    },
+    {
+      "check": "known-child-4128 actual memory calibration depth 1",
+      "passed": true
+    },
+    {
+      "check": "caller-32800-child-4128 trace integrity",
+      "passed": true
+    },
+    {
+      "check": "caller-32800-child-4128 actual memory calibration depth 1",
+      "passed": true
+    },
+    {
+      "check": "caller-32800-child-4128 actual memory calibration depth 2",
+      "passed": true
+    },
+    {
+      "check": "zero-length-mcopy-no-expansion trace integrity",
+      "passed": true
+    },
+    {
+      "check": "zero-length-mcopy-no-expansion actual memory calibration depth 1",
+      "passed": true
+    },
+    {
+      "check": "mcopy-source-expands-to-4128 trace integrity",
+      "passed": true
+    },
+    {
+      "check": "mcopy-source-expands-to-4128 actual memory calibration depth 1",
+      "passed": true
+    },
+    {
+      "check": "staticcall-output-expands-to-4128 trace integrity",
+      "passed": true
+    },
+    {
+      "check": "staticcall-output-expands-to-4128 actual memory calibration depth 1",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-valid trace integrity",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-valid actual verifier snapshots agree at every opcode",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w2-valid trace integrity",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w2-valid actual root frame peak",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w2-valid only native SHA256 subcalls",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w2-valid actual canonical mined transaction",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w2-valid receipt and traced gas agree",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w2-valid recorded return matches actual trace",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w2-valid independent cryptographic verdict",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-valid trace integrity",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-valid actual root frame peak",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-valid only native SHA256 subcalls",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-valid actual canonical mined transaction",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-valid receipt and traced gas agree",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-valid recorded return matches actual trace",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-valid independent cryptographic verdict",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-early-malformed trace integrity",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-early-malformed actual root frame peak",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-early-malformed only native SHA256 subcalls",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-early-malformed actual canonical mined transaction",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-early-malformed receipt and traced gas agree",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-early-malformed recorded return matches actual trace",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-early-malformed independent cryptographic verdict",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-late-invalid trace integrity",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-late-invalid actual root frame peak",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-late-invalid only native SHA256 subcalls",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-late-invalid actual canonical mined transaction",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-late-invalid receipt and traced gas agree",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-late-invalid recorded return matches actual trace",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w4-late-invalid independent cryptographic verdict",
+      "passed": true
+    },
+    {
+      "check": "hss-level1-h10-w4-valid trace integrity",
+      "passed": true
+    },
+    {
+      "check": "hss-level1-h10-w4-valid actual root frame peak",
+      "passed": true
+    },
+    {
+      "check": "hss-level1-h10-w4-valid only native SHA256 subcalls",
+      "passed": true
+    },
+    {
+      "check": "hss-level1-h10-w4-valid actual canonical mined transaction",
+      "passed": true
+    },
+    {
+      "check": "hss-level1-h10-w4-valid receipt and traced gas agree",
+      "passed": true
+    },
+    {
+      "check": "hss-level1-h10-w4-valid recorded return matches actual trace",
+      "passed": true
+    },
+    {
+      "check": "hss-level1-h10-w4-valid independent cryptographic verdict",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w8-valid trace integrity",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w8-valid actual root frame peak",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w8-valid only native SHA256 subcalls",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w8-valid actual canonical mined transaction",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w8-valid receipt and traced gas agree",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w8-valid recorded return matches actual trace",
+      "passed": true
+    },
+    {
+      "check": "lms-h10-w8-valid independent cryptographic verdict",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-valid trace integrity",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-valid actual root frame peak",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-valid only native SHA256 subcalls",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-valid actual canonical mined transaction",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-valid receipt and traced gas agree",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-valid recorded return matches actual trace",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-valid independent cryptographic verdict",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-early-malformed trace integrity",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-early-malformed actual root frame peak",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-early-malformed only native SHA256 subcalls",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-early-malformed actual canonical mined transaction",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-early-malformed receipt and traced gas agree",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-early-malformed recorded return matches actual trace",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-early-malformed independent cryptographic verdict",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-late-invalid trace integrity",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-late-invalid actual root frame peak",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-late-invalid only native SHA256 subcalls",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-late-invalid actual canonical mined transaction",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-late-invalid receipt and traced gas agree",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-late-invalid recorded return matches actual trace",
+      "passed": true
+    },
+    {
+      "check": "hss-level2-rfc-case2-late-invalid independent cryptographic verdict",
+      "passed": true
+    }
+  ],
+  "mismatches": 0,
+  "limits": [
+    "RPC, Anvil trace implementation and local compiler are trusted",
+    "Opcode accounting independently cross-checked; JSON streaming reader shared",
+    "No host-process RAM, Sepolia fork, throughput or professional audit claim"
+  ]
+}

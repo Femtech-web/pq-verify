@@ -1,0 +1,144 @@
+{
+  "scope": "Actual ML-DSA root-frame memory only; repeated helper frame memory excluded",
+  "checks": [
+    {
+      "check": "local chain",
+      "passed": true
+    },
+    {
+      "check": "source scripts/mldsa-memory.py",
+      "passed": true
+    },
+    {
+      "check": "source examiner/memory_trace.py",
+      "passed": true
+    },
+    {
+      "check": "source scripts/memory-profile.py",
+      "passed": true
+    },
+    {
+      "check": "source algorithms/mldsa44/UPSTREAM.json",
+      "passed": true
+    },
+    {
+      "check": "fixture pin",
+      "passed": true
+    },
+    {
+      "check": "fixed public fixture",
+      "passed": true
+    },
+    {
+      "check": "exact two scenarios",
+      "passed": true
+    },
+    {
+      "check": "helper actual runtime",
+      "passed": true
+    },
+    {
+      "check": "preparedKey actual runtime",
+      "passed": true
+    },
+    {
+      "check": "core actual runtime",
+      "passed": true
+    },
+    {
+      "check": "isolated compiler profile",
+      "passed": true
+    },
+    {
+      "check": "core compiler source src/Decode.sol",
+      "passed": true
+    },
+    {
+      "check": "core compiler source src/FastKeccak170.sol",
+      "passed": true
+    },
+    {
+      "check": "core compiler source src/IMLDSAVerifier.sol",
+      "passed": true
+    },
+    {
+      "check": "core compiler source src/InvNtt.sol",
+      "passed": true
+    },
+    {
+      "check": "core compiler source src/MLDSA44Verifier.sol",
+      "passed": true
+    },
+    {
+      "check": "core compiler source src/Ntt.sol",
+      "passed": true
+    },
+    {
+      "check": "core runtime exact helper binding",
+      "passed": true
+    },
+    {
+      "check": "helper known content",
+      "passed": true
+    },
+    {
+      "check": "prepared key exact public fixture",
+      "passed": true
+    },
+    {
+      "check": "valid fixed public input and expected verdict",
+      "passed": true
+    },
+    {
+      "check": "valid raw trace integrity",
+      "passed": true
+    },
+    {
+      "check": "valid independently rechecked CORE-only memory",
+      "passed": true
+    },
+    {
+      "check": "valid cryptographic completion",
+      "passed": true
+    },
+    {
+      "check": "valid two independent reference verdicts",
+      "passed": true
+    },
+    {
+      "check": "valid actual canonical transaction",
+      "passed": true
+    },
+    {
+      "check": "late-invalid-challenge fixed public input and expected verdict",
+      "passed": true
+    },
+    {
+      "check": "late-invalid-challenge raw trace integrity",
+      "passed": true
+    },
+    {
+      "check": "late-invalid-challenge independently rechecked CORE-only memory",
+      "passed": true
+    },
+    {
+      "check": "late-invalid-challenge cryptographic completion",
+      "passed": true
+    },
+    {
+      "check": "late-invalid-challenge two independent reference verdicts",
+      "passed": true
+    },
+    {
+      "check": "late-invalid-challenge actual canonical transaction",
+      "passed": true
+    }
+  ],
+  "mismatches": 0,
+  "limits": [
+    "Core memory is not combined helper+core memory",
+    "Shared streaming reader; separately formulated core opcode accounting",
+    "RPC/trace/compiler are trusted",
+    "Public fixture; no production registration, custody or professional audit claim"
+  ]
+}

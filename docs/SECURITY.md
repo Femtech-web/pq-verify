@@ -2,6 +2,13 @@
 
 Experimental software. No professional audit, formal proof, or production-funds approval. A separate AI reviewer wrote an independent examiner and preserved findings in REVIEW.md; that is a different assurance level.
 
+The experimental ML-DSA-44 adapter requires **trusted-client seed-bound
+registration**. Its constructor pins key/blob/core bytes but cannot prove their
+derivation. Bypassing the validator can install a forged blob; a negative control
+demonstrates that real risk. See MLDSA.md and MLDSA_REVIEW.md. The helper's original
+core generator is unavailable upstream; pins and behavioral checks do not repair
+that provenance gap. Current follow-up assurance is in EXTENDED_HARDENING.md.
+
 ## Threat model
 
 The adversary can control the relayer, reorder or withhold instructions, change calldata, present malformed signatures, replay transactions, invoke targets directly, and attempt cross-chain/account reuse. It cannot be assumed to control the owner's uncompromised private signing key or the selected immutable verifier. Blockchain consensus, RPC honesty, account deployment choices, compiler correctness and target-contract behavior remain dependencies.
@@ -35,4 +42,4 @@ The LMS parser implements SHA-256 M32 types 5..9 (H5, H10, H15, H20, H25) and LM
 
 Preserve exact compiler settings, source commits, dependency locks, pinned official fixtures, differential comparisons, negative controls and gas receipts. Review cryptographic parsing/assembly, authorization scope, signer crashes/concurrency, backup policy, and successor-verifier selection separately. Resolve material findings before claiming a milestone. A professional review must include the signer operational model and application policy, not just a Solidity verifier file.
 
-Four selected Solidity mutations and seven independent mathematical mutations are detected; that is finite evidence. Broader parameter vectors, coverage analysis, configured static analysis and practical symbolic/formal checks remain pending. The fair bare-verification competitor benchmark has passed; an equivalent complete-account comparison remains separate. See SCOPE_REVIEW.md for the current lifecycle matrix and AUDIT_READINESS.md for the uncommissioned external audit stage.
+Four selected Solidity mutations and seven independent mathematical mutations are detected; that is finite evidence. Broader vectors now cover every parser pair and HSS depth with sparse/full-tree labels, and source-bound static-analysis gates pass. Exhaustive coverage, all honest tall trees, every HSS combination and practical formal proofs remain open. The fair bare-verification baseline has passed; an equivalent complete-account comparison remains separate. See EXTENDED_HARDENING.md for current gates and AUDIT_READINESS.md for the uncommissioned audit stage.

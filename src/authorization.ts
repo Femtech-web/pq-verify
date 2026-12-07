@@ -78,6 +78,8 @@ export function authorizationDigest(a: Authorization): Hex {
 export const supportedParameters = Object.freeze({
   lmsTypes: [5, 6, 7, 8, 9], lmotsTypes: [1, 2, 3, 4], hssLevels: { min: 1, max: 8 },
   developmentSigner: { lmsType: 6, lmotsType: 3, capacity: 1024 },
+  mlDsa44: { publicKeyBytes: 1312, signatureBytes: 2420, mode: 'Pure', contextBytes: 0,
+    perKeyAdapter: true, requiresTrustedSeedBoundRegistration: true },
 });
 
 /** Inspect canonical raw RFC 8554 public keys; this does not validate their provenance. */

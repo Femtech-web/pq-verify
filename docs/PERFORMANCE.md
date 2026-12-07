@@ -2,6 +2,11 @@
 
 Measured 2026-12-07. Historical Sepolia transactions remain in their original evidence files; these new benchmarks do not replace or reprice them.
 
+Follow-up: PARAMETER_COVERAGE.md adds all parser pairs/HSS depths with separate
+sparse/full-tree labels. MEMORY.md measures actual sampled frames using bounded
+host-streamed traces. MLDSA.md and OPENZEPPELIN.md retain their distinct local
+operations/costs. The original tables below keep their finite workload scope.
+
 **What we built:** Added failure-path, shared-verifier and complete account-call measurements, plus a machine-readable parameter/feasibility report. The cryptographic core, account and compiler settings were not changed.
 
 **Like I'm five:** A bad ticket can take as long to inspect as a good ticket. A ticket torn at the beginning is easy to reject. A ticket with one wrong mark at the very end can make the checker do nearly all the work first.
@@ -92,7 +97,12 @@ Canonical [ERC-7562 validation](https://eips.ethereum.org/EIPS/eip-7562) has sep
 
 Compiler artifact sizes are checked and recorded for both adapters, account and counter in the aggregate JSON. Historical actual verifier/account/counter deployment receipts and the live authorized/FHE actions remain in `EVIDENCE.md`; deployment costs depend on the actual fork. No new deployment transactions were sent for these probes. The assessed ML-DSA candidate's prepared-key/helper deployment costs remain separate and unvalidated for this library.
 
-Peak verifier memory is **not established**. An actual-frame Foundry opcode-trace experiment was attempted, but materializing the trace exceeded the default 500M test gas/memory budget. It was removed from the ordinary suite instead of raising global limits or reporting the caller's `MSIZE` as callee memory. Deprecated `lastCallGas.gasMemoryUsed` is not used as a substitute. The code reuses a scratch buffer for hash-chain work, while LM-OTS chain count, public-key aggregation and message size affect memory/computation; exact high-water measurements need a practical bounded tracer. This remains an explicit measurement gap.
+The initial Foundry trace experiment exceeded the 500M test budget and did not
+establish memory. A subsequent bounded host-streamed profiler now measures
+actual frames with independent accounting and real-memory controls: sampled
+H10/W4 peaks at 2,432 bytes, early malformed at 224, and sampled level-2 HSS at
+2,656. See MEMORY.md for exact workloads/runtime/trace hashes and limits. This
+does not establish worst-case memory or replace the original gas tables.
 
 ## Reproduce without changing historical live evidence
 

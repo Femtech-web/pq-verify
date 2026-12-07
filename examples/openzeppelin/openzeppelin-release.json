@@ -1,0 +1,9 @@
+{
+  "archive": "/Users/mac/work/web3/zama/pq-verify/.cache/releases/extended/pq-verify-0.1.0.tgz",
+  "sha256": "32ce30a74228f8e9e81732b0c88276b8c5306addc6a16c35d4b5dbb83b14d65e",
+  "openzeppelinVersion": "5.5.0",
+  "startedAt": "2026-12-07T11:59:09.975Z",
+  "scope": "Local direct-relay integration; no EntryPoint, bundler, Safe, production or audit claim",
+  "completedAt": "2026-12-07T11:59:43.021Z",
+  "result": "pass"
+}

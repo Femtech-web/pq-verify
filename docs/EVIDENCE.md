@@ -1,5 +1,11 @@
 # Evidence and milestone gates
 
+Latest local follow-up: [EXTENDED_HARDENING.md](EXTENDED_HARDENING.md),
+[MLDSA.md](MLDSA.md) and `evidence/{parameter-coverage,memory-examined,static-analysis,mldsa-static-analysis,mldsa-vectors,mldsa-local-examined,openzeppelin}.json`
+add actual evidence for the five requested tasks. Older counts/pending entries
+below remain point-in-time history; public-chain receipts are not rewritten as
+new-algorithm evidence.
+
 Historical live evidence dates from December 6, 2026; lifecycle update December 7.
 This repository is separate from Bedrock and active Zama projects. No public
 publishing or mainnet activity has occurred. New lifecycle work uses disposable

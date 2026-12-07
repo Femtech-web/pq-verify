@@ -138,3 +138,32 @@ sequenceDiagram
 ```
 
 Nine mock tests challenge caller/contract proof binding, malformed proofs, replay, modified actions, repeated ciphertext and decryption permissions. The live public examiner checks raw LMS authorization, receipts, historical state, exact constructor/runtime, input consumption, per-user ACLs, global public-decryption flag and refusal bytes. Viewer decryption is an operator observation, distinct from public examination; neither establishes the security of the FHE protocol itself. FHEVM can accept empty proof for an already permitted handle or zero; the demonstrated new input has a nonempty proof. No active Zama application is modified.
+
+## Experimental ML-DSA registration and migration
+
+The per-key ERC7913MLDSA44Verifier uses Pure ML-DSA-44 with empty context. The
+existing account remains algorithm-neutral; its ordinary old-authorized self-call
+installs the new verifier/key and increments its epoch. A separate trusted local
+validator binds a retained private KeyGen seed to the exact raw public key and
+compares all prepared bytes using independent public arithmetic. The seed never
+leaves that host. The adapter pins the approved key/core/blob, while the core
+pins its helper on every call. Bypassing registration can create a forgeable
+configuration; the constructor cannot prove the derivation.
+
+```mermaid
+flowchart LR
+  Seed[Private KeyGen seed on trusted host] --> Validation[Independent key and prepared-byte checks]
+  Validation --> Blob[Public prepared-key data]
+  Validation --> Adapter[Immutable per-key ERC-7913 adapter]
+  Old[Current authorized signer] --> Rotation[Exact signed self-call and new-key acceptance]
+  Rotation --> Account[PQAccount nonce and epoch]
+  Account --> Adapter
+  Adapter --> Core[Isolated via-IR ML-DSA-44 core]
+  Blob --> Core
+  Core --> Helper[Code-hash-bound Keccak helper]
+```
+
+LMS/HSS retain their original no-IR build. The optional OpenZeppelin example
+uses actual Account/SignerERC7913/SignatureChecker/ERC7821 with a signed direct
+relay gateway; its untested EntryPoint validation is disabled. See MLDSA.md,
+OPENZEPPELIN.md, MEMORY.md and EXTENDED_HARDENING.md for precise tested limits.

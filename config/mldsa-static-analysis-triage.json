@@ -1,0 +1,184 @@
+{
+  "tool": "slither-analyzer",
+  "version": "0.11.5",
+  "reviewDate": "2026-12-07",
+  "scope": "isolated MLDSA44Verifier src; dependencies/tests excluded, raw helper bytecode not analyzed",
+  "findings": [
+    {
+      "id": "013f21481dc6ba618a28e93a8820f8bf3f117078552260428d73f2dfc2b0b04e",
+      "detector": "assembly",
+      "impact": "Informational",
+      "status": "explicit cryptographic review surface",
+      "rationale": "These wrappers use EXTCODECOPY and scratch assembly intentionally. Slither does not establish SWAR/NTT/SHAKE mathematical or memory correctness. Pinned upstream code is unchanged; independent vectors, canonical registration and helper/code bindings supply finite behavioral evidence, with professional review still required.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "6e653a9f4801500fa692a193d3b999bb1eb86589c93a5bcab241c57673a985ad",
+      "detector": "assembly",
+      "impact": "Informational",
+      "status": "explicit cryptographic review surface",
+      "rationale": "These wrappers use EXTCODECOPY and scratch assembly intentionally. Slither does not establish SWAR/NTT/SHAKE mathematical or memory correctness. Pinned upstream code is unchanged; independent vectors, canonical registration and helper/code bindings supply finite behavioral evidence, with professional review still required.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "d14da8cb7f87aea88f4ea72934b119703af4f3763c3cdf1dc95d126d6561c649",
+      "detector": "assembly",
+      "impact": "Informational",
+      "status": "explicit cryptographic review surface",
+      "rationale": "These wrappers use EXTCODECOPY and scratch assembly intentionally. Slither does not establish SWAR/NTT/SHAKE mathematical or memory correctness. Pinned upstream code is unchanged; independent vectors, canonical registration and helper/code bindings supply finite behavioral evidence, with professional review still required.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "f162967d2a3760b20695f1b0a03c8fa1d3b3bae55d8689c2b2b05abc1814b6c9",
+      "detector": "assembly",
+      "impact": "Informational",
+      "status": "explicit cryptographic review surface",
+      "rationale": "These wrappers use EXTCODECOPY and scratch assembly intentionally. Slither does not establish SWAR/NTT/SHAKE mathematical or memory correctness. Pinned upstream code is unchanged; independent vectors, canonical registration and helper/code bindings supply finite behavioral evidence, with professional review still required.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "6e4ae61e654c5c694d484f408ab694a987cbeb3c012c3a60221009f17586c07d",
+      "detector": "cyclomatic-complexity",
+      "impact": "Informational",
+      "status": "unused alternative kernel retained",
+      "rationale": "The flagged nttFwV2 has complexity16 and is also reported dead. Shipped MLDSA44Verifier uses nttFwV3; this is retained byte-identical upstream source, not an added public entry point.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "03cbec4ca8d6b1f2200c26a19f3d6be7c46a5eaa62b1d21ba89a9fc4bc64a3d9",
+      "detector": "dead-code",
+      "impact": "Informational",
+      "status": "unused upstream source retained",
+      "rationale": "Reported free functions are not reachable from the shipped verify entry point. Preserve exact licensed upstream source rather than editing cryptographic kernels for this informational result. The active V3 path is covered separately by actual verification tests.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "16d13b3e8eaf17806c85b7115a8d84f2f26f7b392f1ba8fc23a0578e87d3b2e8",
+      "detector": "dead-code",
+      "impact": "Informational",
+      "status": "unused upstream source retained",
+      "rationale": "Reported free functions are not reachable from the shipped verify entry point. Preserve exact licensed upstream source rather than editing cryptographic kernels for this informational result. The active V3 path is covered separately by actual verification tests.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "4409359a0242662b236663952c15624007ecc79428fd1a7337f61ff248b46787",
+      "detector": "dead-code",
+      "impact": "Informational",
+      "status": "unused upstream source retained",
+      "rationale": "Reported free functions are not reachable from the shipped verify entry point. Preserve exact licensed upstream source rather than editing cryptographic kernels for this informational result. The active V3 path is covered separately by actual verification tests.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "4a41b86d90480733c1c6a58630c737bbdf097214120e9b5703d654d72ee8b689",
+      "detector": "dead-code",
+      "impact": "Informational",
+      "status": "unused upstream source retained",
+      "rationale": "Reported free functions are not reachable from the shipped verify entry point. Preserve exact licensed upstream source rather than editing cryptographic kernels for this informational result. The active V3 path is covered separately by actual verification tests.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "50cc7a8734e73f8332a9f79e962f87aa243da54af9f248bed0d198e0d250e9c6",
+      "detector": "dead-code",
+      "impact": "Informational",
+      "status": "unused upstream source retained",
+      "rationale": "Reported free functions are not reachable from the shipped verify entry point. Preserve exact licensed upstream source rather than editing cryptographic kernels for this informational result. The active V3 path is covered separately by actual verification tests.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "5209e625bbd67b11d49aadb3cf1808aea4bdc4f6c4a79bbea74ab32805e4fdf5",
+      "detector": "dead-code",
+      "impact": "Informational",
+      "status": "unused upstream source retained",
+      "rationale": "Reported free functions are not reachable from the shipped verify entry point. Preserve exact licensed upstream source rather than editing cryptographic kernels for this informational result. The active V3 path is covered separately by actual verification tests.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "5e9995290f8e56169577567f2e0eb964ea94b50ee34f6309951670ef0457cd69",
+      "detector": "dead-code",
+      "impact": "Informational",
+      "status": "unused upstream source retained",
+      "rationale": "Reported free functions are not reachable from the shipped verify entry point. Preserve exact licensed upstream source rather than editing cryptographic kernels for this informational result. The active V3 path is covered separately by actual verification tests.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "5fdbbfcbec62fc0f14ff309fd5b40cf21abeadf86ee7d0fc7d7bc2312825bda1",
+      "detector": "dead-code",
+      "impact": "Informational",
+      "status": "unused upstream source retained",
+      "rationale": "Reported free functions are not reachable from the shipped verify entry point. Preserve exact licensed upstream source rather than editing cryptographic kernels for this informational result. The active V3 path is covered separately by actual verification tests.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "70087dcfd3bfaf21fd11a0c568503425e5aaffb722f2b5a50b8e7d3d7ac55ce2",
+      "detector": "dead-code",
+      "impact": "Informational",
+      "status": "unused upstream source retained",
+      "rationale": "Reported free functions are not reachable from the shipped verify entry point. Preserve exact licensed upstream source rather than editing cryptographic kernels for this informational result. The active V3 path is covered separately by actual verification tests.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "87adbc7f0d0d387ef791e0ddc815f97da517538c9ba01ac654426f2c6d0350de",
+      "detector": "dead-code",
+      "impact": "Informational",
+      "status": "unused upstream source retained",
+      "rationale": "Reported free functions are not reachable from the shipped verify entry point. Preserve exact licensed upstream source rather than editing cryptographic kernels for this informational result. The active V3 path is covered separately by actual verification tests.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "a2928b1acc8bc2a71a5082414d5b02e1e3a704208289966f6be3d4893bc3a6eb",
+      "detector": "dead-code",
+      "impact": "Informational",
+      "status": "unused upstream source retained",
+      "rationale": "Reported free functions are not reachable from the shipped verify entry point. Preserve exact licensed upstream source rather than editing cryptographic kernels for this informational result. The active V3 path is covered separately by actual verification tests.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "aa5cb01b52933039009492541d0c612f5fe79a60e31c10ef3563cde5acf97eb0",
+      "detector": "dead-code",
+      "impact": "Informational",
+      "status": "unused upstream source retained",
+      "rationale": "Reported free functions are not reachable from the shipped verify entry point. Preserve exact licensed upstream source rather than editing cryptographic kernels for this informational result. The active V3 path is covered separately by actual verification tests.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "be1ecbb8d9d4c6e12543d35a8ba0c852fe349dc154abbf5823d17fcb036b9e03",
+      "detector": "dead-code",
+      "impact": "Informational",
+      "status": "unused upstream source retained",
+      "rationale": "Reported free functions are not reachable from the shipped verify entry point. Preserve exact licensed upstream source rather than editing cryptographic kernels for this informational result. The active V3 path is covered separately by actual verification tests.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "cf6d1f789694fe2c134bac88d601f795de58b41291c3841f6c62123a6e886580",
+      "detector": "dead-code",
+      "impact": "Informational",
+      "status": "unused upstream source retained",
+      "rationale": "Reported free functions are not reachable from the shipped verify entry point. Preserve exact licensed upstream source rather than editing cryptographic kernels for this informational result. The active V3 path is covered separately by actual verification tests.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "e28cba37c605a4d47b47eb4b581a488f04aa68d99796f2a63a53d7935ff83148",
+      "detector": "dead-code",
+      "impact": "Informational",
+      "status": "unused upstream source retained",
+      "rationale": "Reported free functions are not reachable from the shipped verify entry point. Preserve exact licensed upstream source rather than editing cryptographic kernels for this informational result. The active V3 path is covered separately by actual verification tests.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    },
+    {
+      "id": "540d7da91bcc504c8f33d939884220ccf2a1ae5f1457715cfd7dda0c50520296",
+      "detector": "naming-convention",
+      "impact": "Informational",
+      "status": "upstream immutable naming retained",
+      "rationale": "F1600 is the code-hash-bound immutable helper address. Its all-uppercase spelling is preserved from the pinned upstream revision and does not affect authorization.",
+      "supportingEvidence": "algorithms/mldsa44/test/Integration.t.sol; evidence/mldsa-vectors.json; UPSTREAM.json"
+    }
+  ],
+  "sourceSha256": {
+    "src/Decode.sol": "62800c6dc97625581add1aaae8650f344fd1f165f7ac53d2632dc5c995758a9f",
+    "src/FastKeccak170.sol": "a0b8b0c01542264b192b3697f5e2d078dd173506b89fd824df32707e6ee2c3cd",
+    "src/IMLDSAVerifier.sol": "de2461a26d1ed4306a6888e998d06c725960f6556a945516e9d93f7564fcf379",
+    "src/InvNtt.sol": "b097bdd5a4881559abe91303239b3f12e1a2a74be48894b7134efc48be0a125c",
+    "src/MLDSA44Verifier.sol": "e73fbc14792d8a48869476e54ad58cae2b78dab0930a9f0bda0aa1363db7176e",
+    "src/Ntt.sol": "87b2d1b4d88312b40694163c0656e5435d06221a18625cce65dbcf1f9674795f"
+  }
+}

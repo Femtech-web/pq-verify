@@ -1,0 +1,23 @@
+{
+  "repository": "https://github.com/fireblocks-labs/evm-ml-dsa-verifier",
+  "commit": "cca262b537a5ac2ee55efb427e5c61de0308e566",
+  "license": "MIT, Fireblocks Ltd. 2026",
+  "modifications": "None in copied files",
+  "fileSha256": {
+    "src/MLDSA44Verifier.sol": "e73fbc14792d8a48869476e54ad58cae2b78dab0930a9f0bda0aa1363db7176e",
+    "src/IMLDSAVerifier.sol": "de2461a26d1ed4306a6888e998d06c725960f6556a945516e9d93f7564fcf379",
+    "src/FastKeccak170.sol": "a0b8b0c01542264b192b3697f5e2d078dd173506b89fd824df32707e6ee2c3cd",
+    "src/Decode.sol": "62800c6dc97625581add1aaae8650f344fd1f165f7ac53d2632dc5c995758a9f",
+    "src/Ntt.sol": "87b2d1b4d88312b40694163c0656e5435d06221a18625cce65dbcf1f9674795f",
+    "src/InvNtt.sol": "b097bdd5a4881559abe91303239b3f12e1a2a74be48894b7134efc48be0a125c",
+    "helpers/f1600_170.hex": "f26320c4be54bdf71270d0ca92a6cf665966f0a320b84676aa75d5fa3dc612c4",
+    "helpers/f1600_core.hex": "46fbc67c4040f22929be6abb43abb935a3f2ae6b03398729c09afe0c898764ee",
+    "helpers/README.md": "8dd19f1dee1a4baeaecdae2a00355e3138b58ec325824ea372c661281f078196",
+    "tools/build_f1600_batch.py": "23c9c6997f00c3b7f28709053dcc0eae7ebc7e4670d8147d2a0958d5a8c2a1d6",
+    "prepare/prepare.py": "92a817269979de4c6ddf50ae19d1f9ea7bebcaea56857adb24ca3469ee9b1132",
+    "prepare/mldsa_min.py": "1035735af5cab2310ed0ebcdee9a4f6c614369e3c114e5d995837f4764910d2d",
+    "LICENSE": "819c7c05673a72f38824225d46ac36068272a416874f9f8af62d3dd54ac672fe",
+    "docs/SAFETY.md": "898aa50b1229b676fb646c40895bfc1e41491934715c36d4747c2ae8f4fb5cf3"
+  },
+  "helperCoreReproducibility": "Upstream core code generator is not preserved; batch wrapper rebuilds exactly from pinned core bytes. Behavioral vectors do not repair that source-provenance limit."
+}

@@ -1,0 +1,6 @@
+# Independent educational FIPS 204 reference, for development/testnet only.
+dilithium-py==1.5.1
+# Independent PQClean C reference used for empty-context verification.
+pqcrypto==0.4.0
+cffi==2.1.1
+pycparser==3.12

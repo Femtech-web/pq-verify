@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Experimental RFC8554 and ERC7913 authorization for Ethereum",
+  "description": "Experimental RFC8554 LMS/HSS and seed-registered ML-DSA-44 ERC7913 authorization",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -61,6 +61,18 @@
     "LICENSE",
     "docs/*.md",
     "examiner/README.md",
-    "third_party/NOTICE.md"
+    "third_party/NOTICE.md",
+    "algorithms/mldsa44/src/*.sol",
+    "algorithms/mldsa44/helpers/*.hex",
+    "algorithms/mldsa44/helpers/README.md",
+    "algorithms/mldsa44/prepare/*.py",
+    "algorithms/mldsa44/tools/build_f1600_batch.py",
+    "algorithms/mldsa44/docs/SAFETY.md",
+    "algorithms/mldsa44/LICENSE",
+    "algorithms/mldsa44/UPSTREAM.json",
+    "algorithms/mldsa44/foundry.toml",
+    "algorithms/mldsa44/registration.py",
+    "algorithms/mldsa44/requirements.txt",
+    "scripts/mldsa-key.py"
   ]
 }

@@ -37,6 +37,13 @@ Passing these gates means an audit candidate is better prepared. It does not est
 
 ## Work still under our control
 
+The five requested engineering follow-ups now pass local gates, detailed in
+EXTENDED_HARDENING.md. Include the new per-key ML-DSA adapter, seed-bound trusted
+registration, prepared bytes, exact helper/core runtime bindings and raw-helper
+provenance gap in any professional scope. Passing these new tests does not
+commission or replace that engagement. Complete parameter combinations, honest
+tall trees, formal assurance and production custody remain separate limits.
+
 Close genuine corruption, packaging, API, retry and lifecycle defects; measure late-invalid and repeated verification costs; validate clean adoption; publish precise operational guidance; expand missing parameter coverage where resources permit; and build a safely validated future ML-DSA integration when its independent gates can be met. Peak-memory profiling and full account-framework integrations remain separate evidence gaps until actually measured/tested.
 
 External human adopter feedback, provider capacity and canonical-chain finality are not created by our test suite. We can prepare questions and integration artifacts without claiming those external results. See ADOPTION.md for questions awaiting the owner's approval before contact.

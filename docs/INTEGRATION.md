@@ -1,5 +1,13 @@
 # Integrating the packed library
 
+The optional seed-registered ML-DSA-44 profile is described in MLDSA.md. Its
+per-key constructor cannot validate prepared-key math by itself. Use the bundled
+`algorithms/mldsa44/registration.py` and `scripts/mldsa-key.py` through the pinned
+isolated Python references, then review exact helper/core/blob code before
+installing an adapter. The normal path requires a retained private KeyGen seed;
+bare raw-key import is unsupported. Keep that seed offchain and out of the
+examiner. This profile is developmental, not hardened custody.
+
 This package is experimental and unaudited. The default SDK entry is for Node 22+; `pq-verify/authorization` is a read-only, browser-compatible entry without filesystem or process imports. Private signing belongs in the development CLI or a separately reviewed custody system, never browser storage.
 
 ## Install the actual artifact
@@ -88,3 +96,23 @@ Use `pq-verify/migration` to prepare an owner-policy-checked destination and acc
 ## Decide whether this fits
 
 The verified development profile is H10/W4. Parser support has wider but incomplete vector coverage; see PERFORMANCE.md. Stateful custody, hardware requirements, recovery authority, framework validation limits, professional audit and host-chain assumptions are adoption decisions, not hidden guarantees. A software-only account with its sole signer lost or exhausted has no automatic recovery bypass.
+
+## Installed ML-DSA development prerequisites
+
+The package includes the isolated core source/helper, preparation/registration
+modules, dependency pins and development CLI. In an adopting project:
+
+```sh
+python3 -m venv .cache/pq-mldsa
+.cache/pq-mldsa/bin/python -m pip install -r node_modules/pq-verify/algorithms/mldsa44/requirements.txt
+forge build --root node_modules/pq-verify/algorithms/mldsa44 --skip test
+# After provisioning a durable private parent directory, use the exact package CLI:
+.cache/pq-mldsa/bin/python node_modules/pq-verify/scripts/mldsa-key.py provision --dir PRIVATE_PARENT/NEW_KEY
+```
+
+Public output contains the validated raw key and prepared bytes, never the seed.
+Deploy only those bytes with exact helper/core/runtime checks as demonstrated in
+the research checkout's mldsa-demo.ts. The private seed-bound registration must
+complete before an owner approves an adapter. The constructor alone cannot
+establish it. Full acceptance tests/vector regeneration require the research
+checkout; they are not silently assumed available in the npm runtime package.

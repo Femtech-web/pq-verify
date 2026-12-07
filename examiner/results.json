@@ -12,6 +12,7 @@
     "check.py": "be25b01f372a41105606eca7522f71dbc0d84e95b9e8f74d2fda2cc9be37672e"
   },
   "fixtureSha256": {
+    "coverage.json": "fd77ae52d35bc6b4eb32feb19d39204b5973b2403c4803bf9d5b215f6eee2b0b",
     "lmsgo/gas.json": "7c0cc9906c940a2f7f02cb089f14918670f2f43e2793e60d5c3cbc6f6fc8eec4",
     "lmsgo/tall.json": "807c5229577f55310fbe5b050000e20a4d84f3d38d51f89b394308e998d643aa",
     "lmsgo/vectors.json": "9597ed0e1ad7528891e02a0cd01d69c831dfda9e275939ef4cadfdff487bfa2e",

@@ -1,0 +1,3585 @@
+{
+  "schemaVersion": 1,
+  "scope": "independent RFC8554 parameter and HSS coverage/provenance",
+  "fixtureSha256": "fd77ae52d35bc6b4eb32feb19d39204b5973b2403c4803bf9d5b215f6eee2b0b",
+  "implementationSha256": {
+    "examiner/coverage.py": "e671e6536a0b4db968b967caf84595cb17542a8fbf4d1d63fd3d4b259e474c29",
+    "examiner/rfc8554.py": "1e9bead263b00f6e240a7701b2fcc79197b8ccac4bd0ae9f02cbb6f8d3dce5b0",
+    "signer/cmd/coverage-vectors/main.go": "d1f9d11309b13b2f1d97efad7a0380aa24885d7c562f6027f16062fef581b450"
+  },
+  "lms": {
+    "acceptedParameterPairs": 20,
+    "coveredParameterPairs": 20,
+    "sparsePathVectors": 60,
+    "fullTreeVectors": 8,
+    "fullTreeHeights": [
+      5,
+      10
+    ],
+    "sparseLeafPositions": [
+      "first",
+      "middle",
+      "last"
+    ]
+  },
+  "hss": {
+    "coveredLevels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "honestTreeHeight": 5,
+    "lmotsWidths": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "allLevelParameterCombinationsCovered": false
+  },
+  "checks": [
+    {
+      "check": "exact sparse parameter/index matrix",
+      "passed": true
+    },
+    {
+      "check": "exact full-tree parameter matrix",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q16: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q16: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q16: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q16: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q16: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q16: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q16: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q16: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q16: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q16: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q16: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q31: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q31: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q31: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q31: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q31: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q31: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q31: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q31: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q31: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q31: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots1-q31: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q16: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q16: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q16: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q16: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q16: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q16: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q16: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q16: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q16: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q16: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q16: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q31: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q31: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q31: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q31: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q31: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q31: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q31: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q31: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q31: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q31: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots2-q31: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q16: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q16: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q16: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q16: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q16: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q16: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q16: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q16: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q16: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q16: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q16: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q31: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q31: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q31: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q31: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q31: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q31: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q31: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q31: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q31: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q31: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots3-q31: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q16: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q16: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q16: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q16: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q16: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q16: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q16: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q16: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q16: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q16: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q16: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q31: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q31: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q31: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q31: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q31: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q31: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q31: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q31: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q31: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q31: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms5-ots4-q31: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q512: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q512: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q512: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q512: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q512: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q512: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q512: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q512: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q512: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q512: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q512: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q1023: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q1023: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q1023: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q1023: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q1023: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q1023: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q1023: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q1023: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q1023: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q1023: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots1-q1023: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q512: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q512: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q512: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q512: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q512: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q512: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q512: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q512: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q512: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q512: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q512: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q1023: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q1023: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q1023: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q1023: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q1023: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q1023: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q1023: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q1023: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q1023: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q1023: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots2-q1023: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q512: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q512: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q512: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q512: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q512: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q512: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q512: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q512: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q512: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q512: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q512: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q1023: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q1023: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q1023: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q1023: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q1023: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q1023: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q1023: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q1023: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q1023: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q1023: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots3-q1023: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q512: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q512: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q512: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q512: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q512: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q512: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q512: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q512: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q512: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q512: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q512: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q1023: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q1023: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q1023: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q1023: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q1023: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q1023: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q1023: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q1023: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q1023: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q1023: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms6-ots4-q1023: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q16384: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q16384: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q16384: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q16384: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q16384: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q16384: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q16384: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q16384: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q16384: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q16384: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q16384: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q32767: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q32767: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q32767: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q32767: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q32767: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q32767: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q32767: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q32767: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q32767: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q32767: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots1-q32767: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q16384: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q16384: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q16384: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q16384: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q16384: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q16384: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q16384: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q16384: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q16384: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q16384: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q16384: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q32767: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q32767: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q32767: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q32767: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q32767: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q32767: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q32767: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q32767: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q32767: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q32767: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots2-q32767: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q16384: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q16384: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q16384: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q16384: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q16384: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q16384: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q16384: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q16384: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q16384: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q16384: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q16384: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q32767: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q32767: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q32767: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q32767: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q32767: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q32767: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q32767: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q32767: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q32767: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q32767: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots3-q32767: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q16384: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q16384: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q16384: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q16384: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q16384: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q16384: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q16384: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q16384: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q16384: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q16384: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q16384: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q32767: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q32767: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q32767: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q32767: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q32767: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q32767: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q32767: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q32767: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q32767: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q32767: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms7-ots4-q32767: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q524288: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q524288: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q524288: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q524288: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q524288: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q524288: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q524288: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q524288: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q524288: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q524288: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q524288: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q1048575: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q1048575: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q1048575: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q1048575: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q1048575: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q1048575: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q1048575: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q1048575: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q1048575: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q1048575: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots1-q1048575: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q524288: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q524288: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q524288: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q524288: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q524288: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q524288: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q524288: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q524288: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q524288: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q524288: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q524288: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q1048575: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q1048575: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q1048575: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q1048575: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q1048575: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q1048575: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q1048575: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q1048575: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q1048575: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q1048575: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots2-q1048575: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q524288: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q524288: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q524288: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q524288: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q524288: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q524288: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q524288: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q524288: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q524288: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q524288: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q524288: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q1048575: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q1048575: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q1048575: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q1048575: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q1048575: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q1048575: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q1048575: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q1048575: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q1048575: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q1048575: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots3-q1048575: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q524288: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q524288: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q524288: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q524288: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q524288: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q524288: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q524288: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q524288: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q524288: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q524288: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q524288: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q1048575: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q1048575: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q1048575: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q1048575: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q1048575: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q1048575: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q1048575: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q1048575: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q1048575: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q1048575: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms8-ots4-q1048575: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q16777216: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q16777216: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q16777216: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q16777216: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q16777216: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q16777216: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q16777216: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q16777216: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q16777216: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q16777216: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q16777216: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q33554431: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q33554431: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q33554431: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q33554431: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q33554431: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q33554431: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q33554431: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q33554431: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q33554431: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q33554431: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots1-q33554431: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q16777216: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q16777216: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q16777216: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q16777216: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q16777216: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q16777216: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q16777216: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q16777216: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q16777216: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q16777216: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q16777216: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q33554431: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q33554431: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q33554431: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q33554431: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q33554431: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q33554431: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q33554431: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q33554431: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q33554431: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q33554431: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots2-q33554431: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q16777216: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q16777216: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q16777216: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q16777216: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q16777216: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q16777216: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q16777216: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q16777216: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q16777216: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q16777216: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q16777216: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q33554431: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q33554431: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q33554431: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q33554431: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q33554431: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q33554431: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q33554431: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q33554431: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q33554431: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q33554431: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots3-q33554431: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q0: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q0: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q0: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q0: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q0: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q0: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q0: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q0: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q0: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q0: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q0: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q16777216: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q16777216: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q16777216: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q16777216: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q16777216: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q16777216: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q16777216: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q16777216: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q16777216: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q16777216: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q16777216: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q33554431: header/length",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q33554431: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q33554431: independently reconstructed sparse-path root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q33554431: valid",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q33554431: changed message",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q33554431: wrong root",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q33554431: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q33554431: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q33554431: truncated path",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q33554431: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "sparse-lms9-ots4-q33554431: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots1: header/length",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots1: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots1: independently reconstructed full-tree root",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots1: valid",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots1: changed message",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots1: wrong root",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots1: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots1: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots1: truncated path",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots1: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots1: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots2: header/length",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots2: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots2: independently reconstructed full-tree root",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots2: valid",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots2: changed message",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots2: wrong root",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots2: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots2: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots2: truncated path",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots2: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots2: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots3: header/length",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots3: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots3: independently reconstructed full-tree root",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots3: valid",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots3: changed message",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots3: wrong root",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots3: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots3: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots3: truncated path",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots3: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots3: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots4: header/length",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots4: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots4: independently reconstructed full-tree root",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots4: valid",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots4: changed message",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots4: wrong root",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots4: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots4: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots4: truncated path",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots4: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "full-lms5-ots4: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots1: header/length",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots1: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots1: independently reconstructed full-tree root",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots1: valid",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots1: changed message",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots1: wrong root",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots1: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots1: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots1: truncated path",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots1: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots1: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots2: header/length",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots2: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots2: independently reconstructed full-tree root",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots2: valid",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots2: changed message",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots2: wrong root",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots2: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots2: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots2: truncated path",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots2: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots2: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots3: header/length",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots3: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots3: independently reconstructed full-tree root",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots3: valid",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots3: changed message",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots3: wrong root",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots3: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots3: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots3: truncated path",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots3: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots3: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots4: header/length",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots4: public deterministic message/randomizer",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots4: independently reconstructed full-tree root",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots4: valid",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots4: changed message",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots4: wrong root",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots4: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots4: out of range leaf",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots4: truncated path",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots4: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "full-lms6-ots4: unsupported ots key",
+      "passed": true
+    },
+    {
+      "check": "exact HSS levels1 through8",
+      "passed": true
+    },
+    {
+      "check": "hss-1-levels: full-tree hierarchy root",
+      "passed": true
+    },
+    {
+      "check": "hss-1-levels: deterministic message",
+      "passed": true
+    },
+    {
+      "check": "hss-1-levels: valid",
+      "passed": true
+    },
+    {
+      "check": "hss-1-levels: final leaf1",
+      "passed": true
+    },
+    {
+      "check": "hss-1-levels: changed message",
+      "passed": true
+    },
+    {
+      "check": "hss-1-levels: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "hss-1-levels: truncated final path",
+      "passed": true
+    },
+    {
+      "check": "hss-1-levels: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "hss-1-levels: wrong declared certificate count",
+      "passed": true
+    },
+    {
+      "check": "hss-1-levels: zero levels",
+      "passed": true
+    },
+    {
+      "check": "hss-1-levels: nine levels",
+      "passed": true
+    },
+    {
+      "check": "hss-1-levels: last level leaf out of range",
+      "passed": true
+    },
+    {
+      "check": "hss-2-levels: full-tree hierarchy root",
+      "passed": true
+    },
+    {
+      "check": "hss-2-levels: deterministic message",
+      "passed": true
+    },
+    {
+      "check": "hss-2-levels: valid",
+      "passed": true
+    },
+    {
+      "check": "hss-2-levels: independently rebuilt child 1",
+      "passed": true
+    },
+    {
+      "check": "hss-2-levels: final leaf1",
+      "passed": true
+    },
+    {
+      "check": "hss-2-levels: changed message",
+      "passed": true
+    },
+    {
+      "check": "hss-2-levels: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "hss-2-levels: truncated final path",
+      "passed": true
+    },
+    {
+      "check": "hss-2-levels: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "hss-2-levels: wrong declared certificate count",
+      "passed": true
+    },
+    {
+      "check": "hss-2-levels: zero levels",
+      "passed": true
+    },
+    {
+      "check": "hss-2-levels: nine levels",
+      "passed": true
+    },
+    {
+      "check": "hss-2-levels: last level leaf out of range",
+      "passed": true
+    },
+    {
+      "check": "hss-2-levels: altered last certified child key",
+      "passed": true
+    },
+    {
+      "check": "hss-3-levels: full-tree hierarchy root",
+      "passed": true
+    },
+    {
+      "check": "hss-3-levels: deterministic message",
+      "passed": true
+    },
+    {
+      "check": "hss-3-levels: valid",
+      "passed": true
+    },
+    {
+      "check": "hss-3-levels: independently rebuilt child 1",
+      "passed": true
+    },
+    {
+      "check": "hss-3-levels: independently rebuilt child 2",
+      "passed": true
+    },
+    {
+      "check": "hss-3-levels: final leaf1",
+      "passed": true
+    },
+    {
+      "check": "hss-3-levels: changed message",
+      "passed": true
+    },
+    {
+      "check": "hss-3-levels: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "hss-3-levels: truncated final path",
+      "passed": true
+    },
+    {
+      "check": "hss-3-levels: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "hss-3-levels: wrong declared certificate count",
+      "passed": true
+    },
+    {
+      "check": "hss-3-levels: zero levels",
+      "passed": true
+    },
+    {
+      "check": "hss-3-levels: nine levels",
+      "passed": true
+    },
+    {
+      "check": "hss-3-levels: last level leaf out of range",
+      "passed": true
+    },
+    {
+      "check": "hss-3-levels: altered last certified child key",
+      "passed": true
+    },
+    {
+      "check": "hss-4-levels: full-tree hierarchy root",
+      "passed": true
+    },
+    {
+      "check": "hss-4-levels: deterministic message",
+      "passed": true
+    },
+    {
+      "check": "hss-4-levels: valid",
+      "passed": true
+    },
+    {
+      "check": "hss-4-levels: independently rebuilt child 1",
+      "passed": true
+    },
+    {
+      "check": "hss-4-levels: independently rebuilt child 2",
+      "passed": true
+    },
+    {
+      "check": "hss-4-levels: independently rebuilt child 3",
+      "passed": true
+    },
+    {
+      "check": "hss-4-levels: final leaf1",
+      "passed": true
+    },
+    {
+      "check": "hss-4-levels: changed message",
+      "passed": true
+    },
+    {
+      "check": "hss-4-levels: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "hss-4-levels: truncated final path",
+      "passed": true
+    },
+    {
+      "check": "hss-4-levels: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "hss-4-levels: wrong declared certificate count",
+      "passed": true
+    },
+    {
+      "check": "hss-4-levels: zero levels",
+      "passed": true
+    },
+    {
+      "check": "hss-4-levels: nine levels",
+      "passed": true
+    },
+    {
+      "check": "hss-4-levels: last level leaf out of range",
+      "passed": true
+    },
+    {
+      "check": "hss-4-levels: altered last certified child key",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: full-tree hierarchy root",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: deterministic message",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: valid",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: independently rebuilt child 1",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: independently rebuilt child 2",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: independently rebuilt child 3",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: independently rebuilt child 4",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: final leaf1",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: changed message",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: truncated final path",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: wrong declared certificate count",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: zero levels",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: nine levels",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: last level leaf out of range",
+      "passed": true
+    },
+    {
+      "check": "hss-5-levels: altered last certified child key",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: full-tree hierarchy root",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: deterministic message",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: valid",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: independently rebuilt child 1",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: independently rebuilt child 2",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: independently rebuilt child 3",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: independently rebuilt child 4",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: independently rebuilt child 5",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: final leaf1",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: changed message",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: truncated final path",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: wrong declared certificate count",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: zero levels",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: nine levels",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: last level leaf out of range",
+      "passed": true
+    },
+    {
+      "check": "hss-6-levels: altered last certified child key",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: full-tree hierarchy root",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: deterministic message",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: valid",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: independently rebuilt child 1",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: independently rebuilt child 2",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: independently rebuilt child 3",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: independently rebuilt child 4",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: independently rebuilt child 5",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: independently rebuilt child 6",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: final leaf1",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: changed message",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: truncated final path",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: wrong declared certificate count",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: zero levels",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: nine levels",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: last level leaf out of range",
+      "passed": true
+    },
+    {
+      "check": "hss-7-levels: altered last certified child key",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: full-tree hierarchy root",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: deterministic message",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: valid",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: independently rebuilt child 1",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: independently rebuilt child 2",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: independently rebuilt child 3",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: independently rebuilt child 4",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: independently rebuilt child 5",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: independently rebuilt child 6",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: independently rebuilt child 7",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: final leaf1",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: changed message",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: late path mismatch",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: truncated final path",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: trailing signature byte",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: wrong declared certificate count",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: zero levels",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: nine levels",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: last level leaf out of range",
+      "passed": true
+    },
+    {
+      "check": "hss-8-levels: altered last certified child key",
+      "passed": true
+    }
+  ],
+  "mismatches": 0,
+  "limits": [
+    "All keys/seeds are deterministic public test material, not production keys",
+    "Sparse cases derive a root from one honest LM-OTS leaf and arbitrary sibling digests; no full H15/H20/H25 tree was generated",
+    "Full-tree LMS cases cover H5/H10 only; HSS cases use full H5 trees with mixed W1/W2/W4/W8",
+    "Finite verifier fixtures do not establish signing-state safety, worst-case gas, a professional audit or every HSS parameter combination",
+    "Independent fixture verification/provenance is not an independent Solidity audit or signing/custody proof",
+    "No honest full H15/H20/H25 key generation is claimed by the new sparse-path fixtures",
+    "HSS composition is checked through independent Python and Solidity; the pinned lms-go package supplies LMS primitives, not a separate HSS implementation"
+  ]
+}

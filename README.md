@@ -6,7 +6,7 @@ Think of the verifier as checking a special stamp. The account also checks the d
 
 **No professional security audit. Development and testnet use only.** Current evidence and remaining gates are in [docs/EVIDENCE.md](docs/EVIDENCE.md). The LMS Sepolia action and a mined replay refusal are recorded and independently examined. The isolated Zama example also has a live encrypted-state proof, with 100 public examiner checks and separate private-decryption observations.
 
-The first live proof is [this Sepolia action](https://sepolia.etherscan.io/tx/0xea8e2881e026bc6721df0add54ffba4723273d7097c337f0f38a717d2a9cdde5): a real LMS authorization changed the protected counter from 0 to 42, using 472,002 gas. An independent examiner passes 48 checks including deployed source/runtime checks and a [mined replay refusal](https://sepolia.etherscan.io/tx/0x4b72ca87f98f444d5ac4befb3bfd612a0f51ee35fa5e6241bc7359c36a3ecfbf). ML-DSA has been assessed and compiled as a candidate, but its prepared-key registration and integration tests remain pending; see [docs/MLDSA.md](docs/MLDSA.md).
+The first live proof is [this Sepolia action](https://sepolia.etherscan.io/tx/0xea8e2881e026bc6721df0add54ffba4723273d7097c337f0f38a717d2a9cdde5): a real LMS authorization changed the protected counter from 0 to 42, using 472,002 gas. An independent examiner passes 48 checks including deployed source/runtime checks and a [mined replay refusal](https://sepolia.etherscan.io/tx/0x4b72ca87f98f444d5ac4befb3bfd612a0f51ee35fa5e6241bc7359c36a3ecfbf). Experimental **ML-DSA-44** now has a separate trusted-registration implementation, independent vectors and a real local cross-family migration; see [MLDSA.md](docs/MLDSA.md). Its local evidence is distinct from the historical LMS Sepolia proof.
 
 ## Use it from another application
 
@@ -41,6 +41,14 @@ pending-operation conflict and retired epoch. The [expanded requirements review]
 records what passes and what is still missing. The [fresh standalone consumer](docs/FRESH_CONSUMER.md)
 used the actual packed library with its own application policy. Professional audit
 status and proposed scope are explicit in [audit readiness](docs/AUDIT_READINESS.md).
+
+The [extended hardening results](docs/EXTENDED_HARDENING.md) cover all 20 LMS
+verification pairs, HSS depths 1–8, actual frame-memory profiling, reviewed
+Solidity static-analysis gates, a real pinned OpenZeppelin account example and
+experimental seed-bound ML-DSA-44 registration/migration. Run `make setup-mldsa`
+and install the pinned tools in `tools/static-analysis-requirements.txt`, then
+`make verify-extended` for the combined local gates. No production custody or
+professional assurance is implied.
 
 ## Reuse the verifier
 
@@ -93,6 +101,11 @@ The isolated [Zama example](docs/ZAMA.md) now reuses the same account for a live
 - [Key/verifier migration](docs/MIGRATION.md)
 - [Optional submission reconciliation](docs/SUBMISSION.md)
 - [Operational performance and parameter coverage](docs/PERFORMANCE.md)
+- [Expanded verification vectors](docs/PARAMETER_COVERAGE.md)
+- [Actual frame-memory profile](docs/MEMORY.md)
+- [Static-analysis review gate](docs/STATIC_ANALYSIS.md)
+- [OpenZeppelin account integration](docs/OPENZEPPELIN.md)
+- [Experimental ML-DSA-44 and registration boundary](docs/MLDSA.md)
 - [Adoption constraints and unsent technical questions](docs/ADOPTION.md)
 - [Fair measured benchmark](docs/BENCHMARKS.md)
 - [Live Zama example and review](docs/ZAMA.md)

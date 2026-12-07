@@ -1,0 +1,11 @@
+[profile.default]
+src = "contracts"
+test = "test"
+out = "out"
+cache_path = "forge-cache"
+solc_version = "0.8.28"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 200
+libs = ["node_modules"]
+remappings = ["pq-verify/=node_modules/pq-verify/", "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/"]

@@ -1,0 +1,123 @@
+{
+  "tool": "slither-analyzer",
+  "version": "0.11.5",
+  "reviewDate": "2026-12-07",
+  "scope": "root contracts; dependencies/tests/scripts filtered; isolated MLDSA core scanned separately",
+  "findings": [
+    {
+      "id": "5ebbbb36453c0da2cf62a6242b83d42f2262792c897ea6143a4cdd85eb02c6ae",
+      "detector": "arbitrary-send-eth",
+      "impact": "High",
+      "status": "intentional authorized execution",
+      "rationale": "PQAccount signs target/value/calldata/nonce/deadline/chain/account/signerEpoch, verifies stored signer, enforces immutable maxValue and increments nonce before the call. Arbitrary destinations are intentional only after authorization.",
+      "supportingEvidence": "PQAccount.t.sol: validAuthorization, modifiedTarget, modifiedValue, valueLimitAndRecipientBinding, wrongKey"
+    },
+    {
+      "id": "a6bbedbfa24d0be1c5113a735890105460d91b09b6d8e33c923501537c6aefee",
+      "detector": "reentrancy-eth",
+      "impact": "High",
+      "status": "reviewed guard false positive",
+      "rationale": "execute refuses executing=true; sets guard and consumes nonce before calling target. rotateSigner additionally requires self-call while executing, so a target cannot directly rotate. Guard reset after return is intentional. Whole call rolls back on failure.",
+      "supportingEvidence": "PQAccount.t.sol: reentrancyRejectedAndRollsBack, failedDownstreamExecutionDoesNotConsumeNonce, verifierSubstitutionRequiresOldSignerAuthorization"
+    },
+    {
+      "id": "41e09b07252c25f169e4cdf31ee434cb73dd3800a37f4cbca4c6415c13220799",
+      "detector": "incorrect-shift",
+      "impact": "High",
+      "status": "reviewed assembly operand convention",
+      "rationale": "Yul shl(shift,value) intentionally computes (1 << w)-1 or (1 << h)+q. w comes from supported constants 1/2/4/8; h from 5/10/15/20/25 and q is range checked. These are not reversed operands.",
+      "supportingEvidence": "LMSVectors.t.sol, LMSProperties.t.sol, independent RFC8554 fixture/mutation checks"
+    },
+    {
+      "id": "f2b1cc61d2d8ff57b1c371145888c8e7204ee674be83be5427f0d4644e718957",
+      "detector": "incorrect-shift",
+      "impact": "High",
+      "status": "reviewed assembly operand convention",
+      "rationale": "Yul shl(shift,value) intentionally computes (1 << w)-1 or (1 << h)+q. w comes from supported constants 1/2/4/8; h from 5/10/15/20/25 and q is range checked. These are not reversed operands.",
+      "supportingEvidence": "LMSVectors.t.sol, LMSProperties.t.sol, independent RFC8554 fixture/mutation checks"
+    },
+    {
+      "id": "a5c7b2d7098af6b567ac3c884f5ecb377677d10c9d4247f162b64ce0a4a24ed2",
+      "detector": "missing-zero-check",
+      "impact": "Low",
+      "status": "documented application choice",
+      "rationale": "The signed target may be the zero address (including an intentional value burn); only its owner can authorize it, within maxValue. ProtectedCounter with a zero immutable account is unusable, not attacker-controlled authority. Deployment client chooses that immutable.",
+      "supportingEvidence": "PQAccount.t.sol: valueLimitAndRecipientBinding, modifiedTarget; constructor trust boundary in SECURITY.md"
+    },
+    {
+      "id": "fc491284c3a3deb33f0e90a69841ccc4787fbb6371b035c8036971e4b97ae221",
+      "detector": "missing-zero-check",
+      "impact": "Low",
+      "status": "documented application choice",
+      "rationale": "The signed target may be the zero address (including an intentional value burn); only its owner can authorize it, within maxValue. ProtectedCounter with a zero immutable account is unusable, not attacker-controlled authority. Deployment client chooses that immutable.",
+      "supportingEvidence": "PQAccount.t.sol: valueLimitAndRecipientBinding, modifiedTarget; constructor trust boundary in SECURITY.md"
+    },
+    {
+      "id": "464dd00c77b4ff2f539fd38e47e510bf97906b1bde9efc9ff15a8bd70917386d",
+      "detector": "reentrancy-events",
+      "impact": "Low",
+      "status": "reviewed guard false positive",
+      "rationale": "The reentrancy guard prohibits nested execute; target cannot emit account Executed events or advance account nonce. Executed is emitted after the successful intended call.",
+      "supportingEvidence": "PQAccount.t.sol: reentrancyRejectedAndRollsBack, replayRejected"
+    },
+    {
+      "id": "b6be963f41fa7861659f91073d82ca7bac19fd4410305993ea41512de6140852",
+      "detector": "timestamp",
+      "impact": "Low",
+      "status": "intentional deadline policy",
+      "rationale": "Timestamp is used only for an inclusive authorization deadline, not randomness or pricing. Block producer timestamp tolerance and pending-state changes remain chain dependencies.",
+      "supportingEvidence": "PQAccount.t.sol: expiredRejected, deadlineBoundaryAccepted"
+    },
+    {
+      "id": "0826842bcbce7832d583b927da8a216517a5eddcba1d88f0b2a30624e4770561",
+      "detector": "assembly",
+      "impact": "Informational",
+      "status": "explicit cryptographic review surface",
+      "rationale": "Reviewed RFC8554 parsing and domain-separated SHA256 scratch operations use assembly intentionally. Static analysis is incomplete for assembly; independent vectors/mutations and professional review remain necessary.",
+      "supportingEvidence": "LMSVectors.t.sol, LMSProperties.t.sol; examiner/check.py; docs/SECURITY.md"
+    },
+    {
+      "id": "0b8b503fb07550ab19be5fdc1892ab43b935d35c5819ee032f8241679d7a2993",
+      "detector": "assembly",
+      "impact": "Informational",
+      "status": "explicit cryptographic review surface",
+      "rationale": "Reviewed RFC8554 parsing and domain-separated SHA256 scratch operations use assembly intentionally. Static analysis is incomplete for assembly; independent vectors/mutations and professional review remain necessary.",
+      "supportingEvidence": "LMSVectors.t.sol, LMSProperties.t.sol; examiner/check.py; docs/SECURITY.md"
+    },
+    {
+      "id": "c11a9178164b0bc4d2482d9d98c44d8c56ed5ed8899e0d8b0730d82cd7896a51",
+      "detector": "assembly",
+      "impact": "Informational",
+      "status": "explicit cryptographic review surface",
+      "rationale": "Reviewed RFC8554 parsing and domain-separated SHA256 scratch operations use assembly intentionally. Static analysis is incomplete for assembly; independent vectors/mutations and professional review remain necessary.",
+      "supportingEvidence": "LMSVectors.t.sol, LMSProperties.t.sol; examiner/check.py; docs/SECURITY.md"
+    },
+    {
+      "id": "dce836692536fe060ff99ac16cbf7078a4fd5f19d34629921b0e79ac3f088e00",
+      "detector": "assembly",
+      "impact": "Informational",
+      "status": "explicit cryptographic review surface",
+      "rationale": "Reviewed RFC8554 parsing and domain-separated SHA256 scratch operations use assembly intentionally. Static analysis is incomplete for assembly; independent vectors/mutations and professional review remain necessary.",
+      "supportingEvidence": "LMSVectors.t.sol, LMSProperties.t.sol; examiner/check.py; docs/SECURITY.md"
+    },
+    {
+      "id": "6db32c95ff44c8f07497cd591fadf18da1ce57194c8307264d5163c6ffebca1b",
+      "detector": "low-level-calls",
+      "impact": "Informational",
+      "status": "intentional authorized execution",
+      "rationale": "Only the exact signed target/value/data call is forwarded; success is checked, failure reverts state and propagates opaque reason bytes. Target behavior remains owner policy.",
+      "supportingEvidence": "PQAccount.t.sol: failedDownstreamExecutionDoesNotConsumeNonce, reentrancyRejectedAndRollsBack"
+    }
+  ],
+  "sourceSha256": {
+    "contracts/accounts/PQAccount.sol": "f73cdb465414378f7b07c10525bbc078fb040d68c3b3f49f6f0cf95ad6f138a2",
+    "contracts/adapters/ERC7913HSSVerifier.sol": "67c44226a5c745da8a827982f219da090c4cb5ea7d75b78da6611c6c9c53b9d5",
+    "contracts/adapters/ERC7913LMSVerifier.sol": "8b771eb5263d7ee77be12c7c16682fd4d62e21bc456e431765c031b365339468",
+    "contracts/adapters/ERC7913MLDSA44Verifier.sol": "ae0fde1e4263caf80c53f44478802e40375415434a8b6024f51fdd9993927a03",
+    "contracts/crypto/HSS.sol": "3515a78ebcb69f699111623a4d93f5889d641fe4bdf19719329a9c596951c5e3",
+    "contracts/crypto/LMS.sol": "76fce3d716a33c23fac49d589f5998ea2fbab918cb7a0fc521f8a2f191315fc6",
+    "contracts/crypto/VerifyStatus.sol": "d942694552d479f73be82c789a5a98ef06550b85a4c2ba2dc818d2e66cc6bc82",
+    "contracts/examples/ProtectedCounter.sol": "a2c044a8f2841e31505731294145de02cfe14b559df22f78427d8dcdccc49763",
+    "contracts/interfaces/IERC7913SignatureVerifier.sol": "fffab3c3d0718908381c2706fcf3a2e439e7b95ec7ccd1f52241cdf93790c2ef"
+  }
+}
