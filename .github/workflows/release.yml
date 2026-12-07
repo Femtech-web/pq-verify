@@ -1,0 +1,55 @@
+name: release
+
+# Manual only: never runs on push. Publishing additionally requires
+#  1. a trusted publisher for this repository and workflow configured on npmjs.com, and
+#  2. approval of the `npm-publish` environment (configure required reviewers in GitHub).
+# No npm token is stored anywhere; npm authenticates this job with GitHub OIDC.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish (must equal package.json)
+        required: true
+      publish:
+        description: Publish to npm (false = full dry run)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache-dependency-path: signer/go.sum
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.4.4
+      - name: Check version
+        run: test "$(node -p "require('./package.json').version")" = "${{ inputs.version }}"
+      - name: Require npm with trusted publishing support (>= 11.5.1)
+        run: npm install -g npm@^11.5.1 && npm --version
+      - run: make setup
+      - run: make verify
+      - run: make verify-package
+      - name: Publish the tested tarball
+        run: |
+          tarball=".cache/releases/pq-verify-${{ inputs.version }}.tgz"
+          if [ "${{ inputs.publish }}" = "true" ]; then
+            npm publish "$tarball" --provenance --access public
+          else
+            npm publish "$tarball" --provenance --access public --dry-run
+          fi

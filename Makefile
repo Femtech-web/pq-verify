@@ -1,6 +1,6 @@
 export GOCACHE := $(CURDIR)/.cache/go-build
 
-.PHONY: setup build verify reproduce verify-zama verify-lifecycle setup-mldsa verify-mldsa verify-analysis verify-framework verify-memory verify-extended
+.PHONY: setup build verify pack verify-package verify-registry verify-standalone verify-demo reproduce verify-zama verify-lifecycle setup-mldsa verify-mldsa verify-analysis verify-framework verify-memory verify-extended
 setup:
 	npm ci --ignore-scripts
 build:
@@ -16,6 +16,26 @@ verify: build
 	python3 examiner/check.py --out examiner/results.json
 	python3 examiner/coverage.py
 	python3 examiner/mutations.py
+# Reproducible npm tarball shared by the examples and the package check.
+pack:
+	mkdir -p .cache/releases
+	npm pack --pack-destination .cache/releases --silent
+
+# Installs the packed tarball into a fresh project outside this repository.
+verify-package: pack
+	node scripts/check-package.mjs .cache/releases/pq-verify-$(shell node -p "require('./package.json').version").tgz
+
+# After publishing: the registry artifact must equal the tested tarball.
+verify-registry:
+	node scripts/check-package.mjs .cache/releases/pq-verify-$(shell node -p "require('./package.json').version").tgz --registry $(shell node -p "require('./package.json').version")
+
+verify-standalone: pack
+	node examples/standalone/reproduce.mjs
+
+# The web demo installs the packed tarball like any outside consumer.
+verify-demo: pack
+	cd demo && npm install --no-audit --no-fund && npm test && npm run build
+
 reproduce: setup verify
 	python3 scripts/reproduce.py
 
@@ -39,10 +59,8 @@ verify-analysis:
 	python3 scripts/static-analysis.py --controls
 	python3 scripts/static-analysis.py --mldsa
 
-verify-framework: build
-	mkdir -p .cache/releases/extended
-	npm pack --pack-destination .cache/releases/extended --silent
-	node examples/openzeppelin/reproduce.mjs $(CURDIR)/.cache/releases/extended/pq-verify-0.1.0.tgz
+verify-framework: build pack
+	node examples/openzeppelin/reproduce.mjs
 
 verify-memory: build
 	forge build --force --silent
@@ -51,5 +69,4 @@ verify-memory: build
 	python3 scripts/mldsa-memory.py
 
 # Run without -j: Foundry/static-analysis steps share compiler output directories.
-verify-extended: verify verify-analysis verify-mldsa verify-framework verify-memory
-	.cache/mldsa-venv/bin/python scripts/package-mldsa.py .cache/releases/extended/pq-verify-0.1.0.tgz
+verify-extended: verify verify-analysis verify-mldsa verify-framework verify-memory verify-package

@@ -16,8 +16,8 @@ import {
   accountAbi,
   authorizationDigest,
   prepareAuthorization,
-  signDigest,
 } from "../src/index.js";
+import { signDigest } from "../src/signing.js";
 
 const rpc = process.env.LOCAL_RPC_URL ?? "http://127.0.0.1:8548";
 if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(rpc).hostname))

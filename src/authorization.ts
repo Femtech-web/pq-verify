@@ -14,6 +14,16 @@ export const accountAbi = parseAbi([
   'function authorizationDigest(address,uint256,bytes,uint256,uint256) view returns (bytes32)',
   'function execute(address target,uint256 value,bytes data,uint256 actionNonce,uint256 deadline,bytes signature) returns (bytes)',
   'function rotateSigner(address verifier_,bytes publicKey_)',
+  'error InvalidSigner()',
+  'error InvalidNonce()',
+  'error Expired()',
+  'error ValueLimit()',
+  'error InvalidSignature()',
+  'error ReentrantExecution()',
+  'error OnlySelf()',
+  'error ExecutionFailed(bytes reason)',
+  'event Executed(uint256 indexed nonce, address indexed target, uint256 value, bytes32 dataHash)',
+  'event SignerRotated(address indexed verifier, bytes publicKey)',
 ]);
 export const verifierAbi = parseAbi([
   'function verify(bytes key,bytes32 hash,bytes signature) view returns (bytes4)',
@@ -75,11 +85,11 @@ export function authorizationDigest(a: Authorization): Hex {
   });
 }
 
+/** RFC 8554 identifiers the Solidity parser accepts. Vector coverage differs per pair; see docs/ALGORITHMS.md. */
 export const supportedParameters = Object.freeze({
-  lmsTypes: [5, 6, 7, 8, 9], lmotsTypes: [1, 2, 3, 4], hssLevels: { min: 1, max: 8 },
-  developmentSigner: { lmsType: 6, lmotsType: 3, capacity: 1024 },
-  mlDsa44: { publicKeyBytes: 1312, signatureBytes: 2420, mode: 'Pure', contextBytes: 0,
-    perKeyAdapter: true, requiresTrustedSeedBoundRegistration: true },
+  lmsTypes: Object.freeze([5, 6, 7, 8, 9]), lmotsTypes: Object.freeze([1, 2, 3, 4]),
+  hssLevels: Object.freeze({ min: 1, max: 8 }),
+  developmentSigner: Object.freeze({ lmsType: 6, lmotsType: 3, capacity: 1024, reservedForRotation: 8 }),
 });
 
 /** Inspect canonical raw RFC 8554 public keys; this does not validate their provenance. */
