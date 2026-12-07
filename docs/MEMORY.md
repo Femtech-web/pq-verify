@@ -2,30 +2,16 @@
 
 Measured on a disposable local Cancun Anvil chain. This closes the earlier measurement gap for the cases below; it does not establish memory bounds for every supported parameter, application or Ethereum fork.
 
-**What we built**
-
 A streaming profiler measures the memory high-water mark of actual deployed verifier execution. It records raw trace hashes, deployed runtime bytes, compiler settings, canonical receipts and cryptographic return values. A separate examiner checks the traces, runtime/source binding and verdicts.
-
-**Like I'm five**
-
-We watched how much desk space the checker actually used while checking a ticket. We checked the checker's own desk, rather than measuring the delivery person's desk or guessing from the ticket's size.
-
-**Why it matters**
 
 Large signatures and expensive verification do not necessarily imply large EVM memory use. A failed proof can still use the same workspace as a valid proof. Reliable numbers require the actual executed contract frame and a calibrated tracing method.
 
-**How it fits**
-
 The profiler deploys the existing LMS/HSS adapters and raw-message verification harness unchanged. It does not modify production cryptography, account logic, compiler settings, SDKs or historical Sepolia evidence. It complements `PERFORMANCE.md` and its gas/failure measurements.
-
-**Code references**
 
 - `scripts/memory.py`: creates and stops a disposable loopback Anvil chain, runs profiling and examination.
 - `scripts/memory-profile.py`: deploys exact artifacts and tiny known-memory controls; streams JSON-RPC traces directly into compressed files.
 - `examiner/memory_trace.py`: bounded JSON opcode reader and primary executed-operand accounting.
 - `examiner/memory.py`: second operand-accounting formulation, actual-snapshot calibration, trace/source integrity, RPC receipt/runtime and independent cryptographic checks.
-
-**Evidence**
 
 ```sh
 forge build --offline
@@ -33,8 +19,6 @@ python3 scripts/memory.py
 ```
 
 Observed initial complete run: **nine actual verifier transactions**, five known-memory controls, one actual verifier snapshot calibration, and **108 examiner checks with zero mismatches**. Summaries are `evidence/memory.json` and `evidence/memory-examined.json`. Trace files are regenerated under ignored `.cache/memory-traces/`; the public summary pins both compressed and uncompressed SHA-256 hashes.
-
-**Limitations**
 
 These are local EVM frame measurements. They are not host-process RAM, total application memory, Sepolia measurements, production throughput, a compiler correctness proof or a professional audit. The runtime, source and input scopes below matter.
 

@@ -1,5 +1,9 @@
 # Package consumer integration review
 
+> **Resolved.** The missing `dist/` entry reported here was fixed by building in
+> `prepack`. `make verify-package` now checks every packed tarball from a fresh
+> project outside the repository.
+
 Date: December 7, 2026. Status: initial package blocker reproduced; clean consumer retry pending a packaging fix.
 
 This is a consumer-path exercise by a separate AI reviewer, not a human adoption study, professional audit, or independent production integration. The reviewer had previously inspected project internals during security review, so cannot honestly be described as unfamiliar with the project. For this exercise the reviewer restricted new investigation to the published README, package metadata, and the actual packed archive. A fresh reviewer without that prior context should perform the retry.

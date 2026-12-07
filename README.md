@@ -1,117 +1,206 @@
-# pq-verify
+# PQ-Verify
 
-Experimental post-quantum signature verification and application authorization for Ethereum. The first implementation ports Bedrock's RFC 8554 LMS/HSS core into a separate repository and exposes ERC-7913 adapters. A small account authorizes exact calls; a protected counter provides an observable demonstration.
+Hash-based post-quantum signature verification for Ethereum smart contracts.
 
-Think of the verifier as checking a special stamp. The account also checks the destination, instruction, expiry date and sequence number before acting. Neither component replaces Ethereum's native transaction signatures or makes the host blockchain quantum-resistant.
+PQ-Verify lets a contract check an [RFC 8554](https://www.rfc-editor.org/rfc/rfc8554.html)
+LMS or HSS signature before it acts. It contains Solidity verifiers behind the
+standard [ERC-7913](https://eips.ethereum.org/EIPS/eip-7913) interface, a reference
+account that shows how to turn a valid signature into a safe authorization, and a
+TypeScript SDK for building and checking those authorizations.
 
-**No professional security audit. Development and testnet use only.** Current evidence and remaining gates are in [docs/EVIDENCE.md](docs/EVIDENCE.md). The LMS Sepolia action and a mined replay refusal are recorded and independently examined. The isolated Zama example also has a live encrypted-state proof, with 100 public examiner checks and separate private-decryption observations.
+> **Status: experimental and unaudited.** Use it on testnets and for evaluation
+> only. Nothing here has had a professional security audit. See
+> [SECURITY.md](SECURITY.md) before building on it.
 
-The first live proof is [this Sepolia action](https://sepolia.etherscan.io/tx/0xea8e2881e026bc6721df0add54ffba4723273d7097c337f0f38a717d2a9cdde5): a real LMS authorization changed the protected counter from 0 to 42, using 472,002 gas. An independent examiner passes 48 checks including deployed source/runtime checks and a [mined replay refusal](https://sepolia.etherscan.io/tx/0x4b72ca87f98f444d5ac4befb3bfd612a0f51ee35fa5e6241bc7359c36a3ecfbf). Experimental **ML-DSA-44** now has a separate trusted-registration implementation, independent vectors and a real local cross-family migration; see [MLDSA.md](docs/MLDSA.md). Its local evidence is distinct from the historical LMS Sepolia proof.
+## How it works
 
-## Use it from another application
+A verifier answers one narrow question: *did this public key sign these 32 bytes?*
+An application decides everything else: which key it trusts, what the 32 bytes
+describe, whether the instruction has expired or already been used.
 
-For an installed package, start with [INTEGRATION.md](docs/INTEGRATION.md). The release is currently a local archive, not an approved registry publication:
-
-```sh
-# Maintainer checkout: builds the public JavaScript/declarations before packing.
-npm pack
-# Separate consumer project:
-npm install /absolute/path/to/pq-verify-0.1.0.tgz
+```mermaid
+flowchart LR
+  Owner["Owner + LMS signer<br/>(offchain)"] -- "signed instruction" --> Relayer["Any relayer<br/>(untrusted)"]
+  Relayer -- "execute(...)" --> Account["Your application<br/>e.g. PQAccount"]
+  Account -- "verify(key, digest, sig)" --> Verifier["ERC7913LMSVerifier<br/>(stateless)"]
+  Account -- "only if valid, in scope,<br/>unexpired, next nonce" --> Target["Target contract"]
 ```
 
-Use `import {authorizationDigest, prepareAuthorization} from 'pq-verify/authorization'` and Node-only `import {signDigest} from 'pq-verify/signer'`. Solidity consumers import `pq-verify/contracts/adapters/ERC7913LMSVerifier.sol` with their own compiler/package mapping. The reference account is optional: another application may call ERC-7913 with its own trusted key, domain-separated action and replay policy. No Zama dependency is required. See [migration](docs/MIGRATION.md), [submission recovery](docs/SUBMISSION.md) and [audit readiness](docs/AUDIT_READINESS.md).
+The reference `PQAccount` signs an EIP-712 digest that binds the chain, account,
+target, value, exact calldata, nonce, deadline and current signer. A relayer can
+deliver the instruction but cannot change it or reuse it.
 
-The sections below describe the research/development checkout. Its tests, deployment artifacts and private operator state are not prerequisites of an installed consumer.
+## What PQ-Verify provides
 
-## Reproduce locally
+| Component | Status | Where |
+| --- | --- | --- |
+| LMS and HSS verification libraries | Experimental, reusable | `contracts/crypto/` |
+| ERC-7913 LMS and HSS verifiers | Experimental, reusable | `contracts/adapters/` |
+| `PQAccount` reference account, `ProtectedCounter` demo | Reference example | `contracts/accounts/`, `contracts/examples/` |
+| TypeScript SDK and `pq-verify` CLI | Experimental, `0.x` | `src/`, npm `pq-verify` |
+| `pq-lms` LMS signer | Development and testnet only | `signer/` |
+| ML-DSA-44 adapter | Research only, not in the npm package | `contracts/experimental/`, `algorithms/mldsa44/` |
+| Examples: standalone app, OpenZeppelin account, Zama FHE, web demo | Examples | `examples/`, `demo/` |
 
-Requirements: Node 22+, npm, Go 1.24+, Python 3, Foundry (`forge`, `cast`, `anvil`) and Solidity 0.8.28. Foundry 1.4.4 is the initial tested toolchain. The compiler is pinned; first setup may download it. From this repository:
+## What it does not provide
+
+- **Not an audited or production library.** Do not protect mainnet value with it.
+- **Not a post-quantum Ethereum.** Transactions are still sent from ordinary
+  ECDSA accounts and consensus is unchanged. PQ-Verify adds a post-quantum
+  signature check *inside* an application.
+- **Not stateless signing.** LMS is a stateful scheme: every one-time leaf must
+  sign exactly one message. Copying or restoring a signing key directory can break
+  security, and no onchain nonce can detect that.
+- **Not production key custody.** The bundled signer stores its seed in a local
+  file and is not an SP 800-208 hardware module.
+- **Not ERC-4337 or ERC-1271 support.** `PQAccount` uses direct relayed calls.
+- **Not general ML-DSA support.** ML-DSA-44 is a research integration that is only
+  safe with trusted, seed-bound key registration.
+
+## Algorithms
+
+| Scheme | Verifier | Evidence | Status |
+| --- | --- | --- | --- |
+| LMS SHA-256 H10/W4 (types 6/3) | Yes | RFC and differential vectors, fuzzing, live Sepolia transactions | Experimental; the signer's only key type |
+| LMS, all 20 SHA-256 M32/N32 pairs (H5–H25, W1–W8) | Yes | Every pair at first/middle/last leaf. Complete trees for H5 and H10 only; H15–H25 use sparse paths | Experimental |
+| HSS, 1–8 levels | Yes | RFC Appendix F (2 levels); levels 1–8 built from H5 trees | Experimental; no HSS signer |
+| ML-DSA-44 (FIPS 204, pure, empty context) | Per-key adapter | NIST ACVP vectors, local migration | Research only; trusted registration required |
+| SLH-DSA, ML-DSA-65/87, HashML-DSA, XMSS, Falcon | No | — | Not implemented |
+
+Details and exact coverage: [docs/ALGORITHMS.md](docs/ALGORITHMS.md).
+
+## Install
 
 ```sh
-make reproduce
+npm install pq-verify viem
 ```
 
-This installs locked npm dependencies, builds the contracts and signer, runs Solidity/vector/fuzz tests, Go race tests, SDK checks and the independent examiner, then starts a disposable local Anvil chain. It generates a fresh development LMS key, deploys a verifier/account/counter, signs and submits `setNumber(42)`, independently checks the receipt and state change, replaces the signing key and verifies a subsequent action from the replacement, and stops the chain. The signed public payload and examined outcomes are written under `evidence/`; private signing material stays in ignored `.secrets/` directories. Local transaction hashes cannot be looked up on Sepolia.
+The SDK is ESM only and needs Node.js 22 or later. `viem` (`^2.25.0`) is a peer
+dependency. The package root is browser-safe; `pq-verify/signer` and
+`pq-verify/submission` are Node-only.
 
-`make verify` reruns checks without starting a chain. `python3 scripts/mutations.py` additionally challenges the Solidity suite with four deliberately introduced defects in temporary copies. `python3 examiner/mutations.py` challenges the separate mathematical implementation. These are different scopes and neither is a professional audit.
+Solidity sources ship in the npm package. With Foundry, either map them from
+`node_modules`:
 
-`make verify-lifecycle` runs fresh local signing/submission/rotation failures and a
-read-only examiner: lost acknowledgement, unchanged retry, downstream rollback,
-pending-operation conflict and retired epoch. The [expanded requirements review](docs/SCOPE_REVIEW.md)
-records what passes and what is still missing. The [fresh standalone consumer](docs/FRESH_CONSUMER.md)
-used the actual packed library with its own application policy. Professional audit
-status and proposed scope are explicit in [audit readiness](docs/AUDIT_READINESS.md).
+```toml
+# foundry.toml
+remappings = ["pq-verify/=node_modules/pq-verify/"]
+```
 
-The [extended hardening results](docs/EXTENDED_HARDENING.md) cover all 20 LMS
-verification pairs, HSS depths 1–8, actual frame-memory profiling, reviewed
-Solidity static-analysis gates, a real pinned OpenZeppelin account example and
-experimental seed-bound ML-DSA-44 registration/migration. Run `make setup-mldsa`
-and install the pinned tools in `tools/static-analysis-requirements.txt`, then
-`make verify-extended` for the combined local gates. No production custody or
-professional assurance is implied.
+or, once the `v0.1.0` tag is public, install from GitHub:
 
-## Reuse the verifier
+```sh
+forge install Femtech-web/pq-verify@v0.1.0
+# remappings = ["pq-verify/=lib/pq-verify/"]
+```
+
+Compile with Solidity 0.8.28 or later and EVM version `cancun` or later.
+
+## Use the verifier in your own contract
+
+You do not need `PQAccount`. Store the trusted verifier and key yourself, and sign a
+digest that binds your chain, contract and action:
 
 ```solidity
 import {IERC7913SignatureVerifier} from "pq-verify/contracts/interfaces/IERC7913SignatureVerifier.sol";
 
-// key: canonical 56-byte RFC 8554 LMS public key.
-// digest: the exact 32 bytes signed as an LMS message, without personal_sign.
-bool valid = IERC7913SignatureVerifier(verifier).verify(key, digest, signature) == 0x024ad318;
+// verifier and key come from your own configuration, never from the caller.
+// Size the gas budget for the parameter set you accept (H10/W4 needs ~200k; W8 up to ~1.6M).
+bytes4 result = IERC7913SignatureVerifier(verifier).verify{gas: 1_000_000}(key, digest, signature);
+require(result == IERC7913SignatureVerifier.verify.selector, "invalid signature");
+// Your contract still enforces its nonce, deadline and action scope.
 ```
 
-Verification answers whether that key signed that message. Your application still needs an approved key/verifier, domain separation, action scope and replay protection. A signature from a cryptographically valid but unauthorized key must not grant permission.
+A full example with its own EIP-712 domain, nonce and deadline is in
+[examples/standalone](examples/standalone). The integration checklist is in
+[docs/INTEGRATION.md](docs/INTEGRATION.md).
 
-The LMS adapter takes raw RFC 8554 keys and signatures. The separate HSS adapter takes 60-byte HSS public keys and RFC HSS signature encoding. Both reject unsupported types and noncanonical lengths. The core libraries can also verify arbitrary byte messages without the bytes32 ERC-7913 boundary.
-
-Initial parser parameters are SHA-256 M32 LMS types 5..9 and N32 LMOTS types 1..4, with HSS levels 1..8. Validation coverage differs by parameter: published RFC examples, W1..W8 differential cases and H20 cases are recorded; a complete honest H25 tree and every HSS-level combination are not. The development signer exposes H10/W4 only (56-byte key, 2,508-byte signature, 1,024 leaves with the final 8 reserved for rotation).
-
-## Sign and submit an account instruction
+## Build and sign an authorization for `PQAccount`
 
 ```ts
-import { authorizationDigest, prepareAuthorization } from 'pq-verify/authorization';
-import { signDigest } from 'pq-verify/signer';
+import { createPublicClient, http, encodeFunctionData, parseAbi } from 'viem';
+import { sepolia } from 'viem/chains';
+import { prepareAuthorization, authorizationDigest } from 'pq-verify';
+import { signDigest } from 'pq-verify/signer'; // Node only
 
-const action = await prepareAuthorization(publicClient, account, {
-  target, value: 0n, data: encodedTargetCall, deadline,
+const client = createPublicClient({ chain: sepolia, transport: http() });
+const abi = parseAbi(['function setNumber(uint256)']);
+const authorization = await prepareAuthorization(client, account, {
+  target: counter, value: 0n, data: encodeFunctionData({ abi, functionName: 'setNumber', args: [43n] }),
+  deadline: BigInt(Math.floor(Date.now() / 1000) + 600),
 });
-const digest = authorizationDigest(action);
-const signature = signDigest('./signer/pq-lms', keyDirectory, digest);
-// A relayer calls account.execute(target, value, data, nonce, deadline, signature).
+const signature = signDigest('./pq-lms', './.secrets/lms', authorizationDigest(authorization));
+// Any relayer may now call account.execute(target, value, data, nonce, deadline, signature).
 ```
 
-`scripts/demo.ts` contains the compiled and exercised full example, including deployment and submission. `src/index.ts` exports the ABI and digest encoder. `node dist/cli.js digest authorization.json` recomputes a payload digest; `parameters` and `inspect <publicKey>` inspect the current LMS support. `signer/pq-lms` provides key generation, signing, public inspection and local cryptographic verification; see [signer/README.md](signer/README.md).
+Build the signer from the installed package: `cd node_modules/pq-verify/signer && go build -o ../../../pq-lms ./cmd/pq-lms`
+(Go 1.24+). See [signer/README.md](signer/README.md) for its state rules.
 
-Every instruction binds chain, account, target, value, exact calldata, nonce, deadline, stored signer pair and signer generation. Rotation is an old-authorized self-call; restoring an old key does not revive queued signatures. The account does not implement ERC-4337 or ERC-1271. It deliberately keeps the verifier boundary small so another validated signature family can be added without rewriting authorization policy.
+## Live on Ethereum Sepolia
 
-LMS signing state is critical: never clone a live seed or restore an old key directory. A reserved leaf is burned even if submission fails. Account nonces do not repair one-time-key reuse. The software signer does not meet NIST's production hardware operational requirements.
+| Contract | Address |
+| --- | --- |
+| `ERC7913LMSVerifier` | [`0xbc85BaeD7912ecabc44eb8c2ec1b66a61b1A4Ac4`](https://sepolia.etherscan.io/address/0xbc85BaeD7912ecabc44eb8c2ec1b66a61b1A4Ac4) |
+| `PQAccount` | [`0xe5Fd877b8004e4dBb970Aab4eea04d7df0365470`](https://sepolia.etherscan.io/address/0xe5Fd877b8004e4dBb970Aab4eea04d7df0365470) |
+| `ProtectedCounter` | [`0x92005bB6a758fE95a3BcE6aA80336bc3139b9515`](https://sepolia.etherscan.io/address/0x92005bB6a758fE95a3BcE6aA80336bc3139b9515) |
 
-## Sepolia and Zama
+Recorded on 2026-12-06:
 
-`npm run prepare:sepolia` prints the concrete deployment plan without sending anything. Live execution requires a dedicated funded testnet relayer configured in an ignored `.env` file through `SEPOLIA_RPC_URL` and `SEPOLIA_PRIVATE_KEY`; do not paste secrets into chat or commit them. `npm run demo:sepolia` checks chain ID 11155111, deploys zero-value-policy demo contracts, submits the protected zero-ETH action and records real receipts. It applies explicit deployment/action gas bounds. Keep `.secrets/` authoritative and never copy or rewind it.
+- [Authorized action](https://sepolia.etherscan.io/tx/0xea8e2881e026bc6721df0add54ffba4723273d7097c337f0f38a717d2a9cdde5):
+  an H10/W4 LMS signature set the counter from 0 to 42 (472,002 gas).
+- [Replay of the same instruction](https://sepolia.etherscan.io/tx/0x4b72ca87f98f444d5ac4befb3bfd612a0f51ee35fa5e6241bc7359c36a3ecfbf):
+  mined and reverted with `InvalidNonce()`.
+- [Zama FHE example](https://sepolia.etherscan.io/tx/0x1f23c7222c72dbe373b05bf066a08ebb133a15bc96807042a93a70b25378b71d):
+  the same account authorized an encrypted counter update.
 
-The isolated [Zama example](docs/ZAMA.md) now reuses the same account for a live encrypted increment. Its public examiner checks caller/input binding, ciphertext state, exact deployed code and ACLs; the viewer privately decrypted 7 and the relayer was denied. No active Zama application is changed. ML-DSA is the signature family named in Zama's roadmap; ML-KEM is key exchange and is outside a signature verifier's purpose. See [docs/DISCOVERY.md](docs/DISCOVERY.md) for the algorithm comparison and actual integration status.
+The deployed runtime bytecode matches a local build of the current `contracts/`
+sources. The live examiner (`examiner/live.py`) rechecks this, along with the
+receipts and historical state; see [docs/EVIDENCE.md](docs/EVIDENCE.md).
 
-## Review and provenance
+## Cost
 
-- [Architecture and maintainable diagrams](docs/ARCHITECTURE.md)
-- [Threat model and operational limits](docs/SECURITY.md)
-- [Lifecycle and expanded scope](docs/SCOPE_REVIEW.md)
-- [Signer failure and recovery contract](docs/SIGNER_OPERATIONS.md)
-- [Key/verifier migration](docs/MIGRATION.md)
-- [Optional submission reconciliation](docs/SUBMISSION.md)
-- [Operational performance and parameter coverage](docs/PERFORMANCE.md)
-- [Expanded verification vectors](docs/PARAMETER_COVERAGE.md)
-- [Actual frame-memory profile](docs/MEMORY.md)
-- [Static-analysis review gate](docs/STATIC_ANALYSIS.md)
-- [OpenZeppelin account integration](docs/OPENZEPPELIN.md)
-- [Experimental ML-DSA-44 and registration boundary](docs/MLDSA.md)
-- [Adoption constraints and unsent technical questions](docs/ADOPTION.md)
-- [Fair measured benchmark](docs/BENCHMARKS.md)
-- [Live Zama example and review](docs/ZAMA.md)
-- [Draft public engineering update](docs/PUBLIC_UPDATE.md)
-- [Independent AI review and findings](docs/REVIEW.md)
-- [Independent examiner, scope and receipt checks](examiner/README.md)
-- [Upstream attribution and licensing](third_party/NOTICE.md)
+Measured with Solidity 0.8.28, `cancun`, optimizer 10,000 runs:
 
-Core source, official fixtures and existing signer work derive from Femtech-web/Bedrock at `69ea4b2e1044322dc72c3c702e29fcea08f30b97`, with MIT attribution preserved. Bedrock's QoreChain-native ML-DSA precompile dependency is not portable to Sepolia and is not advertised here as an Ethereum verifier. Future algorithms require actual code, independent vectors and cost measurements before being described as implemented.
+| Operation | Gas | Context |
+| --- | ---: | --- |
+| H10/W4 verification (ERC-7913 call) | 157k–199k, mean 176k | Local, 32 signatures |
+| H10/W8 verification | 1.09M–1.59M | Local, 32 signatures; smaller signatures, more hashing |
+| Full `PQAccount.execute` with H10/W4 | 472,002 | Sepolia receipt, includes 2,852 bytes of calldata |
+
+An H10/W4 signature is 2,508 bytes; the public key is 56 bytes. Invalid signatures
+can cost as much as valid ones to reject, so set a gas budget for verification.
+More in [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+
+## Reproduce
+
+Requirements: Node.js 22+, Go 1.24+, Python 3 (tested with 3.12), Foundry 1.4.4 (`forge`, `cast`, `anvil`).
+
+```sh
+make setup        # npm ci
+make verify       # Solidity, Go race, SDK tests, independent examiner, mutation controls
+make reproduce    # also deploys and exercises the account on a disposable local chain
+make verify-package  # installs the packed tarball into a fresh project and tests it
+```
+
+`make verify-extended` adds static analysis, ML-DSA, the OpenZeppelin example and
+memory profiling; it needs `make setup-mldsa` and the pinned tools in
+`tools/static-analysis-requirements.txt`.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md): components, dependency direction, flows
+- [Integration guide](docs/INTEGRATION.md): using the verifier and SDK safely
+- [Algorithms and coverage](docs/ALGORITHMS.md)
+- [Threat model](docs/THREAT_MODEL.md) and [security policy](SECURITY.md)
+- [Evidence and claims](docs/EVIDENCE.md): every public claim and what supports it
+- [Performance](docs/PERFORMANCE.md), [memory](docs/MEMORY.md), [benchmark](docs/BENCHMARKS.md)
+- [Signer operations](docs/SIGNER_OPERATIONS.md), [key migration](docs/MIGRATION.md), [submission outbox](docs/SUBMISSION.md)
+- [ML-DSA-44 research integration](docs/MLDSA.md)
+- Examples: [OpenZeppelin](docs/OPENZEPPELIN.md), [Zama FHE](docs/ZAMA.md), [web demo](demo/README.md)
+- [Audit readiness](docs/AUDIT_READINESS.md), [static analysis](docs/STATIC_ANALYSIS.md), [past reviews](docs/reviews/README.md)
+- [Releasing](docs/RELEASING.md), [changelog](CHANGELOG.md)
+
+## License
+
+MIT. PQ-Verify's LMS core is ported from Femtech-web's Bedrock. Third-party code and
+data are listed in [NOTICE.md](NOTICE.md).

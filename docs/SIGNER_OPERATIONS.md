@@ -7,34 +7,19 @@ protection against restoring an entire old snapshot.
 
 ## Simple explanation first
 
-**What we built**
-
 The signer now checks every complete saved signature against its saved message
 and public key before it releases another signature. New tests run separate
 operating-system processes, terminate a process at real reservation/persistence
 boundaries, and make workers compete for the last remaining signatures.
 
-**Like I'm five**
-
-Imagine a book of numbered tickets that may each be used once. Before handing out
-a ticket, we cross its number off and save the page. A crash cannot casually
-uncross it. We also check saved tickets for damage. But if someone secretly
-replaces the entire book with an old photocopy, this program cannot know.
-
-**Why it matters**
-
 LMS uses one-time signing keys. Revealing two signatures from one leaf can damage
 its security even when neither transaction is mined. An Ethereum account nonce
 does not prevent this offchain disclosure.
-
-**How it fits**
 
 The Go signer signs the exact authorization digest prepared for `PQAccount`.
 The account handles action scope, nonce, signer epoch and execution atomicity.
 The signer handles one-time leaf state. Blockchain submission is deliberately
 outside the Go signer, so transaction failures cannot refund signing capacity.
-
-**Code references**
 
 - `signer/internal/keystore/keystore.go`: `Create`, `Open`, `Sign`, `Journal`,
   `Next`, `PublicKey`, and `writeDurable`.
@@ -46,14 +31,12 @@ outside the Go signer, so transaction failures cannot refund signing capacity.
 - `signer/internal/keystore/review_crash_test.go`: intentionally reproduced full
   rollback and cloned-directory risks.
 
-**Evidence**
-
 From the repository root:
 
 ```sh
 cd signer
-GOCACHE=/Users/mac/work/web3/zama/pq-verify/.cache/go-build go test -race ./...
-GOCACHE=/Users/mac/work/web3/zama/pq-verify/.cache/go-build go build -o pq-lms ./cmd/pq-lms
+GOCACHE="$PWD/../.cache/go-build" go test -race ./...
+GOCACHE="$PWD/../.cache/go-build" go build -o pq-lms ./cmd/pq-lms
 ```
 
 All signing keys used by these tests are disposable temporary-directory keys.
@@ -75,8 +58,6 @@ exit without running cleanup at reservation, computed-signature and persisted-
 signature stages; restart burns unpersisted leaves or returns the exact saved
 signature. This tests abrupt process exit, not physical power loss or storage
 hardware failure.
-
-**Limitations**
 
 Passing residual tests deliberately show that full rollback and cloning can reuse
 leaves. This is not NIST SP 800-208 production key-management compliance, a
@@ -137,5 +118,5 @@ returned public-key bytes are copied so a caller cannot alter the cached key.
 The journal is deliberately not pruned automatically. This trade-off favors an
 inspectable development signer over a new database or distributed service.
 
-See [signer usage](../signer/README.md), [account security boundaries](SECURITY.md),
+See [signer usage](../signer/README.md), [account security boundaries](THREAT_MODEL.md),
 and [NIST SP 800-208](https://csrc.nist.gov/pubs/sp/800/208/final).

@@ -2,10 +2,6 @@
 
 Measured locally on 2026-12-06. This is a comparison of cryptographic verification calls, with equivalent ERC-7913 envelopes. It is not a comparison of complete smart-account workflows or professional audit status.
 
-## Like I'm five
-
-We timed two different machines checking a permission slip. Philogy's machine finished the checking faster. Its slip is much longer, so sending the slip to Ethereum costs more. Our machine checks a standardized LMS signature and can use many different one-time pages within one tree; Philogy's example must replace its whole one-time key after use. Neither machine's checking time alone tells us the cost of the complete wallet action.
-
 ## Measured result
 
 Both implementations were compiled with Solidity **0.8.28**, **Cancun**, optimizer **10,000 runs**, **no via IR**, and no bytecode metadata hash/CBOR, through this repository's unchanged Foundry configuration. Foundry 1.4.4 was used. Each was called through the same `FairVerificationProbe.measure` ABI/`STATICCALL` boundary in a fresh frame. The verifier address was explicitly cold before each call. These numbers include the probe's encoding/call/return overhead, so call them measured adapter execution rather than pure hash-kernel gas.

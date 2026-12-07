@@ -1,12 +1,9 @@
 # OpenZeppelin account integration
 
-**What we built:** An isolated, pinned OpenZeppelin Contracts 5.5.0 example using
+An isolated, pinned OpenZeppelin Contracts 5.5.0 example using
 real `Account`, `SignerERC7913`, `SignatureChecker`, `ERC7821` and `EIP712` code.
 
-**Like I'm five:** We fitted our lock into an existing door system and used its
-own handle to open the door and change the key.
-
-**Why it matters / How it fits:** Interface matching alone is insufficient.
+Interface matching alone is insufficient.
 The inherited signer checks genuine PQ signatures through the framework's actual
 checker; a signed direct-relay gateway self-calls its actual ERC-7821 executor.
 Domain, mode, execution bytes, nonce, deadline, signer hash and epoch are bound.

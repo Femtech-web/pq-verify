@@ -1,0 +1,22 @@
+{
+  "scope": "Read-only re-examination of the recorded 2026-12-06 Sepolia action against the current contract sources",
+  "date": "2026-12-07",
+  "baseCommit": "c091196c9e72f9868146d35057a44d4c28c95770",
+  "contractsChangedSinceDeployment": "No LMS/HSS/account/counter source changes since 54b2a48; the ML-DSA adapter only moved to contracts/experimental/",
+  "command": "python3 examiner/live.py evidence/sepolia.json --rpc-env ARCHIVE_RPC --require-sepolia --check-runtime --out <file>",
+  "rpc": "public Sepolia archive gateway (no credential); the RPC in .env no longer serves historical state",
+  "toolchain": {
+    "forge": "1.4.4",
+    "solc": "0.8.28",
+    "python": "3.12.8"
+  },
+  "checks": 48,
+  "mismatches": 0,
+  "identicalToRecordedReport": true,
+  "recordedReportSha256": "75d6fa2d5ebbb5d93d48867cd03c479d9b48c8e1d6aa39648e85c34e83c64dd2",
+  "limits": [
+    "Trusts the RPC and local compiler",
+    "Does not re-send transactions",
+    "Not a professional audit"
+  ]
+}

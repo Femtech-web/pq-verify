@@ -24,21 +24,21 @@ Ask qualified reviewers whether they cover both cryptographic implementations an
 
 | Gate | Acceptance evidence |
 | --- | --- |
-| Scope and supported profile are explicit | SECURITY.md, PERFORMANCE.md and precise unsupported matrix; no future-algorithm support claims |
+| Scope and supported profile are explicit | THREAT_MODEL.md, ALGORITHMS.md, PERFORMANCE.md; no future-algorithm support claims |
 | Build is reproducible | Pinned compiler/dependencies, source hashes and one-command checks |
 | Real authorization is observable | Existing Sepolia standard/FHE manifests and independent public examination |
 | Operational failure is exercised | SIGNER_OPERATIONS.md, SUBMISSION.md and combined local lifecycle evidence |
 | Migration is explicit | Owner-approved deployment checks, destination-key acceptance and competing/stale-instruction tests |
-| Consumer can actually integrate | Actual archive import/types/contracts/signer and clean package-only application exercise |
+| Consumer can actually integrate | `make verify-package` installs the tarball outside the repository; `examples/standalone` |
 | Limits stay visible | Full rollback/cloning, sole-key loss, RPC/compiler trust, finality, framework and FHE-plaintext limits |
-| Findings are preserved | REVIEW.md, FHE_REVIEW.md, INTEGRATION_REVIEW.md and new regression results |
+| Findings are preserved | [reviews/](reviews/README.md), EVIDENCE.md and regression tests |
 
 Passing these gates means an audit candidate is better prepared. It does not establish that it is secure or professionally audited.
 
 ## Work still under our control
 
-The five requested engineering follow-ups now pass local gates, detailed in
-EXTENDED_HARDENING.md. Include the new per-key ML-DSA adapter, seed-bound trusted
+The extended engineering gates (parameter coverage, memory profiling, static
+analysis, OpenZeppelin integration, ML-DSA) pass locally; see EVIDENCE.md. Include the new per-key ML-DSA adapter, seed-bound trusted
 registration, prepared bytes, exact helper/core runtime bindings and raw-helper
 provenance gap in any professional scope. Passing these new tests does not
 commission or replace that engagement. Complete parameter combinations, honest
@@ -46,4 +46,4 @@ tall trees, formal assurance and production custody remain separate limits.
 
 Continue fixing genuine corruption, packaging, API, retry and lifecycle defects as they are found. Local late-invalid/repeated costs, sampled verifier memory, the selected OpenZeppelin direct-relay route and the restricted ML-DSA profile now have evidence. Global memory bounds, complete HSS parameter combinations, honest tall-tree generation, full bundler integration and source regeneration of the raw Keccak core remain outside those results.
 
-External human adopter feedback, provider capacity and canonical-chain finality are not created by our test suite. We can prepare questions and integration artifacts without claiming those external results. See ADOPTION.md for questions awaiting the owner's approval before contact.
+External human adopter feedback, provider capacity and canonical-chain finality are not created by our test suite. We can prepare integration artifacts without claiming those external results.

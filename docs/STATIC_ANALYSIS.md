@@ -1,13 +1,9 @@
 # Solidity static-analysis gate
 
-**What we built:** Pinned Slither 0.11.5 / crytic-compile 0.3.11 scans, with
+Pinned Slither 0.11.5 / crytic-compile 0.3.11 scans, with
 source-bound, finding-by-finding review gates.
 
-**Like I'm five:** A second checker points out suspicious shapes. We record why
-each known shape is intentional or still needs expert attention; new shapes stop
-the gate. We keep the warnings visible.
-
-**Why it matters / How it fits:** Static analysis and vector tests find different
+Static analysis and vector tests find different
 issues. Neither certifies cryptographic assembly or replaces professional review.
 
 The root scan includes the new ML-DSA adapter and all root production contracts.

@@ -4,27 +4,15 @@
 
 The counter is `0x7D55994D9a98C291a09E74316B2d575551836A7F`; deployment used 4,332,352 gas. Nine mock tests and TypeScript checks also pass. A mock result alone is not live FHE evidence.
 
-**What we built**
-
 A separate confidential counter accepts instructions only from our existing
 post-quantum account. An authorized instruction adds an encrypted number. One
 separate viewer may read the encrypted result; the transaction relayer receives
 no decryption permission.
 
-**Like I'm five**
-
-Our special signature opens a locked gate. Behind the gate, Zama adds numbers
-inside sealed boxes. The person carrying the instruction can deliver the boxes,
-but only the chosen viewer has permission to open the result.
-
-**Why it matters**
-
 This composes application authorization with confidential computation. LMS decides
 whether the instruction was authorized. Zama validates encrypted inputs, computes
 on ciphertexts and enforces decryption permissions. Adding LMS does not make
 Zama's FHE, decryption signatures, relayer, or Ethereum consensus quantum resistant.
-
-**How it connects to previous work**
 
 The example reuses the same Ethereum LMS verifier, `PQAccount`, and Go signer.
 It does not fork the cryptographic core. Tests deploy the root Foundry artifacts;

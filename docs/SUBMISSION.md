@@ -1,39 +1,23 @@
 # Immutable relay transaction outbox
 
-**What we built**
-
 A small local outbox preserves an already approved, already signed Ethereum relay
 transaction before submission. It can inspect that exact transaction and, when
 appropriate, broadcast exactly the same bytes again.
 
-**Like I'm five**
-
-We save a sealed, addressed envelope before giving it to the delivery person.
-If the connection breaks, we look for that envelope's tracking number. We can send
-the same envelope again; we do not quietly write a different instruction.
-
-**Why it matters**
-
 A lost RPC acknowledgement does not tell us whether a transaction was accepted.
 Automatically making a new authorization can consume another LMS leaf and create
 conflicting pending actions. This helper neither signs nor changes an instruction.
-
-**How it fits**
 
 The signer reserves LMS leaves. The account enforces its action nonce and signer
 epoch. This outbox separately records the outer EOA transaction and native nonce.
 It depends on the public authorization helper and has no dependency on the signer,
 Zama, a database, a queue, or a distributed service.
 
-**Code references**
-
 - `src/submission.ts`: `persistSubmission`, `loadSubmission`,
   `inspectSubmission`, `broadcastSubmission`, and the typed failure classes.
 - `test/sdk/submission.test.ts`: offline signing plus controlled JSON-RPC models.
 - `src/authorization.ts`: `assertAuthorizationCurrent` checks action state without
   silently refreshing nonce, deadline, verifier or key.
-
-**Evidence**
 
 ```sh
 npm run typecheck
@@ -52,9 +36,7 @@ signature/state/receipt/runtime checks, plus two selected evidence-substitution
 controls. `make verify-lifecycle` reproduces them. Lost acknowledgements and
 pre-send outages are controlled transport injections around an actual Anvil RPC
 send; the examiner does not independently observe the transport interruption or
-local signing-leaf counter. See SCOPE_REVIEW.md for the combined scenario model.
-
-**Limitations**
+local signing-leaf counter.
 
 This is a local development outbox. It does not select a fee, sign an EOA
 transaction, renew an LMS authorization, construct replacement transactions,

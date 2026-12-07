@@ -4,29 +4,16 @@ Measured December 7, 2026. This extends verification evidence without changing
 the LMS/HSS core, adapters, compiler settings, production signer profile or
 historical Sepolia evidence.
 
-**What we built**
-
 A reproducible public corpus now exercises all twenty accepted SHA-256/M32 LMS
 parameter pairs at the first, middle and final leaf, plus complete H5/H10 keys.
 A hierarchy made from eight complete H5 trees exercises every supported HSS
 depth from one through eight. Both the core and exact bytes32 ERC-7913 adapters
 are checked, including late failures and malformed framing.
 
-**Like I'm five**
-
-We tried every size of ticket and every supported number of linked ticket books.
-For the biggest books, we built and checked one ticket's path to the cover rather
-than pretending we printed millions of tickets. Those two kinds of test are
-labelled separately.
-
-**Why it matters**
-
 A parser recognizing a parameter identifier does not establish that its longest
 paths, final index or multiple hierarchy levels work. These cases exercise those
 boundaries and check that a damaged final level cannot pass after earlier levels
 have already verified.
-
-**How it fits**
 
 The public Go generator uses the existing pinned Trail of Bits `lms-go` dependency
 for actual LM-OTS/LMS signing and acceptance. A separate Python implementation
