@@ -1,0 +1,20 @@
+{
+  "calls": 10,
+  "perCallExecutionGas": [
+    186564,
+    186286,
+    186287,
+    186286,
+    186286,
+    186287,
+    186286,
+    186287,
+    186286,
+    186287
+  ],
+  "scope": "Same transaction, fresh verifier frames; vm.cool requested before first call; observed access/memory behavior is not a fresh-transaction proof; repeated proof is not repeated account authorization",
+  "secondCallerExecutionGas": [
+    186561,
+    186286
+  ]
+}

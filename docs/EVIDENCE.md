@@ -1,6 +1,38 @@
 # Evidence and milestone gates
 
-Date: December 6, 2026. This repository is separate from Bedrock and active Zama projects. No public publishing or mainnet activity has occurred. Live operations use only the configured testnet relayer and bounded testnet fees.
+Historical live evidence dates from December 6, 2026; lifecycle update December 7.
+This repository is separate from Bedrock and active Zama projects. No public
+publishing or mainnet activity has occurred. New lifecycle work uses disposable
+local keys and does not rewrite historical Sepolia evidence.
+
+## December 7 lifecycle and adoption update
+
+The full `make verify` suite passes: **43 Solidity tests, 23 SDK tests**, the Go
+race suite, build/typecheck, 1,087 independent cryptographic fixture checks and
+seven mathematical mutation detections. Signer tests include actual separate
+processes, abrupt exits, corruption, final-capacity contention and deliberately
+reproduced residual clone/full-rollback risks.
+
+`make verify-lifecycle` produces **nine actual local mined outcomes** and a
+separate **105-check examiner report with zero mismatches**. The examiner derives
+the expected instruction/state sequence itself, binds both verifier deployments
+and the fault target's exact source/runtime, recomputes scoped LMS/key-acceptance
+digests, and checks historical state/receipt ordering. Controlled lost
+acknowledgements and no-extra-leaf assertions remain producer-side observations.
+Two selected public-evidence substitutions must be rejected by named checks;
+tool/parser failures do not count as detection. See `evidence/lifecycle*.json`
+and SCOPE_REVIEW.md for exact boundaries and commands.
+
+The actual packed r3 library passed a fresh consumer's own application flow,
+strict TypeScript check, shipped signer build and Solidity compilation. Its own
+domain/nonce policy accepted one action and mined five refusals; it did not use
+PQAccount or Zama. FRESH_CONSUMER.md preserves the archive hash, commands and
+limits. INTEGRATION_REVIEW.md preserves the earlier real packaging failure.
+
+PERFORMANCE.md records late-invalid/malformed/shared/full-account measurements
+and missing tuple/level/memory coverage. AUDIT_READINESS.md explicitly leaves
+professional audit uncommissioned. The following older counts and gas samples
+describe their original runs; they are not the current lifecycle suite totals.
 
 ## Demonstrated on Ethereum Sepolia
 

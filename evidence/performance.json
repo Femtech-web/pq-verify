@@ -1,0 +1,432 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "309c2ffb8d1184418adf50a27eaa05ac3feec4f3",
+  "sourceDirty": true,
+  "localConditions": {
+    "compiler": "0.8.28",
+    "evm": "cancun",
+    "optimizerRuns": 10000,
+    "viaIR": false,
+    "scope": "External call execution brackets; account probe additionally cools known account/key/counter slots",
+    "transactionIntrinsicCalldataAndRefundAdjustmentIncluded": false,
+    "coldAddressNote": "Cancun considers SHA256 precompile warm. Current Foundry vm.cool does not by itself prove a fresh-transaction access list; see PERFORMANCE.md repeated-call observation."
+  },
+  "bytecode": {
+    "ERC7913LMSVerifier": {
+      "creationBytes": 2457,
+      "runtimeBytes": 2429,
+      "artifactSha256": "5eb503bb39b321fc3c3f3c3759fb46ec8f977f895133e65dd14b3dd4ce4e91a7"
+    },
+    "ERC7913HSSVerifier": {
+      "creationBytes": 3196,
+      "runtimeBytes": 3168,
+      "artifactSha256": "79dbb638884b560177b6c2f8189e8b4fad85c866e0600d2e4ad4f0e1607893d1"
+    },
+    "PQAccount": {
+      "creationBytes": 5305,
+      "runtimeBytes": 4382,
+      "artifactSha256": "1a1698decdbbc3849c1b1f1354b7159a49fee266f189a3a2bdf0609c5885d8b4"
+    },
+    "ProtectedCounter": {
+      "creationBytes": 460,
+      "runtimeBytes": 329,
+      "artifactSha256": "589ec47ad52e8724a797a98f20e4fe1bfce3afd6426fd619af008da2bf5f6628"
+    }
+  },
+  "measured": {
+    "lms-failures": {
+      "lms5ots3": {
+        "baselineChainHashes": 465,
+        "earlyMalformedGas": 2939,
+        "highWorkChainHashes": 645,
+        "lateRootInvalidGas": 159367,
+        "noncanonicalTrailingByteGas": 4715,
+        "randomizerSearchCandidates": 4096,
+        "searchedHighWorkRootInvalidGas": 209587,
+        "signatureBytes": 2348,
+        "validGas": 159346
+      },
+      "lms6ots2": {
+        "baselineChainHashes": 207,
+        "earlyMalformedGas": 2916,
+        "highWorkChainHashes": 249,
+        "lateRootInvalidGas": 110361,
+        "noncanonicalTrailingByteGas": 5152,
+        "randomizerSearchCandidates": 4096,
+        "searchedHighWorkRootInvalidGas": 122079,
+        "signatureBytes": 4620,
+        "validGas": 110340
+      },
+      "lms6ots3": {
+        "baselineChainHashes": 555,
+        "earlyMalformedGas": 2939,
+        "highWorkChainHashes": 630,
+        "lateRootInvalidGas": 186579,
+        "noncanonicalTrailingByteGas": 4747,
+        "randomizerSearchCandidates": 4096,
+        "searchedHighWorkRootInvalidGas": 207504,
+        "signatureBytes": 2508,
+        "validGas": 186558
+      },
+      "lms6ots4": {
+        "baselineChainHashes": 4590,
+        "earlyMalformedGas": 2950,
+        "highWorkChainHashes": 5865,
+        "lateRootInvalidGas": 1301918,
+        "noncanonicalTrailingByteGas": 4550,
+        "randomizerSearchCandidates": 4096,
+        "searchedHighWorkRootInvalidGas": 1657643,
+        "signatureBytes": 1452,
+        "validGas": 1301897
+      },
+      "lms7ots3": {
+        "baselineChainHashes": 495,
+        "earlyMalformedGas": 2939,
+        "highWorkChainHashes": 675,
+        "lateRootInvalidGas": 171941,
+        "noncanonicalTrailingByteGas": 4779,
+        "randomizerSearchCandidates": 4096,
+        "searchedHighWorkRootInvalidGas": 222161,
+        "signatureBytes": 2668,
+        "validGas": 171920
+      }
+    },
+    "hss-failures": {
+      "rfcCase1": {
+        "earlyMalformedGas": 2711,
+        "firstLevelInvalidGas": 1232905,
+        "lastLevelInvalidGas": 2388792,
+        "lastLevelTrailingByteGas": 1235808,
+        "messageBytes": 162,
+        "signatureBytes": 2644,
+        "validGas": 2388781
+      },
+      "rfcCase2": {
+        "earlyMalformedGas": 2699,
+        "firstLevelInvalidGas": 182425,
+        "lastLevelInvalidGas": 1409432,
+        "lastLevelTrailingByteGas": 185328,
+        "messageBytes": 131,
+        "signatureBytes": 3860,
+        "validGas": 1409421
+      }
+    },
+    "shared": {
+      "calls": 10,
+      "perCallExecutionGas": [
+        186564,
+        186286,
+        186287,
+        186286,
+        186286,
+        186287,
+        186286,
+        186287,
+        186286,
+        186287
+      ],
+      "scope": "Same transaction, fresh verifier frames; vm.cool requested before first call; observed access/memory behavior is not a fresh-transaction proof; repeated proof is not repeated account authorization",
+      "secondCallerExecutionGas": [
+        186561,
+        186286
+      ]
+    },
+    "account": {
+      "downstreamFailureGas": 223457,
+      "firstProtectedWriteGas": 243858,
+      "keyAndVerifierRotationGas": 231938,
+      "newSignerProtectedWriteGas": 220798,
+      "replayedActionGas": 6062,
+      "retiredFutureAuthorizationGas": 190950,
+      "scope": "Explicit address and known account/key/counter-slot vm.cool requests; local Cancun external CALL bracket includes account+target; H5/W4 public test signer; no transaction intrinsic/calldata gas or refund subtraction",
+      "signatureBytes": 2348,
+      "validExecuteCalldataBytes": 2692
+    },
+    "bounded": {
+      "callSucceeded": false,
+      "externalCallBracketGas": 63001,
+      "forwardedGasLimit": 50000,
+      "returnedBytes": 0
+    }
+  },
+  "parameterCoverage": [
+    {
+      "lmsType": 5,
+      "height": 5,
+      "otsType": 1,
+      "width": 1,
+      "parserAccepts": true,
+      "hasValidFixture": true,
+      "signatureBytes": 8684,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": true,
+      "conservativeSha256CallBound": 273
+    },
+    {
+      "lmsType": 5,
+      "height": 5,
+      "otsType": 2,
+      "width": 2,
+      "parserAccepts": true,
+      "hasValidFixture": true,
+      "signatureBytes": 4460,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
+      "conservativeSha256CallBound": 407
+    },
+    {
+      "lmsType": 5,
+      "height": 5,
+      "otsType": 3,
+      "width": 4,
+      "parserAccepts": true,
+      "hasValidFixture": true,
+      "signatureBytes": 2348,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
+      "conservativeSha256CallBound": 1013
+    },
+    {
+      "lmsType": 5,
+      "height": 5,
+      "otsType": 4,
+      "width": 8,
+      "parserAccepts": true,
+      "hasValidFixture": true,
+      "signatureBytes": 1292,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
+      "conservativeSha256CallBound": 8678
+    },
+    {
+      "lmsType": 6,
+      "height": 10,
+      "otsType": 1,
+      "width": 1,
+      "parserAccepts": true,
+      "hasValidFixture": false,
+      "signatureBytes": 8844,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": true,
+      "conservativeSha256CallBound": 278
+    },
+    {
+      "lmsType": 6,
+      "height": 10,
+      "otsType": 2,
+      "width": 2,
+      "parserAccepts": true,
+      "hasValidFixture": true,
+      "signatureBytes": 4620,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
+      "conservativeSha256CallBound": 412
+    },
+    {
+      "lmsType": 6,
+      "height": 10,
+      "otsType": 3,
+      "width": 4,
+      "parserAccepts": true,
+      "hasValidFixture": true,
+      "signatureBytes": 2508,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
+      "conservativeSha256CallBound": 1018
+    },
+    {
+      "lmsType": 6,
+      "height": 10,
+      "otsType": 4,
+      "width": 8,
+      "parserAccepts": true,
+      "hasValidFixture": true,
+      "signatureBytes": 1452,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
+      "conservativeSha256CallBound": 8683
+    },
+    {
+      "lmsType": 7,
+      "height": 15,
+      "otsType": 1,
+      "width": 1,
+      "parserAccepts": true,
+      "hasValidFixture": false,
+      "signatureBytes": 9004,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": true,
+      "conservativeSha256CallBound": 283
+    },
+    {
+      "lmsType": 7,
+      "height": 15,
+      "otsType": 2,
+      "width": 2,
+      "parserAccepts": true,
+      "hasValidFixture": false,
+      "signatureBytes": 4780,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
+      "conservativeSha256CallBound": 417
+    },
+    {
+      "lmsType": 7,
+      "height": 15,
+      "otsType": 3,
+      "width": 4,
+      "parserAccepts": true,
+      "hasValidFixture": true,
+      "signatureBytes": 2668,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
+      "conservativeSha256CallBound": 1023
+    },
+    {
+      "lmsType": 7,
+      "height": 15,
+      "otsType": 4,
+      "width": 8,
+      "parserAccepts": true,
+      "hasValidFixture": false,
+      "signatureBytes": 1612,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
+      "conservativeSha256CallBound": 8688
+    },
+    {
+      "lmsType": 8,
+      "height": 20,
+      "otsType": 1,
+      "width": 1,
+      "parserAccepts": true,
+      "hasValidFixture": true,
+      "signatureBytes": 9164,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": true,
+      "conservativeSha256CallBound": 288
+    },
+    {
+      "lmsType": 8,
+      "height": 20,
+      "otsType": 2,
+      "width": 2,
+      "parserAccepts": true,
+      "hasValidFixture": false,
+      "signatureBytes": 4940,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
+      "conservativeSha256CallBound": 422
+    },
+    {
+      "lmsType": 8,
+      "height": 20,
+      "otsType": 3,
+      "width": 4,
+      "parserAccepts": true,
+      "hasValidFixture": false,
+      "signatureBytes": 2828,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
+      "conservativeSha256CallBound": 1028
+    },
+    {
+      "lmsType": 8,
+      "height": 20,
+      "otsType": 4,
+      "width": 8,
+      "parserAccepts": true,
+      "hasValidFixture": false,
+      "signatureBytes": 1772,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
+      "conservativeSha256CallBound": 8693
+    },
+    {
+      "lmsType": 9,
+      "height": 25,
+      "otsType": 1,
+      "width": 1,
+      "parserAccepts": true,
+      "hasValidFixture": false,
+      "signatureBytes": 9324,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": true,
+      "conservativeSha256CallBound": 293
+    },
+    {
+      "lmsType": 9,
+      "height": 25,
+      "otsType": 2,
+      "width": 2,
+      "parserAccepts": true,
+      "hasValidFixture": false,
+      "signatureBytes": 5100,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
+      "conservativeSha256CallBound": 427
+    },
+    {
+      "lmsType": 9,
+      "height": 25,
+      "otsType": 3,
+      "width": 4,
+      "parserAccepts": true,
+      "hasValidFixture": false,
+      "signatureBytes": 2988,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
+      "conservativeSha256CallBound": 1033
+    },
+    {
+      "lmsType": 9,
+      "height": 25,
+      "otsType": 4,
+      "width": 8,
+      "parserAccepts": true,
+      "hasValidFixture": false,
+      "signatureBytes": 1932,
+      "signatureAloneExceedsCanonicalUserOp8192Bytes": false,
+      "conservativeSha256CallBound": 8698
+    }
+  ],
+  "independentHighWorkInvalidCases": 5,
+  "hssCoverage": {
+    "acceptedLevelsInParser": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "validOfficialFixturesAtLevels": [
+      2
+    ],
+    "digestAdapterValidTestAtLevels": [
+      1
+    ],
+    "allLevelParameterCombinationsCovered": false
+  },
+  "memory": {
+    "peakVerifierMemoryBytes": null,
+    "status": "Not established. Foundry opcode-trace experiment exceeded the default 500M test gas/memory budget when materializing its trace; removed from the ordinary test suite. Caller MSIZE and deprecated gasMemoryUsed are not used as callee-memory substitutes."
+  },
+  "adoptionReferences": {
+    "canonicalMempoolValidationGas": 500000,
+    "canonicalPackedUserOpBytes": 8192,
+    "source": "https://eips.ethereum.org/EIPS/eip-7562",
+    "userOperationIntegrationTested": false
+  },
+  "sourceSha256": {
+    "test/OperationalGas.t.sol": "6b5cd257586f9cf3e8edd545300b80c73b72976678e25eefcc60d829e1284206",
+    "scripts/performance-fixtures.py": "f8c7dda90f150aadff66b8379346c306005d24306b13de0ebf3ca4b0d02629b7",
+    "scripts/performance-report.py": "21295e37c1e89f8caac5d0f634a8a76065604f5cb5acaa3e97334f3178275976",
+    "contracts/crypto/LMS.sol": "76fce3d716a33c23fac49d589f5998ea2fbab918cb7a0fc521f8a2f191315fc6",
+    "contracts/crypto/HSS.sol": "3515a78ebcb69f699111623a4d93f5889d641fe4bdf19719329a9c596951c5e3",
+    "contracts/crypto/VerifyStatus.sol": "d942694552d479f73be82c789a5a98ef06550b85a4c2ba2dc818d2e66cc6bc82",
+    "contracts/adapters/ERC7913LMSVerifier.sol": "8b771eb5263d7ee77be12c7c16682fd4d62e21bc456e431765c031b365339468",
+    "contracts/adapters/ERC7913HSSVerifier.sol": "67c44226a5c745da8a827982f219da090c4cb5ea7d75b78da6611c6c9c53b9d5",
+    "contracts/accounts/PQAccount.sol": "f73cdb465414378f7b07c10525bbc078fb040d68c3b3f49f6f0cf95ad6f138a2",
+    "contracts/examples/ProtectedCounter.sol": "a2c044a8f2841e31505731294145de02cfe14b559df22f78427d8dcdccc49763",
+    "test/utils/LMSTestSigner.sol": "d18e73d41f3a7cef8248fe1bf97a7d59430b88ebbb074cc60e3f4085e52ba861"
+  },
+  "fixtureSha256": {
+    "test/vectors/lmsgo/gas.json": "7c0cc9906c940a2f7f02cb089f14918670f2f43e2793e60d5c3cbc6f6fc8eec4",
+    "test/vectors/lmsgo/vectors.json": "9597ed0e1ad7528891e02a0cd01d69c831dfda9e275939ef4cadfdff487bfa2e",
+    "test/vectors/lmsgo/tall.json": "807c5229577f55310fbe5b050000e20a4d84f3d38d51f89b394308e998d643aa",
+    "test/vectors/rfc8554/vectors.json": "b4847e33e60d28d98ddef0c0c580dd889958b491499421da15bc026df1e99162",
+    "test/vectors/performance-adversarial.json": "2fc483fee9112eb74d996b340dee1e1042ff31a8fd7d3191ec5802b666ed9f15"
+  },
+  "limits": [
+    "No throughput or block-share guarantee",
+    "No actual-fork gas equivalence with Sepolia",
+    "Finite public randomizer search is not a worst-case gas proof",
+    "Full-account gas uses H5/W4 test keys; live H10/W4 receipts remain separate",
+    "All parser parameters and HSS combinations are not covered by valid vectors",
+    "No independent professional audit"
+  ]
+}

@@ -8,6 +8,21 @@ Think of the verifier as checking a special stamp. The account also checks the d
 
 The first live proof is [this Sepolia action](https://sepolia.etherscan.io/tx/0xea8e2881e026bc6721df0add54ffba4723273d7097c337f0f38a717d2a9cdde5): a real LMS authorization changed the protected counter from 0 to 42, using 472,002 gas. An independent examiner passes 48 checks including deployed source/runtime checks and a [mined replay refusal](https://sepolia.etherscan.io/tx/0x4b72ca87f98f444d5ac4befb3bfd612a0f51ee35fa5e6241bc7359c36a3ecfbf). ML-DSA has been assessed and compiled as a candidate, but its prepared-key registration and integration tests remain pending; see [docs/MLDSA.md](docs/MLDSA.md).
 
+## Use it from another application
+
+For an installed package, start with [INTEGRATION.md](docs/INTEGRATION.md). The release is currently a local archive, not an approved registry publication:
+
+```sh
+# Maintainer checkout: builds the public JavaScript/declarations before packing.
+npm pack
+# Separate consumer project:
+npm install /absolute/path/to/pq-verify-0.1.0.tgz
+```
+
+Use `import {authorizationDigest, prepareAuthorization} from 'pq-verify/authorization'` and Node-only `import {signDigest} from 'pq-verify/signer'`. Solidity consumers import `pq-verify/contracts/adapters/ERC7913LMSVerifier.sol` with their own compiler/package mapping. The reference account is optional: another application may call ERC-7913 with its own trusted key, domain-separated action and replay policy. No Zama dependency is required. See [migration](docs/MIGRATION.md), [submission recovery](docs/SUBMISSION.md) and [audit readiness](docs/AUDIT_READINESS.md).
+
+The sections below describe the research/development checkout. Its tests, deployment artifacts and private operator state are not prerequisites of an installed consumer.
+
 ## Reproduce locally
 
 Requirements: Node 22+, npm, Go 1.24+, Python 3, Foundry (`forge`, `cast`, `anvil`) and Solidity 0.8.28. Foundry 1.4.4 is the initial tested toolchain. The compiler is pinned; first setup may download it. From this repository:
@@ -20,10 +35,17 @@ This installs locked npm dependencies, builds the contracts and signer, runs Sol
 
 `make verify` reruns checks without starting a chain. `python3 scripts/mutations.py` additionally challenges the Solidity suite with four deliberately introduced defects in temporary copies. `python3 examiner/mutations.py` challenges the separate mathematical implementation. These are different scopes and neither is a professional audit.
 
+`make verify-lifecycle` runs fresh local signing/submission/rotation failures and a
+read-only examiner: lost acknowledgement, unchanged retry, downstream rollback,
+pending-operation conflict and retired epoch. The [expanded requirements review](docs/SCOPE_REVIEW.md)
+records what passes and what is still missing. The [fresh standalone consumer](docs/FRESH_CONSUMER.md)
+used the actual packed library with its own application policy. Professional audit
+status and proposed scope are explicit in [audit readiness](docs/AUDIT_READINESS.md).
+
 ## Reuse the verifier
 
 ```solidity
-import {IERC7913SignatureVerifier} from "./contracts/interfaces/IERC7913SignatureVerifier.sol";
+import {IERC7913SignatureVerifier} from "pq-verify/contracts/interfaces/IERC7913SignatureVerifier.sol";
 
 // key: canonical 56-byte RFC 8554 LMS public key.
 // digest: the exact 32 bytes signed as an LMS message, without personal_sign.
@@ -39,7 +61,8 @@ Initial parser parameters are SHA-256 M32 LMS types 5..9 and N32 LMOTS types 1..
 ## Sign and submit an account instruction
 
 ```ts
-import { authorizationDigest, prepareAuthorization, signDigest } from './src/index.js';
+import { authorizationDigest, prepareAuthorization } from 'pq-verify/authorization';
+import { signDigest } from 'pq-verify/signer';
 
 const action = await prepareAuthorization(publicClient, account, {
   target, value: 0n, data: encodedTargetCall, deadline,
@@ -65,6 +88,12 @@ The isolated [Zama example](docs/ZAMA.md) now reuses the same account for a live
 
 - [Architecture and maintainable diagrams](docs/ARCHITECTURE.md)
 - [Threat model and operational limits](docs/SECURITY.md)
+- [Lifecycle and expanded scope](docs/SCOPE_REVIEW.md)
+- [Signer failure and recovery contract](docs/SIGNER_OPERATIONS.md)
+- [Key/verifier migration](docs/MIGRATION.md)
+- [Optional submission reconciliation](docs/SUBMISSION.md)
+- [Operational performance and parameter coverage](docs/PERFORMANCE.md)
+- [Adoption constraints and unsent technical questions](docs/ADOPTION.md)
 - [Fair measured benchmark](docs/BENCHMARKS.md)
 - [Live Zama example and review](docs/ZAMA.md)
 - [Draft public engineering update](docs/PUBLIC_UPDATE.md)

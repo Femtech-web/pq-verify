@@ -1,0 +1,150 @@
+import {
+  concat, encodeAbiParameters, hashTypedData, keccak256, parseAbi, parseAbiParameters, hexToBytes, isAddress,
+  type Address, type Hex, type PublicClient,
+} from 'viem';
+
+export const ERC7913_MAGIC = '0x024ad318' as const;
+export const accountAbi = parseAbi([
+  'constructor(address verifier_,bytes publicKey_,uint256 maxValue_)',
+  'function verifier() view returns (address)',
+  'function publicKey() view returns (bytes)',
+  'function nonce() view returns (uint256)',
+  'function signerEpoch() view returns (uint256)',
+  'function maxValue() view returns (uint256)',
+  'function authorizationDigest(address,uint256,bytes,uint256,uint256) view returns (bytes32)',
+  'function execute(address target,uint256 value,bytes data,uint256 actionNonce,uint256 deadline,bytes signature) returns (bytes)',
+  'function rotateSigner(address verifier_,bytes publicKey_)',
+]);
+export const verifierAbi = parseAbi([
+  'function verify(bytes key,bytes32 hash,bytes signature) view returns (bytes4)',
+]);
+
+export interface Authorization {
+  chainId: number;
+  account: Address;
+  verifier: Address;
+  publicKey: Hex;
+  signerEpoch: bigint;
+  target: Address;
+  value: bigint;
+  data: Hex;
+  nonce: bigint;
+  deadline: bigint;
+}
+
+export class AuthorizationStateError extends Error {
+  constructor(public readonly code: 'CHAIN_MISMATCH' | 'EXPIRED' | 'SIGNER_CHANGED' | 'NONCE_CHANGED' | 'VALUE_LIMIT', message: string) {
+    super(message);
+    this.name = 'AuthorizationStateError';
+  }
+}
+
+const UINT256_MAX = (1n << 256n) - 1n;
+function uint256(value: bigint, name: string) {
+  if (typeof value !== 'bigint' || value < 0n || value > UINT256_MAX) throw new Error(`${name} must be a uint256 bigint`);
+}
+function address(value: Address, name: string) {
+  if (typeof value !== 'string' || !isAddress(value)) throw new Error(`${name} must be a valid Ethereum address`);
+}
+function bytes(value: Hex, name: string, nonempty = false) {
+  if (typeof value !== 'string' || !/^0x(?:[0-9a-fA-F]{2})*$/.test(value) || (nonempty && value === '0x')) throw new Error(`${name} must be canonical ${nonempty ? 'nonempty ' : ''}hex bytes`);
+}
+export function validateAuthorization(a: Authorization): void {
+  if (!Number.isSafeInteger(a.chainId) || a.chainId <= 0) throw new Error('Invalid chainId');
+  address(a.account, 'account'); address(a.verifier, 'verifier'); address(a.target, 'target');
+  bytes(a.publicKey, 'publicKey', true); bytes(a.data, 'data');
+  uint256(a.value, 'value'); uint256(a.nonce, 'nonce'); uint256(a.deadline, 'deadline'); uint256(a.signerEpoch, 'signerEpoch');
+  if (a.signerEpoch === 0n) throw new Error('PQAccount signerEpoch starts at one');
+}
+
+const callTypes = { Call: [
+  { name: 'target', type: 'address' }, { name: 'value', type: 'uint256' },
+  { name: 'dataHash', type: 'bytes32' }, { name: 'nonce', type: 'uint256' },
+  { name: 'deadline', type: 'uint256' }, { name: 'signerHash', type: 'bytes32' },
+  { name: 'signerEpoch', type: 'uint256' },
+] } as const;
+
+/** EIP-712 Call; LMS signs these exact 32 bytes, without an Ethereum personal-sign prefix. */
+export function authorizationDigest(a: Authorization): Hex {
+  validateAuthorization(a);
+  return hashTypedData({
+    domain: { name: 'PQAccount', version: '1', chainId: a.chainId, verifyingContract: a.account },
+    types: callTypes, primaryType: 'Call',
+    message: { target: a.target, value: a.value, dataHash: keccak256(a.data), nonce: a.nonce,
+      deadline: a.deadline, signerHash: keccak256(concat([a.verifier, a.publicKey])), signerEpoch: a.signerEpoch },
+  });
+}
+
+export const supportedParameters = Object.freeze({
+  lmsTypes: [5, 6, 7, 8, 9], lmotsTypes: [1, 2, 3, 4], hssLevels: { min: 1, max: 8 },
+  developmentSigner: { lmsType: 6, lmotsType: 3, capacity: 1024 },
+});
+
+/** Inspect canonical raw RFC 8554 public keys; this does not validate their provenance. */
+export function inspectLmsKey(key: Hex) {
+  bytes(key, 'key', true);
+  const data = hexToBytes(key);
+  if (data.length !== 56) throw new Error('Expected a 56-byte LMS public key');
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const lmsType = view.getUint32(0, false), lmotsType = view.getUint32(4, false);
+  if (lmsType < 5 || lmsType > 9 || lmotsType < 1 || lmotsType > 4) throw new Error('Unsupported RFC 8554 parameter type');
+  const height = (lmsType - 4) * 5;
+  return { lmsType, lmotsType, height, capacity: 2 ** height, publicKeyBytes: 56,
+    signatureBytes: 44 + 32 * ([265, 133, 67, 34][lmotsType - 1] + height) };
+}
+
+export async function prepareAuthorization(client: PublicClient, account: Address,
+  action: Pick<Authorization, 'target' | 'value' | 'data' | 'deadline'>,
+  options: { expectedChainId?: number } = {}): Promise<Authorization> {
+  // Caller-owned objects may change while RPC promises are pending. Bind intent
+  // and chain policy once, before the first await (including injected transports).
+  action = Object.freeze({ target: action.target, value: action.value, data: action.data, deadline: action.deadline });
+  const expectedChainId = options.expectedChainId ?? client.chain?.id;
+  if (expectedChainId === undefined) throw new Error('Configure the client chain or supply expectedChainId');
+  address(account, 'account'); address(action.target, 'target'); bytes(action.data, 'data');
+  uint256(action.value, 'value'); uint256(action.deadline, 'deadline');
+  // One pinned block avoids composing a signer/nonce snapshot across a rotation.
+  const blockNumber = await client.getBlockNumber({ cacheTime: 0 });
+  const [chainId, verifier, publicKey, nonce, signerEpoch, maxValue, block] = await Promise.all([
+    client.getChainId(),
+    client.readContract({ address: account, abi: accountAbi, functionName: 'verifier', blockNumber }),
+    client.readContract({ address: account, abi: accountAbi, functionName: 'publicKey', blockNumber }),
+    client.readContract({ address: account, abi: accountAbi, functionName: 'nonce', blockNumber }),
+    client.readContract({ address: account, abi: accountAbi, functionName: 'signerEpoch', blockNumber }),
+    client.readContract({ address: account, abi: accountAbi, functionName: 'maxValue', blockNumber }),
+    client.getBlock({ blockNumber }),
+  ]);
+  if (chainId !== expectedChainId) throw new AuthorizationStateError('CHAIN_MISMATCH', 'RPC chain differs from the configured application chain');
+  if (action.value > maxValue) throw new AuthorizationStateError('VALUE_LIMIT', 'Action exceeds account maxValue');
+  if (action.deadline < block.timestamp) throw new AuthorizationStateError('EXPIRED', 'Authorization deadline has passed');
+  const result = { ...action, chainId, account, verifier, publicKey, nonce, signerEpoch };
+  validateAuthorization(result);
+  return Object.freeze(result);
+}
+
+/** No automatic nonce/epoch refresh: that would authorize a different instruction. */
+export async function assertAuthorizationCurrent(client: PublicClient, a: Authorization): Promise<void> {
+  a = Object.freeze({ ...a });
+  validateAuthorization(a);
+  const current = await prepareAuthorization(client, a.account, a, { expectedChainId: a.chainId });
+  if (current.nonce !== a.nonce) throw new AuthorizationStateError('NONCE_CHANGED', 'Account nonce changed; inspect pending or mined operations');
+  if (current.signerEpoch !== a.signerEpoch || current.verifier.toLowerCase() !== a.verifier.toLowerCase() || current.publicKey.toLowerCase() !== a.publicKey.toLowerCase()) throw new AuthorizationStateError('SIGNER_CHANGED', 'Signer authority changed; old instructions must not be silently re-signed');
+}
+
+/** An encoded standalone signer for OpenZeppelin SignatureChecker consumers. */
+export function encodeSigner(verifier: Address, key: Hex): Hex {
+  address(verifier, 'verifier'); bytes(key, 'key', true);
+  return concat([verifier, key]);
+}
+
+export async function verifyOnchain(client: PublicClient, verifier: Address, publicKey: Hex, digest: Hex, signature: Hex) {
+  address(verifier, 'verifier'); bytes(publicKey, 'publicKey', true); bytes(signature, 'signature');
+  if (!/^0x[0-9a-fA-F]{64}$/.test(digest)) throw new Error('Expected a 32-byte digest');
+  return (await client.readContract({ address: verifier, abi: verifierAbi, functionName: 'verify', args: [publicKey, digest, signature] })) === ERC7913_MAGIC;
+}
+
+/** Constructor args for deterministic review/deployment tools. */
+export function encodeAccountConstructor(verifier: Address, publicKey: Hex, maxValue: bigint) {
+  address(verifier, 'verifier'); bytes(publicKey, 'publicKey', true); uint256(maxValue, 'maxValue');
+  return encodeAbiParameters(parseAbiParameters('address,bytes,uint256'), [verifier, publicKey, maxValue]);
+}

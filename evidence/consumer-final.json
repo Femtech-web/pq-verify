@@ -1,0 +1,91 @@
+{
+  "scope": "Maintainer final-tarball rerun of the independently authored consumer fixture; local development only",
+  "chainId": 31337,
+  "verifier": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+  "journal": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+  "otherJournal": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+  "trustedKey": "0x00000006000000034c350721382d636fa797a6673cfac6b86ef51c996581ab27a88234f3790186a9a83c4d2d3b6e09b76544174c10637026",
+  "untrustedKey": "0x000000060000000361ce2ffd02c91e2c441be99bbdf981333cf1ef4bb38f74f98bb82682fbe71bffb122bbafe0e762353cef5b79826d85c1",
+  "digest": "0x03abd96b59fb6537764c090087c8f17c82e98b7bc1e4bf95c85af06b7ef4b06d",
+  "deadline": "1796635296",
+  "signatureBytes": 2508,
+  "checks": [
+    {
+      "label": "wrong-key",
+      "result": "reverted",
+      "errorName": "InvalidAuthorization",
+      "transactionHash": "0xeb2b4500746a63d31e2edce5975afbdd5b841792dbbdb680975e4fe4419ae3ef",
+      "gasUsed": "240071"
+    },
+    {
+      "label": "modified-instruction",
+      "result": "reverted",
+      "errorName": "InvalidAuthorization",
+      "transactionHash": "0xc4d052cd44af80eb921aa85b846e0782d4933c9d7fefd84b5355794b38875f61",
+      "gasUsed": "252614"
+    },
+    {
+      "label": "other-application-domain",
+      "result": "reverted",
+      "errorName": "InvalidAuthorization",
+      "transactionHash": "0x807adbb2ff2ee8ebf7a2badf218466f48e96bbcaf80b3c546fc365b2b48bcc0f",
+      "gasUsed": "260984"
+    },
+    {
+      "label": "other-chain-domain",
+      "result": "reverted",
+      "errorName": "InvalidAuthorization",
+      "transactionHash": "0x7446bd5eb31627c6d267f6e47fd42d57f0e90966b5db688ef7d2a91a31f605c7",
+      "gasUsed": "269388"
+    },
+    {
+      "label": "authorized-state-change",
+      "result": "success",
+      "transactionHash": "0xc4755fdfa77e04ba4f6fc2c0b181c197a7a28623c11abfef686ca4a4ee238fe3",
+      "gasUsed": "312920"
+    },
+    {
+      "label": "replay",
+      "result": "reverted",
+      "errorName": "BadNonce",
+      "transactionHash": "0xd46cbc80a2c8267c3733a190d528e41fc952cd45a3dd5d1c2a3d0996197a4af2",
+      "gasUsed": "64438"
+    }
+  ],
+  "finalState": {
+    "number": "42",
+    "nonce": "1"
+  },
+  "trustedSignerStatus": {
+    "capacity": 1024,
+    "config": {
+      "params": {
+        "LmsType": 6,
+        "OtsType": 3
+      },
+      "reservedTail": 8
+    },
+    "developmentOnly": true,
+    "fingerprint": "074c0640df25f9dc",
+    "nextLeaf": 2,
+    "publicKey": "0x00000006000000034c350721382d636fa797a6673cfac6b86ef51c996581ab27a88234f3790186a9a83c4d2d3b6e09b76544174c10637026",
+    "remainingIncludingRotation": 1022,
+    "remainingOrdinary": 1014
+  },
+  "untrustedSignerStatus": {
+    "capacity": 1024,
+    "config": {
+      "params": {
+        "LmsType": 6,
+        "OtsType": 3
+      },
+      "reservedTail": 8
+    },
+    "developmentOnly": true,
+    "fingerprint": "8229d929f6b654ed",
+    "nextLeaf": 1,
+    "publicKey": "0x000000060000000361ce2ffd02c91e2c441be99bbdf981333cf1ef4bb38f74f98bb82682fbe71bffb122bbafe0e762353cef5b79826d85c1",
+    "remainingIncludingRotation": 1023,
+    "remainingOrdinary": 1015
+  }
+}

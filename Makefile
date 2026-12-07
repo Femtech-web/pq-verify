@@ -1,6 +1,6 @@
 export GOCACHE := $(CURDIR)/.cache/go-build
 
-.PHONY: setup build verify reproduce verify-zama
+.PHONY: setup build verify reproduce verify-zama verify-lifecycle
 setup:
 	npm ci --ignore-scripts
 build:
@@ -20,3 +20,6 @@ reproduce: setup verify
 
 verify-zama:
 	cd examples/zama && npm ci --ignore-scripts --no-audit --no-fund && npm test && npm run typecheck
+
+verify-lifecycle: build
+	python3 scripts/lifecycle.py

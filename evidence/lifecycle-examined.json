@@ -1,0 +1,545 @@
+{
+  "environment": "disposable-local-anvil",
+  "checks": [
+    {
+      "name": "local chain",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "expected scenario set",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "independent destination-key acceptance scope",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "independent destination-key acceptance scope",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "lost-ack: independent LMS signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "outage-before-send: independent LMS signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "downstream-failure: independent LMS signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "old-operation-pending: independent LMS signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "retired-future-authorization: independent LMS signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "destination-key-acceptance: independent LMS signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "rotation-during-pending: independent LMS signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "new-key-control: independent LMS signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "destination-key-acceptance: independent LMS signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "explicit-return-to-earlier-key: independent LMS signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "ERC7913LMSVerifier source hash: contracts/adapters/ERC7913LMSVerifier.sol",
+      "passed": true,
+      "observed": "0x385ef088d3b90443fdaa73fb6745bf40cf115122210899e4358aa2741535cdd8"
+    },
+    {
+      "name": "ERC7913LMSVerifier source hash: contracts/crypto/LMS.sol",
+      "passed": true,
+      "observed": "0xbd589e7f059fadb26846774df82f0fb420f5569dae35a967eb809b53b4517972"
+    },
+    {
+      "name": "ERC7913LMSVerifier source hash: contracts/crypto/VerifyStatus.sol",
+      "passed": true,
+      "observed": "0xdb9d3eb92cb722edfd2c8c443921bf5dbb62fbbc153472959ac382026de9f226"
+    },
+    {
+      "name": "ERC7913LMSVerifier source hash: contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": "0x2b06ad2b0e38ac0b553ce428dc17afff62857f511239049964ee11dc4480886b"
+    },
+    {
+      "name": "ERC7913LMSVerifier compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "ERC7913LMSVerifier deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0x2d58205082fa2c89aed838b78827814652a29de769c805f1665ecf29c536ddf1",
+        "artifactKeccak256": "0x2d58205082fa2c89aed838b78827814652a29de769c805f1665ecf29c536ddf1"
+      }
+    },
+    {
+      "name": "PQAccount source hash: contracts/accounts/PQAccount.sol",
+      "passed": true,
+      "observed": "0x296adfafc9868abf215bc3e9ead65cd9590f58e866e0ce2183d72f71ba15de4f"
+    },
+    {
+      "name": "PQAccount source hash: contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": "0x2b06ad2b0e38ac0b553ce428dc17afff62857f511239049964ee11dc4480886b"
+    },
+    {
+      "name": "PQAccount compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "PQAccount deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0xa74b5adf2a7afcffed840fbfd62c40293f5b5e43541713d633389e468b3eddf8",
+        "artifactKeccak256": "0xa74b5adf2a7afcffed840fbfd62c40293f5b5e43541713d633389e468b3eddf8"
+      }
+    },
+    {
+      "name": "ProtectedCounter source hash: contracts/examples/ProtectedCounter.sol",
+      "passed": true,
+      "observed": "0x9ac791b960f785dab154c8b8cc00b7eb5013ef862828e84668628f38da13b2ab"
+    },
+    {
+      "name": "ProtectedCounter compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "ProtectedCounter deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0x67d18765adccbe333ebaad2944e1a962231f2711ab2007dad1fd09290eecc124",
+        "artifactKeccak256": "0x67d18765adccbe333ebaad2944e1a962231f2711ab2007dad1fd09290eecc124"
+      }
+    },
+    {
+      "name": "replacement verifier has same reviewed immutable runtime",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "fault target source and compiler",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "fault target constructor authority",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "fault target exact source-bound runtime and immutables",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "accepted-but-acknowledgement-lost: independently specified instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "accepted-but-acknowledgement-lost: scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "accepted-but-acknowledgement-lost: raw transaction hash",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "accepted-but-acknowledgement-lost: exact account execution calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "accepted-but-acknowledgement-lost: canonical receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "accepted-but-acknowledgement-lost: expected receipt status and bounded gas",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "accepted-but-acknowledgement-lost: historical account and protected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "accepted-but-acknowledgement-lost: permitted account state before block",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "unsubmitted-envelope-retried-unchanged: independently specified instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "unsubmitted-envelope-retried-unchanged: scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "unsubmitted-envelope-retried-unchanged: raw transaction hash",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "unsubmitted-envelope-retried-unchanged: exact account execution calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "unsubmitted-envelope-retried-unchanged: canonical receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "unsubmitted-envelope-retried-unchanged: expected receipt status and bounded gas",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "unsubmitted-envelope-retried-unchanged: historical account and protected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "unsubmitted-envelope-retried-unchanged: permitted account state before block",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "signature-accepted-downstream-write-reverted: independently specified instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "signature-accepted-downstream-write-reverted: scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "signature-accepted-downstream-write-reverted: raw transaction hash",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "signature-accepted-downstream-write-reverted: exact account execution calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "signature-accepted-downstream-write-reverted: canonical receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "signature-accepted-downstream-write-reverted: expected receipt status and bounded gas",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "signature-accepted-downstream-write-reverted: historical account and protected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "operator-reviewed-new-envelope-same-PQ-signature: independently specified instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "operator-reviewed-new-envelope-same-PQ-signature: scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "operator-reviewed-new-envelope-same-PQ-signature: raw transaction hash",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "operator-reviewed-new-envelope-same-PQ-signature: exact account execution calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "operator-reviewed-new-envelope-same-PQ-signature: canonical receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "operator-reviewed-new-envelope-same-PQ-signature: expected receipt status and bounded gas",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "operator-reviewed-new-envelope-same-PQ-signature: historical account and protected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "operator-reviewed-new-envelope-same-PQ-signature: permitted account state before block",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "approved-rotation-wins-pending-race: independently specified instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "approved-rotation-wins-pending-race: scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "approved-rotation-wins-pending-race: raw transaction hash",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "approved-rotation-wins-pending-race: exact account execution calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "approved-rotation-wins-pending-race: canonical receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "approved-rotation-wins-pending-race: expected receipt status and bounded gas",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "approved-rotation-wins-pending-race: historical account and protected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "approved-rotation-wins-pending-race: permitted account state before block",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "pending-old-action-rejected-after-rotation: independently specified instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "pending-old-action-rejected-after-rotation: scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "pending-old-action-rejected-after-rotation: raw transaction hash",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "pending-old-action-rejected-after-rotation: exact account execution calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "pending-old-action-rejected-after-rotation: canonical receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "pending-old-action-rejected-after-rotation: expected receipt status and bounded gas",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "pending-old-action-rejected-after-rotation: historical account and protected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "replacement-key-controls-next-action: independently specified instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "replacement-key-controls-next-action: scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "replacement-key-controls-next-action: raw transaction hash",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "replacement-key-controls-next-action: exact account execution calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "replacement-key-controls-next-action: canonical receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "replacement-key-controls-next-action: expected receipt status and bounded gas",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "replacement-key-controls-next-action: historical account and protected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "replacement-key-controls-next-action: permitted account state before block",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "owner-explicitly-reinstalls-earlier-key-at-new-epoch: independently specified instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "owner-explicitly-reinstalls-earlier-key-at-new-epoch: scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "owner-explicitly-reinstalls-earlier-key-at-new-epoch: raw transaction hash",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "owner-explicitly-reinstalls-earlier-key-at-new-epoch: exact account execution calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "owner-explicitly-reinstalls-earlier-key-at-new-epoch: canonical receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "owner-explicitly-reinstalls-earlier-key-at-new-epoch: expected receipt status and bounded gas",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "owner-explicitly-reinstalls-earlier-key-at-new-epoch: historical account and protected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "owner-explicitly-reinstalls-earlier-key-at-new-epoch: permitted account state before block",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "old-future-authorization-does-not-revive: independently specified instruction",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "old-future-authorization-does-not-revive: scoped signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "old-future-authorization-does-not-revive: raw transaction hash",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "old-future-authorization-does-not-revive: exact account execution calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "old-future-authorization-does-not-revive: canonical receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "old-future-authorization-does-not-revive: expected receipt status and bounded gas",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "old-future-authorization-does-not-revive: historical account and protected state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "failed downstream write rolled back, later explicit retry wrote 44",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "signature accepted then exact injected downstream failure",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "reviewed new envelope reuses identical authorization and signature",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "rotation executed before old pending operation in same block",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "retired signature has matching nonce/key but fails under current epoch",
+      "passed": true,
+      "observed": null
+    }
+  ],
+  "mismatches": 0,
+  "limitations": [
+    "Transport interruption and signer leaf observations are producer-side controlled tests",
+    "Examiner independently checks public signatures, historical state and receipts, using cast only for Keccak",
+    "RPC/compiler/local chain are trusted; no finality, live outage or professional audit claim"
+  ]
+}

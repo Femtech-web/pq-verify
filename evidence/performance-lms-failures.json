@@ -1,0 +1,57 @@
+{
+  "lms5ots3": {
+    "baselineChainHashes": 465,
+    "earlyMalformedGas": 2939,
+    "highWorkChainHashes": 645,
+    "lateRootInvalidGas": 159367,
+    "noncanonicalTrailingByteGas": 4715,
+    "randomizerSearchCandidates": 4096,
+    "searchedHighWorkRootInvalidGas": 209587,
+    "signatureBytes": 2348,
+    "validGas": 159346
+  },
+  "lms6ots2": {
+    "baselineChainHashes": 207,
+    "earlyMalformedGas": 2916,
+    "highWorkChainHashes": 249,
+    "lateRootInvalidGas": 110361,
+    "noncanonicalTrailingByteGas": 5152,
+    "randomizerSearchCandidates": 4096,
+    "searchedHighWorkRootInvalidGas": 122079,
+    "signatureBytes": 4620,
+    "validGas": 110340
+  },
+  "lms6ots3": {
+    "baselineChainHashes": 555,
+    "earlyMalformedGas": 2939,
+    "highWorkChainHashes": 630,
+    "lateRootInvalidGas": 186579,
+    "noncanonicalTrailingByteGas": 4747,
+    "randomizerSearchCandidates": 4096,
+    "searchedHighWorkRootInvalidGas": 207504,
+    "signatureBytes": 2508,
+    "validGas": 186558
+  },
+  "lms6ots4": {
+    "baselineChainHashes": 4590,
+    "earlyMalformedGas": 2950,
+    "highWorkChainHashes": 5865,
+    "lateRootInvalidGas": 1301918,
+    "noncanonicalTrailingByteGas": 4550,
+    "randomizerSearchCandidates": 4096,
+    "searchedHighWorkRootInvalidGas": 1657643,
+    "signatureBytes": 1452,
+    "validGas": 1301897
+  },
+  "lms7ots3": {
+    "baselineChainHashes": 495,
+    "earlyMalformedGas": 2939,
+    "highWorkChainHashes": 675,
+    "lateRootInvalidGas": 171941,
+    "noncanonicalTrailingByteGas": 4779,
+    "randomizerSearchCandidates": 4096,
+    "searchedHighWorkRootInvalidGas": 222161,
+    "signatureBytes": 2668,
+    "validGas": 171920
+  }
+}

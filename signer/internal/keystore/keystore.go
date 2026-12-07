@@ -65,14 +65,17 @@ type record struct {
 }
 
 type Keystore struct {
-	mu    sync.Mutex
-	dir   string
-	lock  *os.File
-	key   keyFile
-	id    [hbs.IDLen]byte
-	seed  []byte
-	h     uint32
-	crash func(Stage) error
+	mu            sync.Mutex
+	dir           string
+	lock          *os.File
+	key           keyFile
+	id            [hbs.IDLen]byte
+	seed          []byte
+	h             uint32
+	crash         func(Stage) error
+	publicKeyOnce sync.Once
+	publicKey     []byte
+	publicKeyErr  error
 }
 
 func validateConfig(cfg Config) (uint32, error) {
@@ -171,9 +174,15 @@ func (ks *Keystore) InjectCrash(stage Stage) {
 	}
 }
 
-func (ks *Keystore) PublicKey() ([]byte, error) { return hbs.PublicKey(ks.key.Params, ks.id, ks.seed) }
-func (ks *Keystore) Config() Config             { return ks.key.Config }
-func (ks *Keystore) Capacity() uint32           { return uint32(1) << ks.h }
+func (ks *Keystore) PublicKey() ([]byte, error) {
+	ks.publicKeyOnce.Do(func() {
+		ks.publicKey, ks.publicKeyErr = hbs.PublicKey(ks.key.Params, ks.id, ks.seed)
+	})
+	// Do not let callers mutate the key used to validate persisted signatures.
+	return append([]byte(nil), ks.publicKey...), ks.publicKeyErr
+}
+func (ks *Keystore) Config() Config   { return ks.key.Config }
+func (ks *Keystore) Capacity() uint32 { return uint32(1) << ks.h }
 func (ks *Keystore) Fingerprint() string {
 	pub, err := ks.PublicKey()
 	if err != nil {
@@ -294,12 +303,15 @@ func (ks *Keystore) Sign(digest [32]byte, rotation bool) (sig []byte, leaf uint3
 
 // Journal accepts complete temp records left by a crash before rename.
 // Torn temp records are ignored: the prior durable state still burns the leaf.
+// Every complete record must verify, including records for unrelated digests;
+// corruption must stop signing rather than silently passing as used capacity.
 func (ks *Keystore) Journal() ([]record, error) {
 	entries, err := os.ReadDir(filepath.Join(ks.dir, "journal"))
 	if err != nil {
 		return nil, err
 	}
 	var out []record
+	var publicKey []byte
 	seen := map[uint32]record{}
 	for _, e := range entries {
 		if !recordName.MatchString(e.Name()) {
@@ -325,6 +337,15 @@ func (ks *Keystore) Journal() ([]record, error) {
 		}
 		if prev, ok := seen[r.Leaf]; ok && prev != r {
 			return nil, errors.New("conflicting journal records for one leaf")
+		}
+		if publicKey == nil {
+			publicKey, err = ks.PublicKey()
+			if err != nil {
+				return nil, err
+			}
+		}
+		if !hbs.Verify(publicKey, d, s) {
+			return nil, errors.New("journal signature does not match its digest and public key")
 		}
 		seen[r.Leaf] = r
 		out = append(out, r)

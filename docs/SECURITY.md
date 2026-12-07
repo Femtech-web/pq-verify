@@ -13,7 +13,9 @@ The adversary can control the relayer, reorder or withhold instructions, change 
 | Reference account | Chain/account/target/value/calldata/nonce/deadline/signer/epoch scope | Owner can authorize a harmful action or unsafe replacement verifier |
 | Relayer | No signing-key authority; cannot change a signed instruction | Can copy, front-run the same intended action, censor, or waste its own fees |
 | Signing state | Process locking, serialized handle access, durable reservation, cached retries | Full rollback/cloned seed/malicious filesystem remain unsafe |
-| Successor signer | Rotation requires current signer authorization; epoch invalidates queued old instructions | No ownership proof; wrong key can lock account permanently |
+| Successor signer | Onchain rotation requires current authority; epoch invalidates old instructions. SDK checks approved runtime and exact destination-key acceptance | Client policy/proof can be bypassed by the owner; wrong key or unsafe verifier can lock out or compromise the account |
+| SDK preparation | Entry-time action/destination/policy snapshots, strict inputs and current chain/nonce/epoch checks | Numbered-block RPC observation is not atomic across reorgs or a finality guarantee |
+| Optional outbox | Exact signed envelope persisted before broadcast; same-byte retries, canonical receipt/context rechecks | Operator-provisioned durable local directory and trusted RPC/filesystem; no signing, replacement policy or application-result proof |
 | Host Ethereum | Ordinary contract execution | Native relayer signature and chain consensus are not made post-quantum |
 | Zama | Isolated live encrypted update; exact public ACL/runtime/receipt checks and operator viewer decryption | Underlying proof/KMS/coprocessor cryptography and private plaintext are not independently established by public examination |
 
@@ -33,4 +35,4 @@ The LMS parser implements SHA-256 M32 types 5..9 (H5, H10, H15, H20, H25) and LM
 
 Preserve exact compiler settings, source commits, dependency locks, pinned official fixtures, differential comparisons, negative controls and gas receipts. Review cryptographic parsing/assembly, authorization scope, signer crashes/concurrency, backup policy, and successor-verifier selection separately. Resolve material findings before claiming a milestone. A professional review must include the signer operational model and application policy, not just a Solidity verifier file.
 
-Pending assurance work includes broader parameter vectors, independent Solidity mutation testing, coverage analysis, static analysis and practical symbolic/formal checks. Do not present these as completed. Fair competitor benchmarking also remains separate from correctness testing.
+Four selected Solidity mutations and seven independent mathematical mutations are detected; that is finite evidence. Broader parameter vectors, coverage analysis, configured static analysis and practical symbolic/formal checks remain pending. The fair bare-verification competitor benchmark has passed; an equivalent complete-account comparison remains separate. See SCOPE_REVIEW.md for the current lifecycle matrix and AUDIT_READINESS.md for the uncommissioned external audit stage.

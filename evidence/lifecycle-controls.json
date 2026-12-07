@@ -1,0 +1,19 @@
+{
+  "scope": "local lifecycle examiner public-evidence controls",
+  "controls": [
+    {
+      "control": "producer relabels reverted downstream transaction as success",
+      "detected": true,
+      "requiredFailedCheck": "signature-accepted-downstream-write-reverted: expected receipt status and bounded gas"
+    },
+    {
+      "control": "producer substitutes another reviewed verifier for actual replacement",
+      "detected": true,
+      "requiredFailedCheck": "approved-rotation-wins-pending-race: independently specified instruction"
+    }
+  ],
+  "detected": 2,
+  "limitations": [
+    "Two selected expectation/binding substitutions, not exhaustive examiner verification"
+  ]
+}

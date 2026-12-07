@@ -6,7 +6,8 @@ The reusable boundary is `IERC7913SignatureVerifier.verify(bytes key, bytes32 ha
 flowchart LR
   Owner[Owner reviews exact instruction] --> SDK[TypeScript EIP-712 encoder]
   SDK --> Signer[Go development signer: private seed and durable index]
-  Signer --> Relay[Untrusted relayer: public instruction and signature]
+  Signer --> Outbox[Optional local outbox: saved signed relay envelope]
+  Outbox --> Relay[Untrusted relayer: public instruction and signature]
   Relay --> Account[PQAccount: scope, expiry, nonce, generation]
   Account --> Adapter[Approved immutable ERC-7913 verifier]
   Adapter --> Core[RFC 8554 LMS or HSS]
@@ -16,6 +17,25 @@ flowchart LR
 ```
 
 LMS/HSS cryptographic verification is separate from application authorization. Neither the relayer nor the target receives the private signing key. A future algorithm needs a separately validated ERC-7913 adapter; `PQAccount` does not parse LMS indices or lattice polynomials. Algorithm migration is a signed self-call to `rotateSigner`. A new verifier must be an inspected immutable contract; the reference account does not prove an arbitrary contract implements strong cryptography.
+
+## SDK and installed-package boundaries
+
+| Module | Responsibility |
+| --- | --- |
+| `authorization.ts`, public `pq-verify/authorization` | Pure digest/key helpers and RPC account preparation; no Node signer dependency |
+| `signing.ts`, public `pq-verify/signer` | Node-only delegation to the separately built Go development signer |
+| `migration.ts`, public `pq-verify/migration` | Owner-approved destination runtime policy, separate new-key acceptance proof and old-authorized self-call preparation |
+| `submission.ts`, public `pq-verify/submission` | Optional Node-only immutable raw relay envelope, canonical loading and point-in-time reconciliation; no signing or automatic replacement |
+| `examples/consumer` | Independently written application using the installed verifier with its own instruction digest and replay policy |
+
+Preparation snapshots caller inputs before asynchronous work and returns frozen
+authorizations. Numbered-block reads reduce mixed-state observations but do not
+provide atomic snapshots across reorgs or finality. The contract remains the
+authorization boundary. The optional outbox requires an operator-provisioned
+durable local directory. It persists exact bytes before sending and distinguishes
+not-found results from transport failures. Its receipt checks do not establish the
+application result; the examiner separately checks state. The generic Solidity
+verifier can be used without any of these SDK/account/signer modules.
 
 ## Exact authorization scope
 
@@ -56,14 +76,22 @@ Downstream failure reverts the complete transaction, including nonce and signer 
 ```mermaid
 sequenceDiagram
   participant O as Current signer
+  participant N as New signer
   participant A as PQAccount
   O->>O: Prepare new verifier and key; inspect both
+  O->>N: Separate scoped key-acceptance challenge
+  N-->>O: Proof verified with owner-approved destination
   O->>A: Old-signed execute(self,0,rotateSigner(newVerifier,newKey),...)
   A->>A: Validate with current verifier/key/epoch
   A->>A: Increment nonce; invoke self
   A->>A: Store new signer; increment signerEpoch
   Note over O,A: Old queued authorizations cannot revive after away/back rotation
 ```
+
+The SDK acceptance check prevents accidental installation of an unproven key.
+The contract does not enforce this client policy; the current owner can bypass
+the helper or deliberately choose an unsafe replacement. The proof consumes a
+new-key LMS leaf independently of the old-key rotation signature.
 
 ## Stateful signing operations
 

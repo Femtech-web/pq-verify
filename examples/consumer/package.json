@@ -1,0 +1,24 @@
+{
+  "name": "pq-verify-adopter-2bthiifx",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx consumer.ts",
+    "reproduce": "node reproduce.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "Standalone local consumer of packed pq-verify release",
+  "dependencies": {
+    "pq-verify": "file:../pq-verify-release-r3/pq-verify-0.1.0.tgz"
+  },
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

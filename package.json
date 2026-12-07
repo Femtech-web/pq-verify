@@ -6,7 +6,27 @@
   "license": "MIT",
   "description": "Experimental RFC8554 and ERC7913 authorization for Ethereum",
   "exports": {
-    ".": "./dist/index.js"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./authorization": {
+      "types": "./dist/authorization.d.ts",
+      "import": "./dist/authorization.js"
+    },
+    "./signer": {
+      "types": "./dist/signing.d.ts",
+      "import": "./dist/signing.js"
+    },
+    "./contracts/*": "./contracts/*",
+    "./migration": {
+      "types": "./dist/migration.d.ts",
+      "import": "./dist/migration.js"
+    },
+    "./submission": {
+      "types": "./dist/submission.d.ts",
+      "import": "./dist/submission.js"
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -14,7 +34,8 @@
     "test": "node --import tsx --test test/sdk/*.test.ts",
     "demo:local": "node --env-file-if-exists=.env --import tsx scripts/demo.ts",
     "prepare:sepolia": "node --import tsx scripts/demo.ts --prepare-sepolia",
-    "demo:sepolia": "node --env-file=.env --import tsx scripts/demo.ts --sepolia"
+    "demo:sepolia": "node --env-file=.env --import tsx scripts/demo.ts --sepolia",
+    "prepack": "npm run build"
   },
   "dependencies": {
     "viem": "2.58.10"
@@ -23,5 +44,23 @@
     "@types/node": "22.20.7",
     "tsx": "4.23.15",
     "typescript": "5.9.3"
-  }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist/",
+    "contracts/",
+    "signer/**/*.go",
+    "signer/go.mod",
+    "signer/go.sum",
+    "signer/README.md",
+    "README.md",
+    "LICENSE",
+    "docs/*.md",
+    "examiner/README.md",
+    "third_party/NOTICE.md"
+  ]
 }

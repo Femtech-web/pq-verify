@@ -1,0 +1,20 @@
+{
+  "rfcCase1": {
+    "earlyMalformedGas": 2711,
+    "firstLevelInvalidGas": 1232905,
+    "lastLevelInvalidGas": 2388792,
+    "lastLevelTrailingByteGas": 1235808,
+    "messageBytes": 162,
+    "signatureBytes": 2644,
+    "validGas": 2388781
+  },
+  "rfcCase2": {
+    "earlyMalformedGas": 2699,
+    "firstLevelInvalidGas": 182425,
+    "lastLevelInvalidGas": 1409432,
+    "lastLevelTrailingByteGas": 185328,
+    "messageBytes": 131,
+    "signatureBytes": 3860,
+    "validGas": 1409421
+  }
+}

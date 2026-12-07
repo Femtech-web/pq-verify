@@ -19,6 +19,7 @@ go build -o pq-lms ./cmd/pq-lms
 ./pq-lms sign --dir .secrets/example --digest 0x32_BYTE_DIGEST
 ./pq-lms verify --public-key 0xPUBLIC_KEY --digest 0x32_BYTE_DIGEST --signature 0xSIGNATURE
 go test -race ./...
+# Research checkout only: public RFC fixtures are not shipped in the npm package.
 go run ./cmd/pq-lms rfc-check --vectors ../test/vectors/rfc8554/vectors.json
 ```
 
@@ -54,7 +55,9 @@ a new leaf even when the earlier transaction never lands. Failed transactions do
 not refund signing capacity. `status` reports the next leaf after checking both
 state and journal; an intact journal prevents state-only rollback from reissuing
 released leaves. An intact state prevents journal deletion from rewinding the
-counter. Journal leaf names and embedded signature indices must agree.
+counter. Journal leaf names and embedded signature indices must agree. Every
+complete journal record must also cryptographically verify against its recorded
+digest and public key; corruption in an unrelated record stops new signing.
 
 There is no dependency on a QoreChain contract or blockchain high-water marker.
 The application nonce and signing index serve different purposes. An account
@@ -82,3 +85,6 @@ The source retains the vector generation tools for independently comparing the
 Solidity verifier against lms-go. Those tools create public test fixtures from
 fresh disposable keys and do not use an operator keystore. They are not a safe
 production signing API.
+
+For fault-by-fault guarantees, actual OS-process crash/concurrency tests, and the
+required manual recovery actions, see [signer operations](../docs/SIGNER_OPERATIONS.md).
