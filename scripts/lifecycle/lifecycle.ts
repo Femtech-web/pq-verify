@@ -337,7 +337,9 @@ writeFileSync(
     {
       environment: { network: 'disposable-local-anvil', chainId: 31337, evmVersion: 'cancun', ordering: 'fees' },
       sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-      sourceDirty: execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim().length > 0,
+      sourceDirty:
+        execFileSync('git', ['status', '--porcelain', '--', '.', ':(exclude)evidence'], { encoding: 'utf8' }).trim()
+          .length > 0,
       sourceSha256: Object.fromEntries(
         [
           'scripts/lifecycle/lifecycle.ts',

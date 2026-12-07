@@ -94,7 +94,7 @@ def main():
     if memory_examined["mismatches"]:
         raise ValueError("Memory examination failed")
     summary = {"schemaVersion": 2, "sourceCommit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-               "sourceDirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip()),
+               "sourceDirty": bool(subprocess.check_output(["git", "status", "--porcelain", "--", ".", ":(exclude)evidence"], cwd=ROOT, text=True).strip()),
                "localConditions": local_conditions, "bytecode": bytecode, "measured": measured,
                "parameterCoverage": matrix, "independentHighWorkInvalidCases": len(adversarial),
                "hssCoverage": {"acceptedLevelsInParser": [1, 2, 3, 4, 5, 6, 7, 8],

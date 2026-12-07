@@ -356,7 +356,9 @@ const manifest = {
     evmVersion: 'cancun',
     optimizerRuns: 10000,
     sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-    dirty: execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim().length !== 0,
+    dirty:
+      execFileSync('git', ['status', '--porcelain', '--', '.', ':(exclude)evidence'], { encoding: 'utf8' }).trim()
+        .length !== 0,
   },
   measurements: {
     keyPreparationMs: keyGenerationMs,
