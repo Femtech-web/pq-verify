@@ -4,7 +4,7 @@ pragma solidity ^0.8.28;
 import {Test} from "forge-std/Test.sol";
 import {MLDSA44Verifier} from "../src/MLDSA44Verifier.sol";
 import {unpackZPacked, unpackHFast} from "../src/Decode.sol";
-import {ERC7913MLDSA44Verifier} from "pq-core/adapters/ERC7913MLDSA44Verifier.sol";
+import {ERC7913MLDSA44Verifier} from "pq-core/experimental/ERC7913MLDSA44Verifier.sol";
 
 contract RuntimeData {
     constructor(bytes memory code) {

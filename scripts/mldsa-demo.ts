@@ -130,7 +130,7 @@ writeFileSync('evidence/mldsa-local.json', JSON.stringify({
   lmsKey, mldsaKey: registration.publicKey, wrongMldsaKey: wrong.publicKey,
   registrationValidation: registration.validation, preparedBlob: registration.preparedBlob,
   deployments, observations, acceptances,
-  sourceSha256: Object.fromEntries(['contracts/adapters/ERC7913MLDSA44Verifier.sol', 'algorithms/mldsa44/registration.py',
+  sourceSha256: Object.fromEntries(['contracts/experimental/ERC7913MLDSA44Verifier.sol', 'algorithms/mldsa44/registration.py',
     'scripts/mldsa-key.py', 'scripts/mldsa-demo.ts', 'algorithms/mldsa44/UPSTREAM.json'].map(p => [p, createHash('sha256').update(readFileSync(p)).digest('hex')])),
   limits: ['Local development only; no new public-chain transaction', 'Private seed generation/binding is producer-side trusted-host evidence, not public onchain proof',
     'Unvalidated owner-selected prepared blobs remain unsafe; no arbitrary-import registration supported', 'Educational Python signer is not production custody',

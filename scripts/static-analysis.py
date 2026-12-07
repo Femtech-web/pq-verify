@@ -25,6 +25,17 @@ def scan(target, report):
     return result['results'].get('detectors', []), command
 
 
+def portable(value):
+    """Drop machine-specific absolute paths so reports are identical across checkouts."""
+    if isinstance(value, dict):
+        return {k: portable(v) for k, v in value.items() if k != 'filename_absolute'}
+    if isinstance(value, list):
+        return [portable(v) for v in value]
+    if isinstance(value, str):
+        return '.' if value == str(ROOT) else value.replace(str(ROOT) + '/', '')
+    return value
+
+
 def unknown(findings, triage):
     reviewed = {item['id']: item for item in triage['findings']}
     return [d['id'] for d in findings if d['id'] not in reviewed
@@ -77,8 +88,8 @@ def main():
         stale = sorted({item['id'] for item in triage['findings']} - {item['id'] for item in findings})
         checks = [control(directory)] if args.controls else []
     report = {'scope': triage['scope'],
-              'toolVersions': expected, 'command': command[:-4] + ['--fail-none', '--disable-color'],
-              'sourceSha256': sources, 'findings': findings, 'reviewedFindings': triage['findings'],
+              'toolVersions': expected, 'command': portable(command[:-4] + ['--fail-none', '--disable-color']),
+              'sourceSha256': sources, 'findings': portable(findings), 'reviewedFindings': triage['findings'],
               'unreviewedFindingIds': unreviewed, 'staleReviewIds': stale, 'controls': checks,
               'passed': not unreviewed and not stale,
               'limitations': ['Reviewed findings remain visible; this does not mean zero findings',

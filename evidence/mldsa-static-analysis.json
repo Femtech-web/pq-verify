@@ -8,7 +8,7 @@
     "/usr/local/bin/python3",
     "-m",
     "slither",
-    "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44",
+    "algorithms/mldsa44",
     "--skip-clean",
     "--filter-paths",
     "(^|/)(test|lib|benchmarks|scripts)/",
@@ -34,7 +34,6 @@
             "start": 9291,
             "length": 668,
             "filename_relative": "src/MLDSA44Verifier.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
             "filename_short": "src/MLDSA44Verifier.sol",
             "is_dependency": false,
             "lines": [
@@ -66,7 +65,6 @@
                 "start": 1534,
                 "length": 8427,
                 "filename_relative": "src/MLDSA44Verifier.sol",
-                "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                 "filename_short": "src/MLDSA44Verifier.sol",
                 "is_dependency": false,
                 "lines": [
@@ -267,7 +265,6 @@
             "start": 9419,
             "length": 386,
             "filename_relative": "src/MLDSA44Verifier.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
             "filename_short": "src/MLDSA44Verifier.sol",
             "is_dependency": false,
             "lines": [
@@ -292,7 +289,6 @@
                 "start": 9291,
                 "length": 668,
                 "filename_relative": "src/MLDSA44Verifier.sol",
-                "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                 "filename_short": "src/MLDSA44Verifier.sol",
                 "is_dependency": false,
                 "lines": [
@@ -324,7 +320,6 @@
                     "start": 1534,
                     "length": 8427,
                     "filename_relative": "src/MLDSA44Verifier.sol",
-                    "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                     "filename_short": "src/MLDSA44Verifier.sol",
                     "is_dependency": false,
                     "lines": [
@@ -527,7 +522,6 @@
             "start": 9875,
             "length": 78,
             "filename_relative": "src/MLDSA44Verifier.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
             "filename_short": "src/MLDSA44Verifier.sol",
             "is_dependency": false,
             "lines": [
@@ -546,7 +540,6 @@
                 "start": 9291,
                 "length": 668,
                 "filename_relative": "src/MLDSA44Verifier.sol",
-                "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                 "filename_short": "src/MLDSA44Verifier.sol",
                 "is_dependency": false,
                 "lines": [
@@ -578,7 +571,6 @@
                     "start": 1534,
                     "length": 8427,
                     "filename_relative": "src/MLDSA44Verifier.sol",
-                    "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                     "filename_short": "src/MLDSA44Verifier.sol",
                     "is_dependency": false,
                     "lines": [
@@ -792,7 +784,6 @@
             "start": 6288,
             "length": 483,
             "filename_relative": "src/MLDSA44Verifier.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
             "filename_short": "src/MLDSA44Verifier.sol",
             "is_dependency": false,
             "lines": [
@@ -819,7 +810,6 @@
                 "start": 1534,
                 "length": 8427,
                 "filename_relative": "src/MLDSA44Verifier.sol",
-                "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                 "filename_short": "src/MLDSA44Verifier.sol",
                 "is_dependency": false,
                 "lines": [
@@ -1020,7 +1010,6 @@
             "start": 6456,
             "length": 181,
             "filename_relative": "src/MLDSA44Verifier.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
             "filename_short": "src/MLDSA44Verifier.sol",
             "is_dependency": false,
             "lines": [
@@ -1041,7 +1030,6 @@
                 "start": 6288,
                 "length": 483,
                 "filename_relative": "src/MLDSA44Verifier.sol",
-                "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                 "filename_short": "src/MLDSA44Verifier.sol",
                 "is_dependency": false,
                 "lines": [
@@ -1068,7 +1056,6 @@
                     "start": 1534,
                     "length": 8427,
                     "filename_relative": "src/MLDSA44Verifier.sol",
-                    "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                     "filename_short": "src/MLDSA44Verifier.sol",
                     "is_dependency": false,
                     "lines": [
@@ -1282,7 +1269,6 @@
             "start": 5583,
             "length": 268,
             "filename_relative": "src/MLDSA44Verifier.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
             "filename_short": "src/MLDSA44Verifier.sol",
             "is_dependency": false,
             "lines": [
@@ -1304,7 +1290,6 @@
                 "start": 1534,
                 "length": 8427,
                 "filename_relative": "src/MLDSA44Verifier.sol",
-                "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                 "filename_short": "src/MLDSA44Verifier.sol",
                 "is_dependency": false,
                 "lines": [
@@ -1505,7 +1490,6 @@
             "start": 5660,
             "length": 185,
             "filename_relative": "src/MLDSA44Verifier.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
             "filename_short": "src/MLDSA44Verifier.sol",
             "is_dependency": false,
             "lines": [
@@ -1525,7 +1509,6 @@
                 "start": 5583,
                 "length": 268,
                 "filename_relative": "src/MLDSA44Verifier.sol",
-                "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                 "filename_short": "src/MLDSA44Verifier.sol",
                 "is_dependency": false,
                 "lines": [
@@ -1547,7 +1530,6 @@
                     "start": 1534,
                     "length": 8427,
                     "filename_relative": "src/MLDSA44Verifier.sol",
-                    "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                     "filename_short": "src/MLDSA44Verifier.sol",
                     "is_dependency": false,
                     "lines": [
@@ -1761,7 +1743,6 @@
             "start": 7516,
             "length": 1558,
             "filename_relative": "src/MLDSA44Verifier.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
             "filename_short": "src/MLDSA44Verifier.sol",
             "is_dependency": false,
             "lines": [
@@ -1814,7 +1795,6 @@
                 "start": 1534,
                 "length": 8427,
                 "filename_relative": "src/MLDSA44Verifier.sol",
-                "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                 "filename_short": "src/MLDSA44Verifier.sol",
                 "is_dependency": false,
                 "lines": [
@@ -2015,7 +1995,6 @@
             "start": 8478,
             "length": 118,
             "filename_relative": "src/MLDSA44Verifier.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
             "filename_short": "src/MLDSA44Verifier.sol",
             "is_dependency": false,
             "lines": [
@@ -2035,7 +2014,6 @@
                 "start": 7516,
                 "length": 1558,
                 "filename_relative": "src/MLDSA44Verifier.sol",
-                "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                 "filename_short": "src/MLDSA44Verifier.sol",
                 "is_dependency": false,
                 "lines": [
@@ -2088,7 +2066,6 @@
                     "start": 1534,
                     "length": 8427,
                     "filename_relative": "src/MLDSA44Verifier.sol",
-                    "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                     "filename_short": "src/MLDSA44Verifier.sol",
                     "is_dependency": false,
                     "lines": [
@@ -2291,7 +2268,6 @@
             "start": 8683,
             "length": 227,
             "filename_relative": "src/MLDSA44Verifier.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
             "filename_short": "src/MLDSA44Verifier.sol",
             "is_dependency": false,
             "lines": [
@@ -2311,7 +2287,6 @@
                 "start": 7516,
                 "length": 1558,
                 "filename_relative": "src/MLDSA44Verifier.sol",
-                "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                 "filename_short": "src/MLDSA44Verifier.sol",
                 "is_dependency": false,
                 "lines": [
@@ -2364,7 +2339,6 @@
                     "start": 1534,
                     "length": 8427,
                     "filename_relative": "src/MLDSA44Verifier.sol",
-                    "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                     "filename_short": "src/MLDSA44Verifier.sol",
                     "is_dependency": false,
                     "lines": [
@@ -2578,7 +2552,6 @@
             "start": 5563,
             "length": 14923,
             "filename_relative": "src/Ntt.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/Ntt.sol",
             "filename_short": "src/Ntt.sol",
             "is_dependency": false,
             "lines": [
@@ -2957,7 +2930,6 @@
             "start": 5563,
             "length": 14923,
             "filename_relative": "src/Ntt.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/Ntt.sol",
             "filename_short": "src/Ntt.sol",
             "is_dependency": false,
             "lines": [
@@ -3336,7 +3308,6 @@
             "start": 25009,
             "length": 191,
             "filename_relative": "src/InvNtt.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/InvNtt.sol",
             "filename_short": "src/InvNtt.sol",
             "is_dependency": false,
             "lines": [
@@ -3373,7 +3344,6 @@
             "start": 49360,
             "length": 1049,
             "filename_relative": "src/Ntt.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/Ntt.sol",
             "filename_short": "src/Ntt.sol",
             "is_dependency": false,
             "lines": [
@@ -3435,7 +3405,6 @@
             "start": 50482,
             "length": 518,
             "filename_relative": "src/Ntt.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/Ntt.sol",
             "filename_short": "src/Ntt.sol",
             "is_dependency": false,
             "lines": [
@@ -3482,7 +3451,6 @@
             "start": 47693,
             "length": 253,
             "filename_relative": "src/Ntt.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/Ntt.sol",
             "filename_short": "src/Ntt.sol",
             "is_dependency": false,
             "lines": [
@@ -3522,7 +3490,6 @@
             "start": 46704,
             "length": 941,
             "filename_relative": "src/Ntt.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/Ntt.sol",
             "filename_short": "src/Ntt.sol",
             "is_dependency": false,
             "lines": [
@@ -3579,7 +3546,6 @@
             "start": 26084,
             "length": 575,
             "filename_relative": "src/InvNtt.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/InvNtt.sol",
             "filename_short": "src/InvNtt.sol",
             "is_dependency": false,
             "lines": [
@@ -3627,7 +3593,6 @@
             "start": 48021,
             "length": 1200,
             "filename_relative": "src/Ntt.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/Ntt.sol",
             "filename_short": "src/Ntt.sol",
             "is_dependency": false,
             "lines": [
@@ -3690,7 +3655,6 @@
             "start": 44084,
             "length": 587,
             "filename_relative": "src/Ntt.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/Ntt.sol",
             "filename_short": "src/Ntt.sol",
             "is_dependency": false,
             "lines": [
@@ -3740,7 +3704,6 @@
             "start": 45556,
             "length": 985,
             "filename_relative": "src/Ntt.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/Ntt.sol",
             "filename_short": "src/Ntt.sol",
             "is_dependency": false,
             "lines": [
@@ -3797,7 +3760,6 @@
             "start": 43676,
             "length": 188,
             "filename_relative": "src/Ntt.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/Ntt.sol",
             "filename_short": "src/Ntt.sol",
             "is_dependency": false,
             "lines": [
@@ -3834,7 +3796,6 @@
             "start": 36464,
             "length": 1645,
             "filename_relative": "src/Decode.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/Decode.sol",
             "filename_short": "src/Decode.sol",
             "is_dependency": false,
             "lines": [
@@ -3913,7 +3874,6 @@
             "start": 25494,
             "length": 588,
             "filename_relative": "src/InvNtt.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/InvNtt.sol",
             "filename_short": "src/InvNtt.sol",
             "is_dependency": false,
             "lines": [
@@ -3963,7 +3923,6 @@
             "start": 44673,
             "length": 574,
             "filename_relative": "src/Ntt.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/Ntt.sol",
             "filename_short": "src/Ntt.sol",
             "is_dependency": false,
             "lines": [
@@ -4011,7 +3970,6 @@
             "start": 38314,
             "length": 1890,
             "filename_relative": "src/Decode.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/Decode.sol",
             "filename_short": "src/Decode.sol",
             "is_dependency": false,
             "lines": [
@@ -4096,7 +4054,6 @@
             "start": 2878,
             "length": 31,
             "filename_relative": "src/MLDSA44Verifier.sol",
-            "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
             "filename_short": "src/MLDSA44Verifier.sol",
             "is_dependency": false,
             "lines": [
@@ -4113,7 +4070,6 @@
                 "start": 1534,
                 "length": 8427,
                 "filename_relative": "src/MLDSA44Verifier.sol",
-                "filename_absolute": "/Users/mac/work/web3/zama/pq-verify/algorithms/mldsa44/src/MLDSA44Verifier.sol",
                 "filename_short": "src/MLDSA44Verifier.sol",
                 "is_dependency": false,
                 "lines": [
