@@ -5,8 +5,8 @@ import { anvil, sepolia } from 'viem/chains';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { accountAbi, authorizationDigest, prepareAuthorization, verifyOnchain } from '../src/index.js';
-import { signDigest } from '../src/signing.js';
+import { accountAbi, authorizationDigest, prepareAuthorization, verifyOnchain } from '../../src/index.js';
+import { signDigest } from '../../src/signing.js';
 
 let stage = 'configuration';
 // Report a short reason without exposing credential-bearing URLs or keys.

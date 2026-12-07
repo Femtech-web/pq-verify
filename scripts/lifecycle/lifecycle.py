@@ -8,7 +8,7 @@ import sys
 import time
 import urllib.request
 
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[2]
 env = dict(os.environ, LOCAL_RPC_URL='http://127.0.0.1:8551')
 chain = subprocess.Popen(
     ['anvil', '--host', '127.0.0.1', '--port', '8551', '--chain-id', '31337',
@@ -28,7 +28,7 @@ try:
             time.sleep(0.1)
     else:
         raise RuntimeError('Disposable chain unavailable')
-    subprocess.run(['node', '--import', 'tsx', 'scripts/lifecycle.ts'], cwd=root, env=env, check=True)
+    subprocess.run(['node', '--import', 'tsx', 'scripts/lifecycle/lifecycle.ts'], cwd=root, env=env, check=True)
     subprocess.run([sys.executable, 'examiner/lifecycle.py', '--rpc', env['LOCAL_RPC_URL']], cwd=root, check=True)
     subprocess.run([sys.executable, 'examiner/lifecycle_controls.py', '--rpc', env['LOCAL_RPC_URL']], cwd=root, check=True)
 finally:

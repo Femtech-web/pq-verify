@@ -11,7 +11,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "examiner"))
 from live import dynamic, hx, keccak, raw, selector, word
 from memory_trace import summarize
@@ -190,7 +190,7 @@ def main():
                "method": "Executed geth-style stack operands, memory/storage snapshots disabled; highest touched byte per root verifier frame rounded to 32 bytes; calibrated against actual snapshot arrays and nested controls",
                "deployments": deployments, "controls": controls, "calibrations": calibrations, "cases": results,
                "sourceSha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
-                                for name in ("scripts/memory-profile.py", "examiner/memory_trace.py")},
+                                for name in ("scripts/analysis/memory-profile.py", "examiner/memory_trace.py")},
                "fixtureSha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
                                  for name in ("test/vectors/lmsgo/gas.json", "test/vectors/rfc8554/vectors.json")},
                "limits": ["Local Cancun transactions only, not a Sepolia memory/gas claim", "No private keys, signer calls or secret inputs",

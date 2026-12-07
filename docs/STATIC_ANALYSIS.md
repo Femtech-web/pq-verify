@@ -19,14 +19,14 @@ alternative kernel and one naming convention. Preserve the byte-identical
 upstream source; unused source functions are not advertised as public entry
 points. Raw helper bytecode is not analyzed by Slither.
 
-`scripts/static-analysis.py` rejects tool/compile failure, changed production
+`scripts/analysis/static-analysis.py` rejects tool/compile failure, changed production
 source sets/hashes, unknown finding IDs/types/severity and stale review IDs.
 It does not automatically approve findings or blanket-exclude detectors. The
 production scan excludes tests, dependencies, scripts and benchmarks. Exact
 dispositions are in `config/{static-analysis-triage,mldsa-static-analysis-triage}.json`.
 
 ```sh
-python3 -m pip install -r tools/static-analysis-requirements.txt
+python3 -m pip install -r config/static-analysis-requirements.txt
 make verify-analysis
 ```
 

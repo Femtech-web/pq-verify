@@ -23,11 +23,11 @@ pack:
 
 # Installs the packed tarball into a fresh project outside this repository.
 verify-package: pack
-	node scripts/check-package.mjs .cache/releases/pq-verify-$(shell node -p "require('./package.json').version").tgz
+	node scripts/release/check-package.mjs .cache/releases/pq-verify-$(shell node -p "require('./package.json').version").tgz
 
 # After publishing: the registry artifact must equal the tested tarball.
 verify-registry:
-	node scripts/check-package.mjs .cache/releases/pq-verify-$(shell node -p "require('./package.json').version").tgz --registry $(shell node -p "require('./package.json').version")
+	node scripts/release/check-package.mjs .cache/releases/pq-verify-$(shell node -p "require('./package.json').version").tgz --registry $(shell node -p "require('./package.json').version")
 
 verify-standalone: pack
 	node examples/standalone/reproduce.mjs
@@ -37,13 +37,13 @@ verify-demo: pack
 	cd demo && npm install --no-audit --no-fund && npm test && npm run build
 
 reproduce: setup verify
-	python3 scripts/reproduce.py
+	python3 scripts/demo/reproduce.py
 
 verify-zama:
 	cd examples/zama && npm ci --ignore-scripts --no-audit --no-fund && npm test && npm run typecheck
 
 verify-lifecycle: build
-	python3 scripts/lifecycle.py
+	python3 scripts/lifecycle/lifecycle.py
 
 setup-mldsa:
 	python3 -m venv .cache/mldsa-venv
@@ -51,13 +51,13 @@ setup-mldsa:
 
 verify-mldsa: build
 	.cache/mldsa-venv/bin/python algorithms/mldsa44/tools/build_f1600_batch.py --check
-	.cache/mldsa-venv/bin/python scripts/mldsa-vectors.py --check
+	.cache/mldsa-venv/bin/python scripts/mldsa/mldsa-vectors.py --check
 	forge test --root algorithms/mldsa44
-	python3 scripts/mldsa.py
+	python3 scripts/mldsa/mldsa.py
 
 verify-analysis:
-	python3 scripts/static-analysis.py --controls
-	python3 scripts/static-analysis.py --mldsa
+	python3 scripts/analysis/static-analysis.py --controls
+	python3 scripts/analysis/static-analysis.py --mldsa
 
 verify-framework: build pack
 	node examples/openzeppelin/reproduce.mjs
@@ -65,8 +65,8 @@ verify-framework: build pack
 verify-memory: build
 	forge build --force --silent
 	forge build --root algorithms/mldsa44 --silent
-	python3 scripts/memory.py
-	python3 scripts/mldsa-memory.py
+	python3 scripts/analysis/memory.py
+	python3 scripts/mldsa/mldsa-memory.py
 
 # Run without -j: Foundry/static-analysis steps share compiler output directories.
 verify-extended: verify verify-analysis verify-mldsa verify-framework verify-memory verify-package

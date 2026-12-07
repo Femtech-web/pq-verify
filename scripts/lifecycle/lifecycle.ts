@@ -10,10 +10,10 @@ import {
 } from 'viem';
 import { mnemonicToAccount } from 'viem/accounts';
 import { anvil } from 'viem/chains';
-import { accountAbi, authorizationDigest, prepareAuthorization, type Authorization } from '../src/authorization.js';
-import { prepareSignerRotation } from '../src/migration.js';
-import { signDigest } from '../src/signing.js';
-import { broadcastSubmission, inspectSubmission, loadSubmission, persistSubmission, SubmissionUncertainError, type SubmissionRecord } from '../src/submission.js';
+import { accountAbi, authorizationDigest, prepareAuthorization, type Authorization } from '../../src/authorization.js';
+import { prepareSignerRotation } from '../../src/migration.js';
+import { signDigest } from '../../src/signing.js';
+import { broadcastSubmission, inspectSubmission, loadSubmission, persistSubmission, SubmissionUncertainError, type SubmissionRecord } from '../../src/submission.js';
 
 const rpc = process.env.LOCAL_RPC_URL ?? 'http://127.0.0.1:8551';
 if (!['localhost', '127.0.0.1', '[::1]'].includes(new URL(rpc).hostname)) throw new Error('Local lifecycle requires loopback RPC');
@@ -186,7 +186,7 @@ writeFileSync('evidence/lifecycle.json', JSON.stringify({
   environment: { network: 'disposable-local-anvil', chainId: 31337, evmVersion: 'cancun', ordering: 'fees' },
   sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   sourceDirty: execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim().length > 0,
-  sourceSha256: Object.fromEntries(['scripts/lifecycle.ts', 'scripts/lifecycle.py', 'examiner/lifecycle.py',
+  sourceSha256: Object.fromEntries(['scripts/lifecycle/lifecycle.ts', 'scripts/lifecycle/lifecycle.py', 'examiner/lifecycle.py',
     'examiner/lifecycle_controls.py', 'examiner/rfc8554.py', 'examiner/live.py',
     'src/authorization.ts', 'src/migration.ts', 'src/signing.ts', 'src/submission.ts',
     'signer/internal/keystore/keystore.go', 'signer/internal/hbs/hbs.go', 'test/utils/LifecycleTarget.sol',

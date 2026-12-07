@@ -8,14 +8,14 @@ Large signatures and expensive verification do not necessarily imply large EVM m
 
 The profiler deploys the existing LMS/HSS adapters and raw-message verification harness unchanged. It does not modify production cryptography, account logic, compiler settings, SDKs or historical Sepolia evidence. It complements `PERFORMANCE.md` and its gas/failure measurements.
 
-- `scripts/memory.py`: creates and stops a disposable loopback Anvil chain, runs profiling and examination.
-- `scripts/memory-profile.py`: deploys exact artifacts and tiny known-memory controls; streams JSON-RPC traces directly into compressed files.
+- `scripts/analysis/memory.py`: creates and stops a disposable loopback Anvil chain, runs profiling and examination.
+- `scripts/analysis/memory-profile.py`: deploys exact artifacts and tiny known-memory controls; streams JSON-RPC traces directly into compressed files.
 - `examiner/memory_trace.py`: bounded JSON opcode reader and primary executed-operand accounting.
 - `examiner/memory.py`: second operand-accounting formulation, actual-snapshot calibration, trace/source integrity, RPC receipt/runtime and independent cryptographic checks.
 
 ```sh
 forge build --offline
-python3 scripts/memory.py
+python3 scripts/analysis/memory.py
 ```
 
 Observed initial complete run: **nine actual verifier transactions**, five known-memory controls, one actual verifier snapshot calibration, and **108 examiner checks with zero mismatches**. Summaries are `evidence/memory.json` and `evidence/memory-examined.json`. Trace files are regenerated under ignored `.cache/memory-traces/`; the public summary pins both compressed and uncompressed SHA-256 hashes.
@@ -84,7 +84,7 @@ The ML-DSA extension profiles the deployed **core root frame only**. It is a sep
 
 ```sh
 forge build --root algorithms/mldsa44 --offline
-python3 scripts/mldsa-memory.py
+python3 scripts/mldsa/mldsa-memory.py
 ```
 
 The workflow starts and stops a fresh loopback Anvil on port 8556, deploys the pinned Keccak helper, the public fixture's prepared-key blob and the actual ML-DSA-44 core. `evidence/mldsa-memory.json` pins their deployed bytes/hashes, exact inputs, receipts, trace identities and compiler/source binding. The separate checker is `examiner/mldsa_memory.py`; it shares the streaming reader, uses its own opcode-range formulation and verifies both verdicts with `dilithium-py` and `pqcrypto`. It also independently reconstructs the exact two scenarios and calldata from the fixed public fixture, rather than accepting their labels or expected results from the report.

@@ -7,9 +7,9 @@ import { join, resolve } from 'node:path';
 import { concatHex, createPublicClient, createWalletClient, encodeFunctionData, hexToBytes, http, keccak256, padHex, parseAbi, toHex, type Abi, type Address, type Hex } from 'viem';
 import { mnemonicToAccount } from 'viem/accounts';
 import { anvil } from 'viem/chains';
-import { accountAbi, authorizationDigest, prepareAuthorization, type Authorization } from '../src/authorization.js';
-import { prepareSignerRotation } from '../src/migration.js';
-import { signDigest } from '../src/signing.js';
+import { accountAbi, authorizationDigest, prepareAuthorization, type Authorization } from '../../src/authorization.js';
+import { prepareSignerRotation } from '../../src/migration.js';
+import { signDigest } from '../../src/signing.js';
 
 const rpc = process.env.LOCAL_RPC_URL ?? 'http://127.0.0.1:8555';
 assert(['127.0.0.1', 'localhost', '[::1]'].includes(new URL(rpc).hostname));
@@ -26,7 +26,7 @@ const signer = resolve('signer/pq-lms');
 const lmsDirectory = join(work, 'lms');
 const lmsKey = JSON.parse(execFileSync(signer, ['keygen', '--dir', lmsDirectory], { encoding: 'utf8' })).publicKey as Hex;
 const keyCommand = (command: string, directory: string, digest?: Hex) => JSON.parse(execFileSync(python,
-  ['scripts/mldsa-key.py', command, '--dir', directory, ...(digest ? ['--digest', digest] : [])], { encoding: 'utf8' }));
+  ['scripts/mldsa/mldsa-key.py', command, '--dir', directory, ...(digest ? ['--digest', digest] : [])], { encoding: 'utf8' }));
 const mldsaDirectory = join(work, 'mldsa'), wrongDirectory = join(work, 'untrusted-mldsa');
 const registration = keyCommand('provision', mldsaDirectory) as { publicKey: Hex; preparedBlob: Hex; validation: Record<string, boolean> };
 const wrong = keyCommand('provision', wrongDirectory) as typeof registration;
@@ -131,7 +131,7 @@ writeFileSync('evidence/mldsa-local.json', JSON.stringify({
   registrationValidation: registration.validation, preparedBlob: registration.preparedBlob,
   deployments, observations, acceptances,
   sourceSha256: Object.fromEntries(['contracts/experimental/ERC7913MLDSA44Verifier.sol', 'algorithms/mldsa44/registration.py',
-    'scripts/mldsa-key.py', 'scripts/mldsa-demo.ts', 'algorithms/mldsa44/UPSTREAM.json'].map(p => [p, createHash('sha256').update(readFileSync(p)).digest('hex')])),
+    'scripts/mldsa/mldsa-key.py', 'scripts/mldsa/mldsa-demo.ts', 'algorithms/mldsa44/UPSTREAM.json'].map(p => [p, createHash('sha256').update(readFileSync(p)).digest('hex')])),
   limits: ['Local development only; no new public-chain transaction', 'Private seed generation/binding is producer-side trusted-host evidence, not public onchain proof',
     'Unvalidated owner-selected prepared blobs remain unsafe; no arbitrary-import registration supported', 'Educational Python signer is not production custody',
     'Upstream Keccak core generator is unavailable; pinned runtime and behavioral tests do not repair provenance'],

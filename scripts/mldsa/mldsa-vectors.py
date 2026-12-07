@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'algorithms/mldsa44'))
 from registration import D, checked_public_blob, independent_blob, upstream_build, validate_registration
 from pqcrypto.sign.ml_dsa_44 import verify as c_verify

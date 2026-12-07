@@ -9,12 +9,12 @@ import subprocess
 import sys
 import time
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "examiner"))
 from live import address, dynamic, hx, keccak, raw, selector, word
 from memory_trace import extent, trace_events
 
-spec = importlib.util.spec_from_file_location("memory_profile", ROOT / "scripts/memory-profile.py")
+spec = importlib.util.spec_from_file_location("memory_profile", ROOT / "scripts/analysis/memory-profile.py")
 profile_io = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(profile_io)
 
@@ -109,7 +109,7 @@ def run(url):
                 "fixture": str(fixture_path.relative_to(ROOT)), "fixtureSha256": hashlib.sha256(fixture_path.read_bytes()).hexdigest(),
                 "publicKey": vector["publicKey"], "deployments": deployments, "cases": cases,
                 "sourceSha256": {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
-                                 for p in ("scripts/mldsa-memory.py", "examiner/memory_trace.py", "scripts/memory-profile.py", "algorithms/mldsa44/UPSTREAM.json")},
+                                 for p in ("scripts/mldsa/mldsa-memory.py", "examiner/memory_trace.py", "scripts/analysis/memory-profile.py", "algorithms/mldsa44/UPSTREAM.json")},
                 "limits": ["Core frame at depth 1 only; repeated sibling helper frames are ignored and no helper or total peak is claimed",
                            "512MiB raw trace response limit remains unchanged", "Local public test fixture, no production custody/registration claim",
                            "No public-chain transaction, throughput or professional audit claim", "Pinned raw helper generator provenance remains an upstream limitation"]}

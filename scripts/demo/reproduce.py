@@ -6,7 +6,7 @@ import subprocess
 import time
 import urllib.request
 
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[2]
 env = dict(os.environ, LOCAL_RPC_URL='http://127.0.0.1:8548')
 chain = subprocess.Popen(['anvil', '--host', '127.0.0.1', '--port', '8548', '--chain-id', '31337', '--hardfork', 'cancun', '--silent'], cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:
@@ -31,7 +31,7 @@ try:
         report = json.loads(outcome.stdout)
         print(name + ': ' + str(len(report['checks'])) + ' examiner checks, ' + str(report['mismatches']) + ' mismatches')
     examine('local', runtime=True)
-    subprocess.run(['node', '--import', 'tsx', 'scripts/rotation.ts'], cwd=root, env=env, check=True)
+    subprocess.run(['node', '--import', 'tsx', 'scripts/demo/rotation.ts'], cwd=root, env=env, check=True)
     examine('local-rotation')
     examine('local-after-rotation', runtime=True)
 finally:

@@ -15,7 +15,7 @@ make verify-package   # if you touch src/, package.json or contracts/
 
 `make verify-extended` adds static analysis, ML-DSA, memory profiling and the
 OpenZeppelin example; it needs `make setup-mldsa` and
-`python3 -m pip install -r tools/static-analysis-requirements.txt`.
+`python3 -m pip install -r config/static-analysis-requirements.txt`.
 
 ## Ground rules
 

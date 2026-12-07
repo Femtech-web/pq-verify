@@ -90,12 +90,12 @@ not Sepolia prices, means or throughput guarantees. Fresh keys change costs.
 make setup-mldsa
 make verify-mldsa
 # Optional authoritative input re-fetch, with exact pins checked:
-python3 scripts/fetch-mldsa-vectors.py
+python3 scripts/mldsa/fetch-mldsa-vectors.py
 ```
 
 Code: `contracts/experimental/ERC7913MLDSA44Verifier.sol`,
-`algorithms/mldsa44/registration.py`, `scripts/mldsa-key.py`,
-`scripts/mldsa-vectors.py`, `scripts/mldsa-demo.ts`, `examiner/mldsa.py`,
+`algorithms/mldsa44/registration.py`, `scripts/mldsa/mldsa-key.py`,
+`scripts/mldsa/mldsa-vectors.py`, `scripts/mldsa/mldsa-demo.ts`, `examiner/mldsa.py`,
 `algorithms/mldsa44/test/Integration.t.sol`. Public results are
 `evidence/mldsa-{vectors,local,local-examined,static-analysis,memory,memory-examined}.json`.
 Review findings and fixes are preserved in [reviews/2026-12-07-mldsa-review.md](reviews/2026-12-07-mldsa-review.md).
@@ -119,7 +119,7 @@ not Zama endorsement. ML-KEM is key establishment, outside signature verificatio
 - `contracts/experimental/ERC7913MLDSA44Verifier.sol`: the per-key ERC-7913 adapter.
 - `algorithms/mldsa44/`: the pinned Fireblocks core, helper bytecode, preparation
   code, registration validator and tests, built as a separate via-IR Foundry project.
-- `scripts/mldsa-key.py`, `scripts/mldsa-demo.ts`, `scripts/mldsa-vectors.py`,
+- `scripts/mldsa/mldsa-key.py`, `scripts/mldsa/mldsa-demo.ts`, `scripts/mldsa/mldsa-vectors.py`,
   `examiner/mldsa.py`: key provisioning, the local migration run, vectors and the
   public examiner.
 

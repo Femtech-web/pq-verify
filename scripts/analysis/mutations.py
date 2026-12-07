@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import tempfile
 
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[2]
 mutants = [
     ('wrong LMS message domain', 'contracts/crypto/LMS.sol', 'D_MESG = 0x8181', 'D_MESG = 0x8180', 'test_rfc8554_eachLevelVerifiesAsLms'),
     ('replay nonce check removed', 'contracts/accounts/PQAccount.sol', 'if (actionNonce != nonce) revert InvalidNonce();', '', 'test_replayRejected'),

@@ -90,8 +90,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.check.json",
     "test": "node --import tsx --test test/sdk/*.test.ts",
     "prepack": "npm run build",
-    "demo:local": "node --env-file-if-exists=.env --import tsx scripts/demo.ts",
-    "prepare:sepolia": "node --import tsx scripts/demo.ts --prepare-sepolia",
-    "demo:sepolia": "node --env-file=.env --import tsx scripts/demo.ts --sepolia"
+    "demo:local": "node --env-file-if-exists=.env --import tsx scripts/demo/demo.ts",
+    "prepare:sepolia": "node --import tsx scripts/demo/demo.ts --prepare-sepolia",
+    "demo:sepolia": "node --env-file=.env --import tsx scripts/demo/demo.ts --sepolia"
   }
 }

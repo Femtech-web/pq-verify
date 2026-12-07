@@ -6,7 +6,7 @@
   },
   "include": [
     "src",
-    "scripts/*.ts",
+    "scripts/**/*.ts",
     "test/sdk"
   ]
 }

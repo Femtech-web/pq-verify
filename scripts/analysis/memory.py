@@ -7,7 +7,7 @@ import sys
 import time
 import urllib.request
 
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[2]
 url = "http://127.0.0.1:8554"
 chain = subprocess.Popen(["anvil", "--host", "127.0.0.1", "--port", "8554", "--chain-id", "31337",
                           "--hardfork", "cancun", "--steps-tracing", "--silent"], cwd=root,
@@ -26,7 +26,7 @@ try:
             time.sleep(0.1)
     else:
         raise RuntimeError("Local memory chain did not start")
-    subprocess.run([sys.executable, "scripts/memory-profile.py", "--rpc", url], cwd=root, check=True)
+    subprocess.run([sys.executable, "scripts/analysis/memory-profile.py", "--rpc", url], cwd=root, check=True)
     subprocess.run([sys.executable, "examiner/memory.py", "--rpc", url], cwd=root, check=True)
 finally:
     chain.terminate()

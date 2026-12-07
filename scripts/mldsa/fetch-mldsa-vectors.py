@@ -6,7 +6,7 @@ from pathlib import Path
 import ssl
 import urllib.request
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 COMMIT = 'c719d09ba78c58c8a2083f0967c23fafb2e088bc'
 BASE = f'https://raw.githubusercontent.com/usnistgov/ACVP-Server/{COMMIT}/gen-val/json-files/'
 FILES = {

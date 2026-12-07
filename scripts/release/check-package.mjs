@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Installs a packed pq-verify tarball into fresh projects outside the repository
 // and exercises only its public surface: no workspace links or source imports.
-//   node scripts/check-package.mjs <tarball>                      before publishing
-//   node scripts/check-package.mjs <tarball> --registry <version> after publishing:
+//   node scripts/release/check-package.mjs <tarball>                      before publishing
+//   node scripts/release/check-package.mjs <tarball> --registry <version> after publishing:
 //     the registry artifact must be byte-identical to <tarball>, then is installed by name.
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';

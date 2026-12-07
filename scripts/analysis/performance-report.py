@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "examiner"))
 from rfc8554 import verify_lms
 
@@ -24,7 +24,7 @@ def decode(value):
 
 
 def main():
-    sources = ["test/OperationalGas.t.sol", "scripts/performance-fixtures.py", "scripts/performance-report.py",
+    sources = ["test/OperationalGas.t.sol", "scripts/vectors/performance-fixtures.py", "scripts/analysis/performance-report.py",
                "contracts/crypto/LMS.sol", "contracts/crypto/HSS.sol", "contracts/crypto/VerifyStatus.sol",
                "contracts/adapters/ERC7913LMSVerifier.sol", "contracts/adapters/ERC7913HSSVerifier.sol",
                "contracts/accounts/PQAccount.sol", "contracts/examples/ProtectedCounter.sol", "test/utils/LMSTestSigner.sol"]
