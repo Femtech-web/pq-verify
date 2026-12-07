@@ -28,6 +28,7 @@ var (
 	ErrExhausted = errors.New("no leaves available for this action: rotate the key")
 	ErrExists    = errors.New("keystore already exists")
 	ErrForeign   = errors.New("state or journal belongs to another key")
+	ErrClosed    = errors.New("keystore handle is closed")
 )
 
 var recordName = regexp.MustCompile(`^[0-9]{10}\.json(\.tmp)?$`)
@@ -76,6 +77,8 @@ type Keystore struct {
 	publicKeyOnce sync.Once
 	publicKey     []byte
 	publicKeyErr  error
+	// A closed handle no longer holds the directory lock, so it must never sign.
+	closed bool
 }
 
 func validateConfig(cfg Config) (uint32, error) {
@@ -160,6 +163,12 @@ func Open(dir string) (*Keystore, error) {
 }
 
 func (ks *Keystore) Close() error {
+	ks.mu.Lock()
+	defer ks.mu.Unlock()
+	if ks.closed {
+		return nil
+	}
+	ks.closed = true
 	syscall.Flock(int(ks.lock.Fd()), syscall.LOCK_UN)
 	return ks.lock.Close()
 }
@@ -219,6 +228,9 @@ func (ks *Keystore) writeState(st stateFile) error {
 func (ks *Keystore) Next() (uint32, error) {
 	ks.mu.Lock()
 	defer ks.mu.Unlock()
+	if ks.closed {
+		return 0, ErrClosed
+	}
 	st, err := ks.state()
 	if err != nil {
 		return 0, err
@@ -240,6 +252,9 @@ func (ks *Keystore) Next() (uint32, error) {
 func (ks *Keystore) Sign(digest [32]byte, rotation bool) (sig []byte, leaf uint32, err error) {
 	ks.mu.Lock()
 	defer ks.mu.Unlock()
+	if ks.closed {
+		return nil, 0, ErrClosed
+	}
 	st, err := ks.state()
 	if err != nil {
 		return nil, 0, err
@@ -289,7 +304,7 @@ func (ks *Keystore) Sign(digest [32]byte, rotation bool) (sig []byte, leaf uint3
 		return nil, 0, err
 	}
 	rec := record{Leaf: q, Digest: digestHex, Signature: hex.EncodeToString(sig), Key: ks.key.ID}
-	if err := writeDurable(ks.recordPath(q), rec); err != nil {
+	if err := writeNew(ks.recordPath(q), rec); err != nil {
 		return nil, 0, err
 	}
 	if err := ks.crash(AfterPersist); err != nil {
@@ -364,15 +379,44 @@ func readJSON(path string, v any) error {
 	return json.Unmarshal(data, v)
 }
 
+// writeNew durably creates path and fails if it already exists, so a journal
+// record can never be silently replaced. The hard link is the atomic step.
+func writeNew(path string, v any) error {
+	tmp := path + ".tmp"
+	if err := writeFileSync(tmp, v); err != nil {
+		return err
+	}
+	if err := os.Link(tmp, path); err != nil {
+		if errors.Is(err, os.ErrExist) {
+			return fmt.Errorf("journal record %s already exists: %w", filepath.Base(path), err)
+		}
+		return err
+	}
+	if err := os.Remove(tmp); err != nil {
+		return err
+	}
+	return syncDir(filepath.Dir(path))
+}
+
 // Atomic replacement on the local filesystem: write, fsync, rename, fsync
 // directory. Durability depends on the filesystem honoring these operations.
 func writeDurable(path string, v any) error {
+	tmp := path + ".tmp"
+	if err := writeFileSync(tmp, v); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		return err
+	}
+	return syncDir(filepath.Dir(path))
+}
+
+func writeFileSync(path string, v any) error {
 	data, err := json.MarshalIndent(v, "", " ")
 	if err != nil {
 		return err
 	}
-	tmp := path + ".tmp"
-	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
 	if err != nil {
 		return err
 	}
@@ -384,13 +428,11 @@ func writeDurable(path string, v any) error {
 		f.Close()
 		return err
 	}
-	if err := f.Close(); err != nil {
-		return err
-	}
-	if err := os.Rename(tmp, path); err != nil {
-		return err
-	}
-	d, err := os.Open(filepath.Dir(path))
+	return f.Close()
+}
+
+func syncDir(dir string) error {
+	d, err := os.Open(dir)
 	if err != nil {
 		return err
 	}
