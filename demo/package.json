@@ -1,0 +1,28 @@
+{
+  "name": "pq-verify-demo",
+  "private": true,
+  "type": "module",
+  "description": "Small web demo: a post-quantum LMS signature authorizes a Sepolia counter change",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p . && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "sign-increment": "node scripts/sign-increment.mjs"
+  },
+  "dependencies": {
+    "pq-verify": "file:../.cache/releases/pq-verify-0.1.0.tgz",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "viem": "2.58.10"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}
