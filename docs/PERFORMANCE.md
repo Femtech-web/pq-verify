@@ -87,4 +87,3 @@ H10. This is not a hardware benchmark.
 - Check the network's per-transaction gas cap and calldata pricing before
   choosing W8 or multi-level HSS.
 
-Comparison with Philogy's Lamport verifier: [BENCHMARKS.md](BENCHMARKS.md).

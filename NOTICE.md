@@ -24,8 +24,5 @@ following work.
   not part of the npm package.
 - **NIST ACVP-Server** revision `c719d09ba78c58c8a2083f0967c23fafb2e088bc`: public
   ML-DSA test inputs under `algorithms/mldsa44/test/vectors`.
-- **Philogy's Lamport verifier** (Philippe Dumonet, MIT, commit `0e6a37a13bb872163135a56ec34506532b3183b2`,
-  `benchmarks/philogy`): used only for a
-  benchmark comparison.
 - **OpenZeppelin Contracts 5.5.0** (MIT): used only by `examples/openzeppelin`.
 - **Zama FHEVM** packages: used only by `examples/zama`, under their own licenses.

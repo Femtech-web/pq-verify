@@ -17,7 +17,6 @@
     "lmsgo/tall.json": "807c5229577f55310fbe5b050000e20a4d84f3d38d51f89b394308e998d643aa",
     "lmsgo/vectors.json": "9597ed0e1ad7528891e02a0cd01d69c831dfda9e275939ef4cadfdff487bfa2e",
     "performance-adversarial.json": "2fc483fee9112eb74d996b340dee1e1042ff31a8fd7d3191ec5802b666ed9f15",
-    "philogy.json": "2f1637edd4fd1ec161392bdb2699c80a517112c3f611fa21f88c7271a23bc539",
     "rfc8554/vectors.json": "b4847e33e60d28d98ddef0c0c580dd889958b491499421da15bc026df1e99162"
   },
   "checks": 1087,

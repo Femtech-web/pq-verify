@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def scan(target, report):
     command = [sys.executable, '-m', 'slither', str(target), '--skip-clean',
-               '--filter-paths', r'(^|/)(test|lib|benchmarks|scripts)/',
+               '--filter-paths', r'(^|/)(test|lib|scripts)/',
                '--exclude-dependencies', '--json', str(report), '--fail-none', '--disable-color']
     outcome = subprocess.run(command, cwd=target, capture_output=True, text=True)
     if outcome.returncode or not report.exists():
