@@ -1,3 +1,4 @@
+import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { useState } from 'react';
 import { ExternalLink } from './components/ExternalLink';
 import { LiveCounter } from './components/LiveCounter';
@@ -14,6 +15,10 @@ export function App() {
 
   return (
     <>
+      <nav className="topbar" aria-label="Wallet">
+        <span className="brand">PQ-Verify</span>
+        <ConnectButton showBalance={false} chainStatus="icon" accountStatus="address" />
+      </nav>
       <header>
         <p className="tag">Experimental · Unaudited · Sepolia testnet</p>
         <h1>This counter only changes with a post‑quantum signature.</h1>

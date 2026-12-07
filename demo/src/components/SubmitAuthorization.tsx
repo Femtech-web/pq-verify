@@ -1,10 +1,12 @@
+import { useConnectModal } from '@rainbow-me/rainbowkit';
 import { accountAbi, assertAuthorizationCurrent, AuthorizationStateError, verifyOnchain } from 'pq-verify';
 import { useState } from 'react';
 import { BaseError, UserRejectedRequestError, type Hex, type TransactionReceipt } from 'viem';
+import { useAccount, useSwitchChain, useWriteContract } from 'wagmi';
 import { deployment, explorer } from '../config';
 import type { LiveState } from '../hooks/useLiveState';
 import { simulateExecute, type Outcome } from '../lib/account';
-import { connectWallet, publicClient, WalletError } from '../lib/client';
+import { publicClient } from '../lib/client';
 import { formatNumber } from '../lib/format';
 import { parsePayload, PayloadError, type SignedPayload } from '../lib/payload';
 import { ExternalLink } from './ExternalLink';
@@ -53,6 +55,10 @@ export function SubmitAuthorization({ live, onConfirmed }: Props) {
   const [problem, setProblem] = useState<string>();
   const [checking, setChecking] = useState(false);
   const [submission, setSubmission] = useState<Submission>({ stage: 'idle' });
+  const { isConnected, chainId } = useAccount();
+  const { openConnectModal } = useConnectModal();
+  const { switchChainAsync } = useSwitchChain();
+  const { writeContractAsync } = useWriteContract();
 
   async function check() {
     setChecking(true);
@@ -87,14 +93,13 @@ export function SubmitAuthorization({ live, onConfirmed }: Props) {
     setSubmission({ stage: 'wallet' });
     let hash: Hex | undefined;
     try {
-      const { wallet, address } = await connectWallet();
-      hash = await wallet.writeContract({
+      if (chainId !== deployment.chain.id) await switchChainAsync({ chainId: deployment.chain.id });
+      hash = await writeContractAsync({
         address: a.account,
         abi: accountAbi,
         functionName: 'execute',
         args: [a.target, a.value, a.data, a.nonce, a.deadline, signature],
-        account: address,
-        chain: deployment.chain,
+        chainId: deployment.chain.id,
       });
       setSubmission({ stage: 'submitted', hash });
       const receipt = await publicClient.waitForTransactionReceipt({ hash });
@@ -108,9 +113,7 @@ export function SubmitAuthorization({ live, onConfirmed }: Props) {
       setSubmission({ stage: 'confirmed', receipt, replay });
     } catch (e) {
       const text =
-        e instanceof WalletError ? e.message
-        : e instanceof BaseError && e.walk(x => x instanceof UserRejectedRequestError) ? 'Cancelled in your wallet.'
-        : message(e);
+        e instanceof BaseError && e.walk(x => x instanceof UserRejectedRequestError) ? 'Cancelled in your wallet.' : message(e);
       setSubmission({ stage: 'error', message: text, hash });
     }
   }
@@ -175,9 +178,15 @@ npm run sign-increment > authorization.json`}</code>
         <div className="box">
           <h3>3. Send it</h3>
           <p className="sub">Your wallet pays the Sepolia gas (about 0.5M) but cannot change the instruction.</p>
-          <button type="button" onClick={() => void submit()} disabled={busy}>
-            {{ idle: 'Send with my wallet', wallet: 'Confirm in your wallet…', submitted: 'Waiting for a block…', confirmed: 'Sent', error: 'Try again' }[submission.stage]}
-          </button>
+          {isConnected ? (
+            <button type="button" onClick={() => void submit()} disabled={busy}>
+              {{ idle: 'Send with my wallet', wallet: 'Confirm in your wallet…', submitted: 'Waiting for a block…', confirmed: 'Sent', error: 'Try again' }[submission.stage]}
+            </button>
+          ) : (
+            <button type="button" onClick={openConnectModal}>
+              Connect a wallet
+            </button>
+          )}
           <Progress submission={submission} />
         </div>
       )}

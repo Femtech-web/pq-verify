@@ -10,7 +10,7 @@
     "noUnusedParameters": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "skipLibCheck": false,
+    "skipLibCheck": true,
     "noEmit": true,
     "types": ["vite/client"]
   },

@@ -26,7 +26,7 @@ body {
 #root {
   max-width: 720px;
   margin: 0 auto;
-  padding: 48px 16px 64px;
+  padding: 20px 16px 64px;
 }
 
 h1 {
@@ -389,4 +389,18 @@ footer nav {
   flex-wrap: wrap;
   gap: 8px 20px;
   margin-top: 12px;
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.brand {
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }

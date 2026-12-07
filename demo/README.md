@@ -21,8 +21,8 @@ is signed or sent.
 **Try it live (needs a signed instruction).** The key holder signs "set the counter
 to current + 1" on their own machine and pastes the resulting public JSON. The page
 checks scope (only this counter, this account, Sepolia, zero ETH), account state,
-the signature (via the verifier) and a dry run of `execute`. Only then can any
-wallet relay it. Without the account's LMS key, nobody can produce a valid
+the signature (via the verifier) and a dry run of `execute`. Only then can a
+connected wallet relay it. Without the account's LMS key, nobody can produce a valid
 instruction; visitors can only use the read-only mode.
 
 ## Run it
@@ -35,8 +35,10 @@ npm run dev                        # or: npm run build && npm run preview
 npm test                           # payload validation tests
 ```
 
-The page reads Sepolia through a public RPC. Override it with
-`VITE_SEPOLIA_RPC_URL`.
+The page reads Sepolia through a public RPC; override it with
+`VITE_SEPOLIA_RPC_URL`. Wallets connect through RainbowKit and wagmi. Browser
+extension wallets (MetaMask, Rabby, Coinbase, any injected wallet) work out of
+the box; set `VITE_WALLETCONNECT_PROJECT_ID` to also offer WalletConnect wallets.
 
 ## Sign an increment (key holder only)
 

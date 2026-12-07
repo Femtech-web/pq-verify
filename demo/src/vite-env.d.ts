@@ -6,8 +6,6 @@ interface ImportMetaEnv {
   readonly VITE_VERIFIER_ADDRESS?: string;
   readonly VITE_ACCOUNT_ADDRESS?: string;
   readonly VITE_COUNTER_ADDRESS?: string;
-}
-
-interface Window {
-  ethereum?: import('viem').EIP1193Provider;
+  /** Optional: enables WalletConnect wallets in addition to browser extensions. */
+  readonly VITE_WALLETCONNECT_PROJECT_ID?: string;
 }
