@@ -3,9 +3,9 @@
   "scope": "independent transaction, digest, signature and state examination",
   "runtimeChecked": true,
   "chainId": 31337,
-  "transactionHash": "0xcde414af4c12ae9f821ee1d35dd9596e03fc30862649853e39fd2cc7c0326178",
+  "transactionHash": "0x0c1c7a0903f98e7f76b0b52fc3d27976a4f672b242b21683fe5ce963467b5b74",
   "blockNumber": 6,
-  "gasUsed": "267088",
+  "gasUsed": "262855",
   "checks": [
     {
       "check": "RPC chain matches manifest",
@@ -15,7 +15,7 @@
     {
       "check": "independent EIP-712 digest matches",
       "passed": true,
-      "observed": "0x3ecfcbb043f72be7228ad8a5758a7c4a7b9031e53ed114345a46be8ae0201271"
+      "observed": "0x2e6d19436c5b985fb7e79572e700bbd1698d546b98834e5b947a7798514c78c2"
     },
     {
       "check": "independent LMS signature verification",
@@ -25,7 +25,7 @@
     {
       "check": "canonical receipt block",
       "passed": true,
-      "observed": "0xd3e3196e437927add80c07ab7071519191de00866768155df7a590fcf4ee898e"
+      "observed": "0xc8834fd598ce72ce9c7283752230e6e7bf2a1f578709b591b07ff2a4a6b083bc"
     },
     {
       "check": "receipt succeeded",
@@ -50,7 +50,7 @@
     {
       "check": "deadline valid at mined block",
       "passed": true,
-      "observed": 1796600051
+      "observed": 1796658264
     },
     {
       "check": "authorized verifier before action",
@@ -95,7 +95,7 @@
     {
       "check": "authorized public key before action",
       "passed": true,
-      "observed": "0x00000006000000034f554bc15dc8eb5e8dcc56e2b76d1672060ab10dbfa8d1a550163b18f56e9c7b4a0267a4d3428c2e0639f21be758cc4e"
+      "observed": "0x00000006000000033cfb556661a37b2c8f922799fb7d3710a81efb40892174a792c2c7dec9b7e102f647154eb1a183fc335e0aa417d874a6"
     },
     {
       "check": "eth_call refusal: replay",
