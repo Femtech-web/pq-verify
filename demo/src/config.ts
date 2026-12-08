@@ -86,11 +86,60 @@ export const recordedProof =
       }
     : undefined;
 
+/** Shape of the cross-family run written by scripts/mldsa/mldsa-sepolia.ts (evidence/mldsa-sepolia.json). */
+interface FamilyRun {
+  account: string;
+  counter: string;
+  mldsaVerifier: string;
+  compositeVerifier: string;
+  keys: { lms: string; mldsa: string; composite: string; ecdsaSigner: string };
+  observations: {
+    label: string;
+    status: 'success' | 'reverted';
+    gasUsed: string;
+    transactionHash: string;
+    signature: string;
+    digest: string;
+  }[];
+}
+const familyRecords = import.meta.glob<Record<string, unknown>>('../../evidence/mldsa-sepolia{,-examined}.json', {
+  eager: true,
+  import: 'default',
+});
+const familyRun = familyRecords['../../evidence/mldsa-sepolia.json'] as unknown as FamilyRun | undefined;
+const familyExamination = familyRecords['../../evidence/mldsa-sepolia-examined.json'] as
+  { checks: unknown[]; mismatches: number } | undefined;
+
+/** The Sepolia account that moved from LMS to ML-DSA-44 to composite ECDSA + ML-DSA-44, if recorded. */
+export const signatureFamilies =
+  familyRun && familyExamination
+    ? {
+        account: getAddress(familyRun.account),
+        counter: getAddress(familyRun.counter),
+        mldsaVerifier: getAddress(familyRun.mldsaVerifier),
+        compositeVerifier: getAddress(familyRun.compositeVerifier),
+        mldsaKey: familyRun.keys.mldsa as Hex,
+        compositeKey: familyRun.keys.composite as Hex,
+        steps: familyRun.observations.map(o => ({
+          label: o.label,
+          succeeded: o.status === 'success',
+          gasUsed: BigInt(o.gasUsed),
+          transactionHash: o.transactionHash as Hex,
+          signature: o.signature as Hex,
+          digest: o.digest as Hex,
+        })),
+        examinerChecks: familyExamination.checks.length,
+        examinerMismatches: familyExamination.mismatches,
+      }
+    : undefined;
+
 const repository = 'https://github.com/Femtech-web/pq-verify';
 export const links = {
   sdk: 'https://www.npmjs.com/package/pq-verify',
   contracts: `${repository}/tree/main/contracts`,
   evidence: `${repository}/blob/main/docs/EVIDENCE.md`,
   security: `${repository}/blob/main/SECURITY.md`,
+  mldsa: `${repository}/blob/main/docs/MLDSA.md`,
+  zamaRoadmap: 'https://www.zama.org/post/zama-post-quantum-roadmap',
   repository,
 };

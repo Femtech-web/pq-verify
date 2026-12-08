@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { ExternalLink } from './components/ExternalLink';
 import { LiveCounter } from './components/LiveCounter';
 import { RecordedProof } from './components/RecordedProof';
+import { SignatureFamilies } from './components/SignatureFamilies';
 import { SubmitAuthorization } from './components/SubmitAuthorization';
 import { deployed, links } from './config';
 import { useLiveState } from './hooks/useLiveState';
 
-type Mode = 'proof' | 'live';
+type Mode = 'proof' | 'live' | 'families';
 
 export function App() {
   const live = useLiveState();
@@ -23,19 +24,21 @@ export function App() {
         <p className="tag">Experimental · Unaudited · Sepolia testnet</p>
         <h1>This counter only changes with a post‑quantum signature.</h1>
         <p className="intro">
-          A smart contract on Ethereum Sepolia checks a hash-based LMS signature before it acts. No valid signature, no
-          change.
+          A smart contract on Ethereum Sepolia checks a post-quantum signature before it acts: hash-based LMS, lattice
+          ML-DSA-44, or a composite of ECDSA and ML-DSA-44. No valid signature, no change.
         </p>
       </header>
 
       {deployed ? (
         <main>
-          <LiveCounter
-            state={live.state}
-            error={live.error}
-            loading={live.loading}
-            onRefresh={() => void live.refresh()}
-          />
+          {mode !== 'families' && (
+            <LiveCounter
+              state={live.state}
+              error={live.error}
+              loading={live.loading}
+              onRefresh={() => void live.refresh()}
+            />
+          )}
 
           <div className="switch" role="group" aria-label="Choose a demo">
             <button type="button" aria-pressed={mode === 'proof'} onClick={() => setMode('proof')}>
@@ -44,13 +47,14 @@ export function App() {
             <button type="button" aria-pressed={mode === 'live'} onClick={() => setMode('live')}>
               Try it live
             </button>
+            <button type="button" aria-pressed={mode === 'families'} onClick={() => setMode('families')}>
+              ML-DSA &amp; composite
+            </button>
           </div>
 
-          {mode === 'proof' ? (
-            <RecordedProof />
-          ) : (
-            <SubmitAuthorization live={live.state} onConfirmed={() => void live.refresh()} />
-          )}
+          {mode === 'proof' && <RecordedProof />}
+          {mode === 'live' && <SubmitAuthorization live={live.state} onConfirmed={() => void live.refresh()} />}
+          {mode === 'families' && <SignatureFamilies />}
         </main>
       ) : (
         <main>
