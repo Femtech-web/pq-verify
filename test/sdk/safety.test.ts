@@ -140,6 +140,7 @@ test('new-key proof uses a separate domain and must pass before old-key authoriz
   assert.notEqual(challenge, authorizationDigest(action));
   assert.equal(action.callGas, 150_000n, 'a 56-byte key rotation commits 100,000 + 2 x 25,000');
   assert.equal(rotationCallGas(a.publicKey, `0x${'00'.repeat(1312)}`), 1_125_000n);
+  assert.equal(rotationCallGas(a.publicKey, `0x${'00'.repeat(1312)}`, 130_000n), 5_430_000n);
   assert.equal(
     action.data,
     encodeFunctionData({

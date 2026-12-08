@@ -18,14 +18,15 @@ import {
 } from './authorization.js';
 
 /**
- * Gas to commit to the `rotateSigner` self-call: 100,000 plus 25,000 per 32-byte word of
- * the larger of the current and next key. Writing new key storage costs about 22,000 gas
- * per word, so a 1,312-byte ML-DSA-44 key needs far more than a 56-byte LMS key.
- * `test/GasGriefing.t.sol` measures every direction against this formula.
+ * Gas to commit to the `rotateSigner` self-call: 100,000 plus `wordGas` per 32-byte word of
+ * the larger of the current and next key. Under Cancun pricing a new storage word costs about
+ * 22,000 gas, so the default is 25,000 (`test/GasGriefing.t.sol` measures every direction).
+ * Chains that price state growth higher need more: on Sepolia in December 2026 a first write
+ * cost about 105,000 gas, so measure it on the target chain and pass it as `wordGas`.
  */
-export function rotationCallGas(currentKey: Hex, nextKey: Hex): bigint {
+export function rotationCallGas(currentKey: Hex, nextKey: Hex, wordGas = 25_000n): bigint {
   const words = Math.ceil(Math.max(hexToBytes(currentKey).length, hexToBytes(nextKey).length) / 32);
-  return 100_000n + 25_000n * BigInt(words);
+  return 100_000n + wordGas * BigInt(words);
 }
 
 /** A verifier deployment the account owner has reviewed and approved, pinned by its runtime code hash. */
