@@ -2,17 +2,18 @@ import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { useState } from 'react';
 import { ExternalLink } from './components/ExternalLink';
 import { LiveCounter } from './components/LiveCounter';
+import { Playground } from './components/Playground';
 import { RecordedProof } from './components/RecordedProof';
 import { SignatureFamilies } from './components/SignatureFamilies';
 import { SubmitAuthorization } from './components/SubmitAuthorization';
 import { deployed, links } from './config';
 import { useLiveState } from './hooks/useLiveState';
 
-type Mode = 'proof' | 'live' | 'families';
+type Mode = 'try' | 'proof' | 'families';
 
 export function App() {
   const live = useLiveState();
-  const [mode, setMode] = useState<Mode>('proof');
+  const [mode, setMode] = useState<Mode>('try');
 
   return (
     <>
@@ -29,44 +30,48 @@ export function App() {
         </p>
       </header>
 
-      {deployed ? (
-        <main>
-          {mode !== 'families' && (
-            <LiveCounter
-              state={live.state}
-              error={live.error}
-              loading={live.loading}
-              onRefresh={() => void live.refresh()}
-            />
-          )}
+      <main>
+        <div className="switch" role="group" aria-label="Choose a demo">
+          <button type="button" aria-pressed={mode === 'try'} onClick={() => setMode('try')}>
+            Try it yourself
+          </button>
+          <button type="button" aria-pressed={mode === 'proof'} onClick={() => setMode('proof')}>
+            See the proof
+          </button>
+          <button type="button" aria-pressed={mode === 'families'} onClick={() => setMode('families')}>
+            ML-DSA &amp; composite
+          </button>
+        </div>
 
-          <div className="switch" role="group" aria-label="Choose a demo">
-            <button type="button" aria-pressed={mode === 'proof'} onClick={() => setMode('proof')}>
-              See the proof
-            </button>
-            <button type="button" aria-pressed={mode === 'live'} onClick={() => setMode('live')}>
-              Try it live
-            </button>
-            <button type="button" aria-pressed={mode === 'families'} onClick={() => setMode('families')}>
-              ML-DSA &amp; composite
-            </button>
-          </div>
+        {/* Stays mounted while hidden: its throwaway key exists only in this component's memory. */}
+        <div hidden={mode !== 'try'}>
+          <Playground />
+        </div>
 
-          {mode === 'proof' && <RecordedProof />}
-          {mode === 'live' && <SubmitAuthorization live={live.state} onConfirmed={() => void live.refresh()} />}
-          {mode === 'families' && <SignatureFamilies />}
-        </main>
-      ) : (
-        <main>
-          <section className="counter-card">
-            <p className="label">Not deployed yet</p>
-            <p className="sub">
-              The current contracts are not on Sepolia yet. The previous deployment used an earlier version of the
-              account and is no longer shown here.
-            </p>
-          </section>
-        </main>
-      )}
+        {mode === 'proof' &&
+          (deployed ? (
+            <>
+              <LiveCounter
+                state={live.state}
+                error={live.error}
+                loading={live.loading}
+                onRefresh={() => void live.refresh()}
+              />
+              <RecordedProof />
+              <details className="details developers">
+                <summary>For developers: sign with the command-line signer</summary>
+                <SubmitAuthorization live={live.state} onConfirmed={() => void live.refresh()} />
+              </details>
+            </>
+          ) : (
+            <section className="counter-card">
+              <p className="label">Not deployed yet</p>
+              <p className="sub">The current contracts are not on Sepolia yet.</p>
+            </section>
+          ))}
+
+        {mode === 'families' && <SignatureFamilies />}
+      </main>
 
       <footer>
         <p>

@@ -446,3 +446,21 @@ footer nav {
   font-weight: 800;
   letter-spacing: -0.01em;
 }
+
+/* Playground */
+.fineprint {
+  margin-top: 24px;
+  font-size: 0.85rem;
+}
+
+.developers {
+  margin-top: 32px;
+}
+
+.developers > .panel {
+  margin-top: 8px;
+}
+
+.result-ok + .box {
+  margin-top: 20px;
+}

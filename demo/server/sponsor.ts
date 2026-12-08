@@ -276,6 +276,7 @@ export async function handleSponsorRequest(
 /**
  * Builds the sponsor from environment variables, or returns undefined when it is not
  * configured. SPONSOR_PRIVATE_KEY is server-only and must never use a VITE_ prefix.
+ * SPONSOR_MAX_FEE_GWEI optionally changes the 0.05 gwei fee ceiling.
  */
 export function sponsorFromEnv(env: Record<string, string | undefined>): Sponsor | undefined {
   const key = env.SPONSOR_PRIVATE_KEY?.trim();
@@ -288,5 +289,6 @@ export function sponsorFromEnv(env: Record<string, string | undefined>): Sponsor
     // Never resend automatically: a lost response must not become a second transaction.
     walletClient: createWalletClient({ account, chain: sepolia, transport: http(rpc, { retryCount: 0 }) }),
     factory: getAddress(factory),
+    limits: env.SPONSOR_MAX_FEE_GWEI ? { maxFeePerGas: parseGwei(env.SPONSOR_MAX_FEE_GWEI) } : {},
   });
 }

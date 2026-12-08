@@ -67,6 +67,9 @@ export class DisposableSigner {
   }
 }
 
+/** One-time signatures in a disposable key. */
+export const disposableCapacity = 1 << LMS[DisposableSigner.lmsType].h;
+
 /** Sizes of the disposable key's public key and signatures, for display. */
 export const disposableSizes = {
   publicKey: 56,

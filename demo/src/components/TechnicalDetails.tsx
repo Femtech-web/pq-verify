@@ -1,6 +1,6 @@
 import { accountAbi, inspectLmsKey, type Authorization } from 'pq-verify';
 import { encodeFunctionData, type Hex } from 'viem';
-import { deployment, explorer } from '../config';
+import { explorer } from '../config';
 import { byteLength, formatNumber, leafIndex, schemeName } from '../lib/format';
 import { ExternalLink } from './ExternalLink';
 
@@ -47,11 +47,11 @@ export function TechnicalDetails({ authorization: a, signature, digest }: Props)
         <div>
           <dt>Contracts on Sepolia</dt>
           <dd>
-            <ExternalLink href={explorer('address', deployment.verifier)}>Verifier</ExternalLink>
+            <ExternalLink href={explorer('address', a.verifier)}>Verifier</ExternalLink>
             {' · '}
-            <ExternalLink href={explorer('address', deployment.account)}>Account</ExternalLink>
+            <ExternalLink href={explorer('address', a.account)}>Account</ExternalLink>
             {' · '}
-            <ExternalLink href={explorer('address', deployment.counter)}>Counter</ExternalLink>
+            <ExternalLink href={explorer('address', a.target)}>Counter</ExternalLink>
           </dd>
         </div>
       </dl>

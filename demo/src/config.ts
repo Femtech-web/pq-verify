@@ -48,6 +48,18 @@ export const deployed = Boolean(verifier && account && counter);
 /** Contract addresses. Only read after checking `deployed`. */
 export const deployment = { verifier: verifier!, account: account!, counter: counter! };
 
+// The playground factory, once deployed: a build-time override or the recorded deployment.
+const playgroundRecord = import.meta.glob<{ factory: string }>('../../evidence/playground-sepolia.json', {
+  eager: true,
+  import: 'default',
+})['../../evidence/playground-sepolia.json'];
+
+/** PlaygroundFactory on Sepolia, or undefined while it is not deployed. */
+export const playgroundFactory = pick(env.VITE_PLAYGROUND_FACTORY, playgroundRecord?.factory);
+
+/** Sponsored actions per playground account; must match the relay's limit. */
+export const sponsoredActionsPerAccount = 5;
+
 /** Public RPC for reads; the connected wallet is only used to send transactions. */
 export const rpcUrl: string = env.VITE_SEPOLIA_RPC_URL ?? 'https://ethereum-sepolia-rpc.publicnode.com';
 
