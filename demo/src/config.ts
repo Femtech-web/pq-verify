@@ -1,4 +1,4 @@
-import { getAddress, parseAbi, type Address, type Hex } from 'viem';
+import { getAddress, type Address, type Hex } from 'viem';
 import { sepolia } from 'viem/chains';
 
 /** Shape of the run record written by `npm run demo:sepolia` (evidence/sepolia.json). */
@@ -54,12 +54,7 @@ export const rpcUrl: string = env.VITE_SEPOLIA_RPC_URL ?? 'https://ethereum-sepo
 export const explorer = (kind: 'tx' | 'address' | 'block', value: string | bigint) =>
   `https://sepolia.etherscan.io/${kind}/${value}`;
 
-export const counterAbi = parseAbi([
-  'function number() view returns (uint256)',
-  'function account() view returns (address)',
-  'function setNumber(uint256 number_)',
-  'error Unauthorized()',
-]);
+export { counterAbi } from './lib/abi';
 
 /** The recorded authorized action on Sepolia, if there is one for the current contracts. */
 export const recordedProof =
