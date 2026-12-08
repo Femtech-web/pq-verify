@@ -10,6 +10,13 @@ key.
 
 ## Three views
 
+**Try it yourself (no install).** The browser makes a throwaway LMS key, a factory
+gives it its own `PQAccount` and counter on Sepolia, and the visitor signs and sends
+increments, then sees a replay and a changed instruction refused. A sponsor pays the
+gas when the site has one; otherwise the visitor's wallet does. The key lives only in
+the tab and is not key custody. Design, limits and evidence:
+[docs/PLAYGROUND.md](../docs/PLAYGROUND.md).
+
 **See the proof (read-only, no wallet).** Replays the recorded 8 December 2026
 Sepolia transaction from `evidence/sepolia.json`. The browser recomputes the
 signed digest with the SDK and asks the deployed verifier, via `eth_call`, whether
@@ -18,7 +25,7 @@ instruction against current state (refused with `InvalidNonce`) and checks wheth
 the same signature works for a different number (rejected by the verifier). Nothing
 is signed or sent.
 
-**Try it live (needs a signed instruction).** The key holder signs "set the counter
+**For developers: sign with the command-line signer** (under "See the proof"). The key holder signs "set the counter
 to current + 1" on their own machine and pastes the resulting public JSON. The page
 checks scope (only this counter, this account, Sepolia, zero ETH), account state,
 the signature (via the verifier) and a dry run of `execute`. Only then can a

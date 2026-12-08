@@ -40,15 +40,21 @@ APIs without a deprecation period.
   security. Account nonces do not prevent this. The bundled signer is a
   development tool, not hardware custody (it does not meet NIST SP 800-208's
   module requirements).
-- **`PQAccount` does not sign a gas amount.** A relayer can starve a target's inner
-  call of gas if the target catches that failure instead of reverting. Only
-  authorize targets that revert when their work fails (see the threat model).
+- **Sign enough `callGas`.** Since 0.2.0 `PQAccount` signs the gas its target call
+  receives and refuses to call with less, so a relayer cannot starve the call. Too
+  little signed gas makes the call fail and revert; measure it with
+  `estimateCallGas` on the chain you use. 0.1.0 accounts do not have this
+  protection.
 - **This is application-level post-quantum authorization, not a post-quantum
   Ethereum.** Transactions are still sent by ordinary ECDSA accounts, and Ethereum
   consensus is unchanged.
 - **ML-DSA-44 is a research integration.** It is not part of the npm package and
   is only safe with trusted, seed-bound key registration. See
   [docs/MLDSA.md](docs/MLDSA.md).
+- **The website playground is demo code.** Its in-browser LMS signer keeps a
+  throwaway key in page memory, its factory and sponsored relay exist only for the
+  testnet demo, and none of them is in the npm package or meets NIST SP 800-208.
+  See [docs/PLAYGROUND.md](docs/PLAYGROUND.md).
 - **The Zama example does not make Zama's stack post-quantum.** It shows an LMS
   authorization gating an FHE contract call; FHE, KMS and decryption security are
   Zama's.

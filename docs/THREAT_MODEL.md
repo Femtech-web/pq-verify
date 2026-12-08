@@ -95,3 +95,5 @@ signing state, the verifier contract chosen by the owner, or the owner's machine
 - ML-DSA-44 security, beyond what [MLDSA.md](MLDSA.md) states. Its trusted
   registration is mandatory.
 - Production custody, NIST SP 800-208 module requirements and FIPS validation.
+- The website playground's browser signer, factory and sponsored relay, beyond what
+  [PLAYGROUND.md](PLAYGROUND.md) states. They are testnet demo components.

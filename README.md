@@ -270,7 +270,7 @@ Requirements: Node.js 22+, Go 1.24+, Python 3 (tested with 3.12), Foundry 1.4.4.
 | Gas and memory | [Performance](docs/PERFORMANCE.md), [Memory](docs/MEMORY.md) |
 | Key state, rotation, relaying | [Signer operations](docs/SIGNER_OPERATIONS.md), [Migration](docs/MIGRATION.md), [Submission outbox](docs/SUBMISSION.md) |
 | Research integration | [ML-DSA-44](docs/MLDSA.md) |
-| Examples | [OpenZeppelin](docs/OPENZEPPELIN.md), [Zama FHE](docs/ZAMA.md), [Web demo](demo/README.md) |
+| Examples | [OpenZeppelin](docs/OPENZEPPELIN.md), [Zama FHE](docs/ZAMA.md), [Web demo](demo/README.md), [Website playground](docs/PLAYGROUND.md) |
 | Assurance | [Audit readiness](docs/AUDIT_READINESS.md), [Static analysis](docs/STATIC_ANALYSIS.md), [Review records](docs/reviews/README.md) |
 | Maintainers | [Releasing](docs/RELEASING.md), [Contributing](CONTRIBUTING.md), [Changelog](CHANGELOG.md) |
 

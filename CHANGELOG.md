@@ -4,6 +4,19 @@ All notable changes are recorded here. This project follows
 [Semantic Versioning](https://semver.org/); `0.x` releases may contain breaking
 changes.
 
+## Unreleased
+
+### Repository only (not in the npm package)
+
+- Website playground: an in-browser RFC 8554 LMS signer for throwaway H5/W4 keys,
+  `PlaygroundFactory` (one standard `PQAccount` and counter per key) and a narrowly
+  restricted sponsored relay. See `docs/PLAYGROUND.md`.
+
+### Fixed
+
+- `SECURITY.md` in 0.2.0 still said `PQAccount` does not sign a gas amount. It does
+  since 0.2.0; the text now says so.
+
 ## 0.2.0 — 2026-12-08
 
 Experimental and unaudited. Supersedes 0.1.0: do not build on 0.1.0, whose account
