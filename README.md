@@ -177,6 +177,8 @@ the evidence behind it: [docs/EVIDENCE.md](docs/EVIDENCE.md).
 
 ## Live on Ethereum Sepolia
 
+Web demo: [https://pq-verify-demo.vercel.app](https://pq-verify-demo.vercel.app)
+
 **LMS account.** An LMS signature
 [set the counter to 42](https://sepolia.etherscan.io/tx/0x4c734e22eb4de96b62dd913cdf283eac79db5d91d039536300082152fe913a9a)
 and [replaying it was refused](https://sepolia.etherscan.io/tx/0xdb8a0c7f11acaebbf8b73e5e41a5d8aca32deafc26d1b02d26421fe66c201fe5).

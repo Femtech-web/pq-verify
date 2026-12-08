@@ -1,5 +1,7 @@
 # PQ-Verify web demo
 
+Web demo: [https://pq-verify-demo.vercel.app](https://pq-verify-demo.vercel.app)
+
 A small page showing that a counter on Ethereum Sepolia only changes after an
 LMS (RFC 8554) post-quantum signature is verified onchain. Experimental and
 unaudited.
