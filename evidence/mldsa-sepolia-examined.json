@@ -1,0 +1,534 @@
+{
+  "scope": "independent public checks of the Sepolia LMS -> ML-DSA-44 -> composite account run",
+  "checks": [
+    {
+      "check": "Ethereum Sepolia",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "source pin contracts/accounts/PQAccount.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "source pin contracts/experimental/ERC7913MLDSA44Verifier.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "source pin contracts/experimental/ERC7913CompositeVerifier.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "source pin algorithms/mldsa44/registration.py",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "source pin algorithms/mldsa44/UPSTREAM.json",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "source pin scripts/mldsa/mldsa-key.py",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "source pin scripts/mldsa/mldsa-sepolia.ts",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "prepared key blob independently rederived",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "pinned Keccak helper",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "MLDSA44Verifier compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "MLDSA44Verifier source src/Decode.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "MLDSA44Verifier source src/FastKeccak170.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "MLDSA44Verifier source src/IMLDSAVerifier.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "MLDSA44Verifier source src/InvNtt.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "MLDSA44Verifier source src/MLDSA44Verifier.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "MLDSA44Verifier source src/Ntt.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "MLDSA44Verifier exact runtime and immutables",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913MLDSA44Verifier compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913MLDSA44Verifier source contracts/experimental/ERC7913MLDSA44Verifier.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913MLDSA44Verifier source contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913MLDSA44Verifier exact runtime and immutables",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913CompositeVerifier compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913CompositeVerifier source contracts/experimental/ERC7913CompositeVerifier.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913CompositeVerifier source contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913CompositeVerifier exact runtime and immutables",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/adapters/ERC7913LMSVerifier.sol",
+      "passed": true,
+      "observed": "0x385ef088d3b90443fdaa73fb6745bf40cf115122210899e4358aa2741535cdd8"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/crypto/LMS.sol",
+      "passed": true,
+      "observed": "0xbd589e7f059fadb26846774df82f0fb420f5569dae35a967eb809b53b4517972"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/crypto/VerifyStatus.sol",
+      "passed": true,
+      "observed": "0xdb9d3eb92cb722edfd2c8c443921bf5dbb62fbbc153472959ac382026de9f226"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": "0x2b06ad2b0e38ac0b553ce428dc17afff62857f511239049964ee11dc4480886b"
+    },
+    {
+      "check": "ERC7913LMSVerifier compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913LMSVerifier deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0x2d58205082fa2c89aed838b78827814652a29de769c805f1665ecf29c536ddf1",
+        "artifactKeccak256": "0x2d58205082fa2c89aed838b78827814652a29de769c805f1665ecf29c536ddf1"
+      }
+    },
+    {
+      "check": "PQAccount source hash: contracts/accounts/PQAccount.sol",
+      "passed": true,
+      "observed": "0x94dd67f3872187a239237cedebbadaf512372acc048a5b141fd53eea40c12ab1"
+    },
+    {
+      "check": "PQAccount source hash: contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": "0x2b06ad2b0e38ac0b553ce428dc17afff62857f511239049964ee11dc4480886b"
+    },
+    {
+      "check": "PQAccount compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "PQAccount deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0x8d23468fbbf09c7cc822eb5071b1549ba7529d9dd74df6143d5f9313a23425b1",
+        "artifactKeccak256": "0x8d23468fbbf09c7cc822eb5071b1549ba7529d9dd74df6143d5f9313a23425b1"
+      }
+    },
+    {
+      "check": "ProtectedCounter source hash: contracts/examples/ProtectedCounter.sol",
+      "passed": true,
+      "observed": "0x9ac791b960f785dab154c8b8cc00b7eb5013ef862828e84668628f38da13b2ab"
+    },
+    {
+      "check": "ProtectedCounter compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ProtectedCounter deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0x00880639fd2f7f1254a786bf384106a059e3bfcc08c562899846ac64f3e6ff33",
+        "artifactKeccak256": "0x00880639fd2f7f1254a786bf384106a059e3bfcc08c562899846ac64f3e6ff33"
+      }
+    },
+    {
+      "check": "composite key is ECDSA signer || ML-DSA-44 key",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "scenario matches the independently expected sequence",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "initial-lms-action scope",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "initial-lms-action receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "initial-lms-action exact calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "initial-lms-action independent signature verdict",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "initial-lms-action state after",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "lms-authorizes-mldsa-registration scope",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "lms-authorizes-mldsa-registration receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "lms-authorizes-mldsa-registration exact calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "lms-authorizes-mldsa-registration independent signature verdict",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "lms-authorizes-mldsa-registration state after",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "wrong-mldsa-key-rejected scope",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "wrong-mldsa-key-rejected receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "wrong-mldsa-key-rejected exact calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "wrong-mldsa-key-rejected independent signature verdict",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "wrong-mldsa-key-rejected: genuine signature by the other ML-DSA key",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "wrong-mldsa-key-rejected state after",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "wrong-mldsa-key-rejected exact historical refusal InvalidSignature()",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "modified-mldsa-action-rejected scope",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "modified-mldsa-action-rejected receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "modified-mldsa-action-rejected exact calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "modified-mldsa-action-rejected independent signature verdict",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "modified-mldsa-action-rejected: genuine signature for the original setNumber(2)",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "modified-mldsa-action-rejected state after",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "modified-mldsa-action-rejected exact historical refusal InvalidSignature()",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "mldsa-authorized-state-change scope",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorized-state-change receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorized-state-change exact calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorized-state-change independent signature verdict",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorized-state-change state after",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-replay-rejected scope",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-replay-rejected receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-replay-rejected exact calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-replay-rejected independent signature verdict",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-replay-rejected state after",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-replay-rejected exact historical refusal InvalidNonce()",
+      "passed": true,
+      "observed": "0x756688fe"
+    },
+    {
+      "check": "mldsa-authorizes-composite scope",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorizes-composite receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorizes-composite exact calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorizes-composite independent signature verdict",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa-authorizes-composite state after",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-with-wrong-mldsa-rejected scope",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-with-wrong-mldsa-rejected receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-with-wrong-mldsa-rejected exact calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-with-wrong-mldsa-rejected independent signature verdict",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-with-wrong-mldsa-rejected: valid ECDSA half, ML-DSA half from the other key",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-with-wrong-mldsa-rejected state after",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-with-wrong-mldsa-rejected exact historical refusal InvalidSignature()",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "composite-with-wrong-ecdsa-rejected scope",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-with-wrong-ecdsa-rejected receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-with-wrong-ecdsa-rejected exact calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-with-wrong-ecdsa-rejected independent signature verdict",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-with-wrong-ecdsa-rejected: valid ML-DSA half, ECDSA half from another key",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-with-wrong-ecdsa-rejected state after",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-with-wrong-ecdsa-rejected exact historical refusal InvalidSignature()",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "composite-authorized-state-change scope",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-authorized-state-change receipt",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-authorized-state-change exact calldata",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-authorized-state-change independent signature verdict",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite-authorized-state-change state after",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mldsa key proved possession before rotation",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "composite key proved possession before rotation",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "two key-acceptance proofs",
+      "passed": true,
+      "observed": null
+    }
+  ],
+  "mismatches": 0,
+  "limits": [
+    "ML-DSA key registration trusts the host that holds the KeyGen seed; the blob is rederived from the public key only",
+    "RPC, compiler and the independent cryptographic libraries are trusted; finite evidence, not an audit"
+  ]
+}
