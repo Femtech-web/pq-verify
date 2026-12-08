@@ -1,0 +1,99 @@
+import { readFileSync } from 'node:fs';
+import { bytesToHex, hexToBytes, keccak256, toHex, type Hex } from 'viem';
+import { describe, expect, it } from 'vitest';
+import { DisposableSigner, disposableSizes, SignerError } from './disposable-signer';
+import { deriveKey, publicKeyOf, signWithLeaf } from './lms';
+
+interface RfcCase {
+  lms: { publicKey: Hex; message: Hex; signature: Hex }[];
+  privateKey: { topSeed: Hex; topI: Hex; bottomSeed: Hex; bottomI: Hex };
+}
+const rfc = JSON.parse(readFileSync(new URL('../../../../test/vectors/rfc8554/vectors.json', import.meta.url), 'utf8'))
+  .cases[1] as RfcCase;
+
+/** Leaf index and randomizer C of a published signature, so signing can be replayed byte for byte. */
+function leafAndC(signature: Hex) {
+  const bytes = hexToBytes(signature);
+  return { q: new DataView(bytes.buffer).getUint32(0), c: bytes.slice(8, 40) };
+}
+
+describe('RFC 8554 Appendix F Test Case 2', () => {
+  it('rebuilds the H5/W8 child key and its signature exactly', () => {
+    const { bottomSeed, bottomI } = rfc.privateKey;
+    const key = deriveKey(5, 4, hexToBytes(bottomSeed), hexToBytes(bottomI));
+    expect(bytesToHex(publicKeyOf(key))).toBe(rfc.lms[1].publicKey);
+    const { q, c } = leafAndC(rfc.lms[1].signature);
+    expect(bytesToHex(signWithLeaf(key, q, hexToBytes(rfc.lms[1].message), c))).toBe(rfc.lms[1].signature);
+  });
+
+  it('rebuilds the H10/W4 top key and its signature exactly', () => {
+    const { topSeed, topI } = rfc.privateKey;
+    const key = deriveKey(6, 3, hexToBytes(topSeed), hexToBytes(topI));
+    expect(bytesToHex(publicKeyOf(key))).toBe(rfc.lms[0].publicKey);
+    const { q, c } = leafAndC(rfc.lms[0].signature);
+    expect(bytesToHex(signWithLeaf(key, q, hexToBytes(rfc.lms[0].message), c))).toBe(rfc.lms[0].signature);
+  });
+
+  it('refuses out-of-range leaves and malformed inputs', () => {
+    const key = deriveKey(5, 3, new Uint8Array(32), new Uint8Array(16));
+    expect(() => signWithLeaf(key, 32, new Uint8Array(32), new Uint8Array(32))).toThrow('out of range');
+    expect(() => signWithLeaf(key, -1, new Uint8Array(32), new Uint8Array(32))).toThrow('out of range');
+    expect(() => signWithLeaf(key, 0, new Uint8Array(32), new Uint8Array(31))).toThrow('32 bytes');
+    expect(() => deriveKey(5, 3, new Uint8Array(31), new Uint8Array(16))).toThrow('32 bytes');
+  });
+});
+
+describe('DisposableSigner', () => {
+  const digest = (n: number) => keccak256(toHex(`instruction ${n}`));
+
+  it('creates a fresh H5/W4 key each time', () => {
+    const a = DisposableSigner.generate();
+    const b = DisposableSigner.generate();
+    expect(a.publicKey).not.toBe(b.publicKey);
+    expect(hexToBytes(a.publicKey)).toHaveLength(disposableSizes.publicKey);
+    expect(a.publicKey.slice(0, 18)).toBe('0x0000000500000003');
+    expect(a.capacity).toBe(32);
+    expect(a.remaining).toBe(32);
+  });
+
+  it('uses each leaf once, in order, until none are left', () => {
+    const signer = DisposableSigner.generate();
+    const leaves = Array.from({ length: 32 }, (_, n) => signer.sign(digest(n)));
+    expect(leaves.map(s => s.leaf)).toEqual(Array.from({ length: 32 }, (_, n) => n));
+    expect(new Set(leaves.map(s => s.signature)).size).toBe(32);
+    for (const { signature, leaf } of leaves) {
+      expect(hexToBytes(signature)).toHaveLength(disposableSizes.signature);
+      expect(leafAndC(signature).q).toBe(leaf);
+    }
+    expect(signer.remaining).toBe(0);
+    expect(() => signer.sign(digest(99))).toThrow(SignerError);
+  });
+
+  it('signing the same digest twice still spends two leaves', () => {
+    const signer = DisposableSigner.generate();
+    const first = signer.sign(digest(1));
+    const second = signer.sign(digest(1));
+    expect([first.leaf, second.leaf]).toEqual([0, 1]);
+    expect(first.signature).not.toBe(second.signature);
+  });
+
+  it('a failed signing still consumes its leaf', () => {
+    const signer = DisposableSigner.generate();
+    expect(() => signer.sign('0x1234')).toThrow('32-byte digest');
+    expect(signer.used).toBe(1);
+    expect(signer.sign(digest(2)).leaf).toBe(1);
+  });
+
+  it('refuses to sign after being discarded', () => {
+    const signer = DisposableSigner.generate();
+    signer.destroy();
+    expect(signer.remaining).toBe(0);
+    expect(() => signer.sign(digest(3))).toThrow(new SignerError('DESTROYED').message);
+  });
+
+  it('never exposes its seed', () => {
+    const signer = DisposableSigner.generate();
+    expect(Object.keys(signer)).toEqual(['publicKey', 'capacity']);
+    expect(JSON.stringify(signer)).not.toMatch(/seed/);
+  });
+});

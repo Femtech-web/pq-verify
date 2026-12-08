@@ -12,8 +12,10 @@
     "sign-increment": "node scripts/sign-increment.mjs"
   },
   "dependencies": {
+    "@noble/hashes": "1.8.0",
     "@rainbow-me/rainbowkit": "2.2.11",
     "@tanstack/react-query": "5.108.6",
+    "pq-verify": "0.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "viem": "2.58.10",

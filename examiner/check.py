@@ -9,6 +9,7 @@ from rfc8554 import verify_lms, verify_hss, signature_length
 
 ROOT = Path(__file__).resolve().parents[1]
 PINNED_FIXTURES = {
+    "browser-signer/vectors.json": "21d81be94f44de690ec0842582bd038420631bf71ea1817b46d5f167fcec5d53",
     "lmsgo/gas.json": "7c0cc9906c940a2f7f02cb089f14918670f2f43e2793e60d5c3cbc6f6fc8eec4",
     "lmsgo/tall.json": "807c5229577f55310fbe5b050000e20a4d84f3d38d51f89b394308e998d643aa",
     "lmsgo/vectors.json": "9597ed0e1ad7528891e02a0cd01d69c831dfda9e275939ef4cadfdff487bfa2e",

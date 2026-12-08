@@ -9,9 +9,10 @@
   ],
   "implementationSha256": {
     "rfc8554.py": "1e9bead263b00f6e240a7701b2fcc79197b8ccac4bd0ae9f02cbb6f8d3dce5b0",
-    "check.py": "be25b01f372a41105606eca7522f71dbc0d84e95b9e8f74d2fda2cc9be37672e"
+    "check.py": "c9682a0ff6b0ed3fadbbe2967afc2fe820bedf430fb01df9ae669b6b9fb3e26d"
   },
   "fixtureSha256": {
+    "browser-signer/vectors.json": "21d81be94f44de690ec0842582bd038420631bf71ea1817b46d5f167fcec5d53",
     "coverage.json": "fd77ae52d35bc6b4eb32feb19d39204b5973b2403c4803bf9d5b215f6eee2b0b",
     "lmsgo/gas.json": "7c0cc9906c940a2f7f02cb089f14918670f2f43e2793e60d5c3cbc6f6fc8eec4",
     "lmsgo/tall.json": "807c5229577f55310fbe5b050000e20a4d84f3d38d51f89b394308e998d643aa",
@@ -19,9 +20,72 @@
     "performance-adversarial.json": "2fc483fee9112eb74d996b340dee1e1042ff31a8fd7d3191ec5802b666ed9f15",
     "rfc8554/vectors.json": "b4847e33e60d28d98ddef0c0c580dd889958b491499421da15bc026df1e99162"
   },
-  "checks": 1087,
+  "checks": 1096,
   "mismatches": 0,
   "results": [
+    {
+      "label": "vectors.json / H5/W4 leaf 0",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 1",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 16",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 31",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 0, different message",
+      "family": "lms",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 0, changed randomizer C",
+      "family": "lms",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 0, changed one-time signature",
+      "family": "lms",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 0, changed Merkle path",
+      "family": "lms",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 0, another key",
+      "family": "lms",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
     {
       "label": "gas corpus LMS 5 OTS 3 index 0",
       "family": "lms",
