@@ -13,3 +13,6 @@ broadcast/
 __pycache__/
 *.pyc
 .cache/
+
+# Vercel CLI project link
+.vercel

@@ -30,8 +30,8 @@ import {
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { sepolia } from 'viem/chains';
-import { counterAbi, factoryAbi } from '../src/lib/abi';
-import { fromWire, isPlaygroundKey } from '../src/lib/playground';
+import { counterAbi, factoryAbi } from '../src/lib/abi.js';
+import { fromWire, isPlaygroundKey } from '../src/lib/playground.js';
 
 export interface SponsorLimits {
   /** Refuse to send when the network asks more than this per gas. */
