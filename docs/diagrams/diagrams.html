@@ -1,0 +1,206 @@
+<!doctype html>
+<!--
+  Source of the hand-drawn diagrams in docs/images/. Open with ?d=<name> to show one, then
+  capture it at its width and height with a device scale of 2 in any headless browser.
+  rough.js adds the sketched look, so every render differs slightly.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PQ-Verify diagrams</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #ffffff;
+      }
+      svg {
+        display: block;
+        font-family: 'Kalam', cursive;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      const INK = '#1b1b1b';
+      const MUTED = '#5c5c5c';
+      const YELLOW = '#ffd208';
+      const NS = 'http://www.w3.org/2000/svg';
+
+      const diagrams = {
+        'how-it-works': { width: 1200, height: 620, draw: howItWorks },
+        'system-design': { width: 1400, height: 880, draw: systemDesign },
+        'signature-families': { width: 1400, height: 660, draw: signatureFamilies },
+      };
+
+      function canvas(width, height) {
+        const svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('width', width);
+        svg.setAttribute('height', height);
+        svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        const background = document.createElementNS(NS, 'rect');
+        Object.entries({ width, height, fill: '#ffffff' }).forEach(([k, v]) => background.setAttribute(k, v));
+        svg.appendChild(background);
+        document.body.appendChild(svg);
+        return { svg, rc: rough.svg(svg) };
+      }
+
+      function text(svg, x, y, value, { size = 22, weight = 400, color = INK, anchor = 'middle' } = {}) {
+        const node = document.createElementNS(NS, 'text');
+        Object.entries({ x, y, 'font-size': size, 'font-weight': weight, fill: color, 'text-anchor': anchor }).forEach(
+          ([k, v]) => node.setAttribute(k, v),
+        );
+        node.textContent = value;
+        svg.appendChild(node);
+      }
+
+      /** A sketched box with a bold title and lighter lines, centred. */
+      function box({ svg, rc }, x, y, w, h, title, lines = [], { fill, dashed = false, titleSize = 28 } = {}) {
+        svg.appendChild(
+          rc.rectangle(x, y, w, h, {
+            stroke: INK,
+            strokeWidth: dashed ? 1.6 : 2.2,
+            roughness: 1.3,
+            fill,
+            fillStyle: 'hachure',
+            hachureGap: 7,
+            fillWeight: 1.6,
+            strokeLineDash: dashed ? [10, 8] : undefined,
+          }),
+        );
+        if (!title) return;
+        const total = titleSize + lines.length * 30;
+        let line = y + h / 2 - total / 2 + titleSize * 0.85;
+        text(svg, x + w / 2, line, title, { size: titleSize, weight: 700 });
+        for (const value of lines) {
+          line += 30;
+          text(svg, x + w / 2, line, value, { size: 20 });
+        }
+      }
+
+      /** A sketched arrow from (x1, y1) to (x2, y2) with an optional label at its middle. */
+      function arrow({ svg, rc }, x1, y1, x2, y2, label, { dx = 0, dy = -12, dashed = false, anchor = 'middle' } = {}) {
+        const options = { stroke: INK, strokeWidth: 2, roughness: 1.1, strokeLineDash: dashed ? [8, 7] : undefined };
+        svg.appendChild(rc.line(x1, y1, x2, y2, options));
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        for (const turn of [-0.45, 0.45]) {
+          svg.appendChild(
+            rc.line(x2, y2, x2 - 18 * Math.cos(angle + turn), y2 - 18 * Math.sin(angle + turn), {
+              ...options,
+              strokeLineDash: undefined,
+            }),
+          );
+        }
+        if (label) text(svg, (x1 + x2) / 2 + dx, (y1 + y2) / 2 + dy, label, { size: 21, color: INK, anchor });
+      }
+
+      function title(svg, value, subtitle) {
+        text(svg, 50, 62, value, { size: 38, weight: 700, anchor: 'start' });
+        if (subtitle) text(svg, 50, 98, subtitle, { size: 22, color: MUTED, anchor: 'start' });
+      }
+
+      function howItWorks(c) {
+        title(c.svg, 'How PQ-Verify works', 'A contract acts only on an instruction signed with a post-quantum key.');
+        box(c, 50, 150, 300, 150, 'Key holder', ['signs one exact instruction', 'offline, never online'], {
+          fill: YELLOW,
+        });
+        box(c, 470, 150, 270, 150, 'Relayer', ['anyone; pays the gas', 'cannot change or reuse it']);
+        box(c, 860, 150, 290, 150, 'PQAccount', ['checks nonce, deadline,', 'scope and gas'], { fill: YELLOW });
+        box(c, 860, 400, 290, 150, 'ERC-7913 verifier', ['LMS · ML-DSA-44 ·', 'ECDSA + ML-DSA-44']);
+        box(c, 470, 400, 270, 150, 'Target contract', ['runs only if every', 'check passes'], { fill: YELLOW });
+        arrow(c, 352, 225, 466, 225, '1  signed');
+        arrow(c, 742, 225, 856, 225, '2  execute');
+        arrow(c, 1005, 302, 1005, 396, '3  verify', { dx: 14, dy: 6, anchor: 'start' });
+        arrow(c, 860, 300, 744, 400, '4  call', { dx: -18, dy: 2, anchor: 'end' });
+        text(
+          c.svg,
+          50,
+          598,
+          'The signature covers chain, account, target, value, calldata, call gas, nonce, deadline and signer.',
+          { size: 21, color: MUTED, anchor: 'start' },
+        );
+      }
+
+      function systemDesign(c) {
+        title(c.svg, 'PQ-Verify system design', 'Keys never leave the signer; every claim is re-checked from public data.');
+        box(c, 40, 130, 560, 710, null, [], { dashed: true });
+        text(c.svg, 60, 168, 'Off-chain · your machine', { size: 24, weight: 700, anchor: 'start', color: MUTED });
+        box(c, 760, 130, 600, 710, null, [], { dashed: true });
+        text(c.svg, 780, 168, 'On-chain · Ethereum', { size: 24, weight: 700, anchor: 'start', color: MUTED });
+
+        box(c, 70, 195, 500, 170, 'Signers', ['pq-lms (Go): LMS H10/W4, 1,024 one-time leaves', 'ML-DSA-44 tool: seed-bound key registration', 'ECDSA key for the composite half'], { fill: YELLOW });
+        box(c, 70, 425, 500, 170, 'TypeScript SDK (npm pq-verify)', ['prepareAuthorization · estimateCallGas', 'prepareSignerRotation · verifyOnchain', 'browser-safe root; Node-only signer'], { titleSize: 26 });
+        box(c, 70, 655, 500, 150, 'Independent examiner', ['Python: RFC 8554, FIPS 204, secp256k1', 'reads evidence/ and the chain; holds no keys']);
+
+        box(c, 790, 195, 230, 110, 'Relayer', ['any wallet, pays gas']);
+        box(c, 790, 385, 230, 200, 'PQAccount', ['EIP-712 digest', 'nonce · deadline · epoch', 'signed call gas', 'key rotation'], { fill: YELLOW });
+        box(c, 790, 665, 230, 140, 'Target contract', ['counter, vault,', 'Zama FHE contract']);
+
+        box(c, 1090, 195, 250, 440, null, []);
+        text(c.svg, 1215, 232, 'ERC-7913 verifiers', { size: 24, weight: 700 });
+        box(c, 1108, 255, 214, 95, 'LMS / HSS', ['hash-based'], { fill: YELLOW, titleSize: 24 });
+        box(c, 1108, 370, 214, 95, 'ML-DSA-44', ['lattice, FIPS 204'], { fill: YELLOW, titleSize: 24 });
+        box(c, 1108, 490, 214, 125, 'Composite', ['ECDSA + ML-DSA-44', 'both must pass'], { fill: YELLOW, titleSize: 24 });
+        box(c, 1090, 695, 250, 110, 'ML-DSA-44 core', ['+ prepared key, helper'], { titleSize: 24 });
+
+        arrow(c, 320, 422, 320, 369, 'signs digests', { dx: 12, dy: 6, anchor: 'start' });
+        arrow(c, 572, 470, 786, 262, null);
+        text(c.svg, 668, 300, 'signed', { size: 21 });
+        text(c.svg, 668, 324, 'instruction', { size: 21 });
+        arrow(c, 905, 307, 905, 381, 'execute', { dx: 12, dy: 6, anchor: 'start' });
+        arrow(c, 1022, 485, 1086, 485, 'verify', { dy: -12 });
+        arrow(c, 905, 587, 905, 661, 'call(gas)', { dx: 12, dy: 6, anchor: 'start' });
+        arrow(c, 1215, 488, 1215, 468, null);
+        arrow(c, 1215, 637, 1215, 691, null);
+        arrow(c, 572, 730, 786, 600, null, { dashed: true });
+        text(c.svg, 690, 722, 're-checks', { size: 21 });
+      }
+
+      function signatureFamilies(c) {
+        title(c.svg, 'One account, three signature families', 'Ethereum Sepolia · same account address throughout · every step mined');
+        const families = [
+          ['LMS', 'hash-based, RFC 8554', ['action: 472,592 gas', 'key 56 B · signature 2,508 B']],
+          ['ML-DSA-44', 'lattice, NIST FIPS 204', ['action: 1,430,800 gas', 'key 1,312 B · signature 2,420 B']],
+          ['Composite', 'ECDSA + ML-DSA-44, both required', ['action: 1,443,306 gas', 'key 1,332 B · signature 2,485 B']],
+        ];
+        families.forEach(([name, kind, lines], i) => {
+          const x = 50 + i * 460;
+          box(c, x, 150, 380, 220, name, [kind, ...lines], { fill: YELLOW, titleSize: 34 });
+        });
+        arrow(c, 432, 260, 506, 260, null);
+        arrow(c, 892, 260, 966, 260, null);
+        text(c.svg, 469, 238, 'rotate', { size: 20 });
+        text(c.svg, 929, 238, 'rotate', { size: 20 });
+        const outcomes = [
+          ['✓ set the counter to 1', '✓ approved the switch', '   to ML-DSA-44'],
+          ['✗ another ML-DSA-44 key', '✗ a changed instruction', '✗ a replay', '✓ set the counter to 2'],
+          ['✗ valid ECDSA, wrong ML-DSA half', '✗ valid ML-DSA, wrong ECDSA half', '✓ set the counter to 3'],
+        ];
+        outcomes.forEach((lines, i) => {
+          const x = 50 + i * 460;
+          box(c, x, 400, 380, 190, null, [], { dashed: true });
+          lines.forEach((line, j) =>
+            text(c.svg, x + 26, 445 + j * 36, line, { size: 22, anchor: 'start', color: line.startsWith('✗') ? '#a01818' : INK }),
+          );
+        });
+        text(c.svg, 50, 630, 'Rotations are signed by the current key. An independent examiner re-checks all of it: 103 checks, 0 mismatches.', {
+          size: 21,
+          color: MUTED,
+          anchor: 'start',
+        });
+      }
+
+      const wanted = new URLSearchParams(location.search).get('d');
+      document.fonts.load('700 28px Kalam').then(() => {
+        for (const [name, diagram] of Object.entries(diagrams)) {
+          if (wanted && wanted !== name) continue;
+          diagram.draw(canvas(diagram.width, diagram.height));
+        }
+        document.body.dataset.ready = 'true';
+      });
+    </script>
+  </body>
+</html>

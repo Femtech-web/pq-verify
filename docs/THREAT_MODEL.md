@@ -59,13 +59,16 @@ signing state, the verifier contract chosen by the owner, or the owner's machine
 - **Retry after failure.** If a target call fails, the whole transaction reverts
   and the nonce is not consumed, so the signed instruction remains valid until its
   deadline. Use short deadlines.
-- **Gas griefing by relayers (open issue).** The signed instruction does not fix a gas
-  amount. If a target contract *catches* the failure of a gas-hungry inner call
-  instead of reverting, a relayer can supply just enough gas for `execute` to succeed
-  while that inner call runs out of gas: the nonce is used and the intended work never
-  happens. An independent review demonstrated this on 2026-12-07. Targets that revert
-  on any failure, like `ProtectedCounter`, are not affected. Until `PQAccount` signs a
-  gas amount, only authorize calls to targets that revert when their work fails.
+- **Gas griefing by relayers (fixed in 0.2.0).** In 0.1.0 the signed instruction did
+  not fix a gas amount, so a relayer could starve a target that catches its own
+  failures while the nonce was still used (independent review, 2026-12-07). Since
+  0.2.0 the signature covers `callGas`, and `PQAccount` reverts with `InsufficientGas()`
+  unless the target is guaranteed all of it after the 63/64 rule; the instruction then
+  stays unused. `test/GasGriefing.t.sol` sweeps relayer gas limits against the fixed
+  account (0 starved calls) and against an exact copy of the 0.1.0 account (starved),
+  and the OpenZeppelin example shows the same starvation under `ERC2771Forwarder`'s
+  post-call check. Residual risk: if the signed `callGas` is itself too low, the call
+  fails honestly and reverts; measure it with `estimateCallGas` on the target chain.
 - **Unsafe rotation.** Rotating to a wrong key, the wrong verifier type or a
   malicious verifier can lock or compromise the account. The SDK checks this; the
   contract cannot.

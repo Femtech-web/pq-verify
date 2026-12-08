@@ -2,8 +2,10 @@
 
 **Post-quantum signature checks for Ethereum smart contracts.**
 
-PQ-Verify lets a contract require a hash-based [LMS/HSS](https://www.rfc-editor.org/rfc/rfc8554.html)
-signature before it acts. It provides Solidity verifiers behind the standard
+PQ-Verify lets a contract require a post-quantum signature before it acts: hash-based
+[LMS/HSS](https://www.rfc-editor.org/rfc/rfc8554.html), and, as research code,
+lattice-based [ML-DSA-44](https://csrc.nist.gov/pubs/fips/204/final) or a composite of
+ECDSA and ML-DSA-44. It provides Solidity verifiers behind the standard
 [ERC-7913](https://eips.ethereum.org/EIPS/eip-7913) interface, a reference account that
 binds signatures to exact actions, a TypeScript SDK, and a development signer.
 
@@ -23,23 +25,30 @@ a post-quantum key has signed the exact instruction.
 It protects the application's decisions, not Ethereum itself: transactions are still
 sent by ordinary ECDSA accounts.
 
+Confidential-computing protocols face the same question. Zama's FHE is already
+post-quantum, and its [post-quantum roadmap](https://www.zama.org/post/zama-post-quantum-roadmap)
+moves coprocessor attestations to post-quantum signatures and user-decryption responses
+to composite (classical + post-quantum) schemes in Q1 2027, leaving onchain verification
+to each host chain. PQ-Verify measures what that verification costs on Ethereum today:
+an ML-DSA-44 action and a composite ECDSA + ML-DSA-44 action both ran on Sepolia (see
+[Live on Ethereum Sepolia](#live-on-ethereum-sepolia)). This is an independent experiment,
+not affiliated with Zama.
+
 ## How it works
 
-```mermaid
-flowchart LR
-  Signer["Key holder<br/>signs offchain"] -- "instruction + LMS signature" --> Relayer["Any relayer<br/>(untrusted)"]
-  Relayer -- "execute(...)" --> App["Your contract<br/>or PQAccount"]
-  App -- "verify(key, digest, signature)" --> Verifier["ERC-7913 LMS verifier<br/>(stateless)"]
-  App -- "only if valid, unexpired,<br/>in scope and unused" --> Target["Target contract"]
-```
+![How PQ-Verify works: the key holder signs one exact instruction, any relayer delivers it, PQAccount checks it with an ERC-7913 verifier, and only then calls the target](docs/images/how-it-works.png)
 
-1. The key holder signs a 32-byte digest describing one exact action.
-2. Anyone can deliver it. The relayer cannot change it or reuse it.
+1. The key holder signs a 32-byte digest describing one exact action, including the gas
+   the target call must receive.
+2. Anyone can deliver it. The relayer cannot change it, reuse it, or starve the call of gas.
 3. The contract asks the verifier whether the signature is valid, then checks its own
-   rules: right key, right chain and contract, not expired, not already used.
+   rules: right key, right chain and contract, not expired, not already used, enough gas.
+4. Only then does it call the target, with exactly the signed gas.
 
 The verifier only answers "did this key sign these bytes?". Deciding what a valid
 signature may do is the application's job; `PQAccount` shows one tested way to do it.
+The full picture, with the signer, SDK and independent examiner, is in the
+[system design](docs/images/system-design.png).
 
 ## What's included
 
@@ -50,7 +59,7 @@ signature may do is the application's job; `PQAccount` shows one tested way to d
 | `PQAccount` reference account, `ProtectedCounter` demo target | Reference example | `contracts/accounts/`, `contracts/examples/` |
 | TypeScript SDK and `pq-verify` CLI | Experimental, `0.x` | npm `pq-verify` |
 | `pq-lms` LMS signer (Go) | Development and testnet only | `signer/` |
-| ML-DSA-44 adapter | Research only, repository only | `contracts/experimental/`, `algorithms/mldsa44/` |
+| ML-DSA-44 and composite ECDSA + ML-DSA-44 verifiers | Research only, repository only | `contracts/experimental/`, `algorithms/mldsa44/` |
 | Examples and web demo | Repository only | `examples/`, `demo/` |
 
 ## Install
@@ -113,23 +122,27 @@ Never copy, restore or share a key directory. See [signer/README.md](signer/READ
 ```ts
 import { createPublicClient, encodeFunctionData, http, parseAbi } from 'viem';
 import { sepolia } from 'viem/chains';
-import { assertAuthorizationCurrent, authorizationDigest, prepareAuthorization } from 'pq-verify';
+import { assertAuthorizationCurrent, authorizationDigest, estimateCallGas, prepareAuthorization } from 'pq-verify';
 import { signDigest } from 'pq-verify/signer'; // Node only
 
 const client = createPublicClient({ chain: sepolia, transport: http() });
 const abi = parseAbi(['function setNumber(uint256)']);
 
-const authorization = await prepareAuthorization(client, account, {
+const call = {
   target: counter,
   value: 0n,
   data: encodeFunctionData({ abi, functionName: 'setNumber', args: [43n] }),
+};
+const authorization = await prepareAuthorization(client, account, {
+  ...call,
+  callGas: await estimateCallGas(client, account, call), // gas the target is guaranteed
   deadline: BigInt(Math.floor(Date.now() / 1000) + 600),
 });
 const signature = signDigest('./pq-lms', '.secrets/lms', authorizationDigest(authorization));
 
 await assertAuthorizationCurrent(client, authorization); // refuse stale instructions
 // Any relayer may now call:
-// account.execute(target, value, data, authorization.nonce, deadline, signature)
+// account.execute(target, value, data, callGas, nonce, deadline, signature)
 ```
 
 Deploying your own `PQAccount`, and the full list of things to get right, are in the
@@ -142,7 +155,8 @@ Deploying your own `PQAccount`, and the full list of things to get right, are in
 | LMS H10/W4 (SHA-256, types 6/3) | Experimental; the signer's key type | RFC and differential vectors, fuzzing, live Sepolia transactions |
 | LMS, all 20 SHA-256 M32/N32 parameter sets | Experimental | Complete trees for H5 and H10; sparse paths for H15–H25 |
 | HSS, 1–8 levels | Experimental; no HSS signer | RFC examples (2 levels); levels 1–8 built from H5 trees |
-| ML-DSA-44 | Research only, not in the npm package | NIST ACVP vectors; trusted key registration required |
+| ML-DSA-44 (Pure, empty context) | Research only, not in the npm package | NIST ACVP vectors, live Sepolia transactions; trusted key registration required |
+| Composite ECDSA + ML-DSA-44 | Research only, not in the npm package | Both halves must pass; live Sepolia transactions |
 | SLH-DSA, ML-DSA-65/87, Falcon, XMSS | Not implemented | — |
 
 Details: [docs/ALGORITHMS.md](docs/ALGORITHMS.md).
@@ -163,29 +177,53 @@ the evidence behind it: [docs/EVIDENCE.md](docs/EVIDENCE.md).
 
 ## Live on Ethereum Sepolia
 
+**LMS account.** An LMS signature
+[set the counter to 42](https://sepolia.etherscan.io/tx/0x4c734e22eb4de96b62dd913cdf283eac79db5d91d039536300082152fe913a9a)
+and [replaying it was refused](https://sepolia.etherscan.io/tx/0xdb8a0c7f11acaebbf8b73e5e41a5d8aca32deafc26d1b02d26421fe66c201fe5).
+The [web demo](demo/README.md) replays this proof in the browser and lets the key holder
+relay new increments.
+
 | Contract | Address |
 | --- | --- |
 | `ERC7913LMSVerifier` | [`0xbc85BaeD7912ecabc44eb8c2ec1b66a61b1A4Ac4`](https://sepolia.etherscan.io/address/0xbc85BaeD7912ecabc44eb8c2ec1b66a61b1A4Ac4) |
-| `PQAccount` | [`0xe5Fd877b8004e4dBb970Aab4eea04d7df0365470`](https://sepolia.etherscan.io/address/0xe5Fd877b8004e4dBb970Aab4eea04d7df0365470) |
-| `ProtectedCounter` | [`0x92005bB6a758fE95a3BcE6aA80336bc3139b9515`](https://sepolia.etherscan.io/address/0x92005bB6a758fE95a3BcE6aA80336bc3139b9515) |
+| `PQAccount` | [`0x8416F09B05bC2390c0d2024a6330aFeE76d36950`](https://sepolia.etherscan.io/address/0x8416F09B05bC2390c0d2024a6330aFeE76d36950) |
+| `ProtectedCounter` | [`0x201997E5518BD3992B17F9e2E38aDFC9407f3327`](https://sepolia.etherscan.io/address/0x201997E5518BD3992B17F9e2E38aDFC9407f3327) |
 
-On 6 December 2026 an LMS signature
-[set the counter from 0 to 42](https://sepolia.etherscan.io/tx/0xea8e2881e026bc6721df0add54ffba4723273d7097c337f0f38a717d2a9cdde5),
-and [replaying it was refused](https://sepolia.etherscan.io/tx/0x4b72ca87f98f444d5ac4befb3bfd612a0f51ee35fa5e6241bc7359c36a3ecfbf).
-The deployed bytecode matches a build of the current sources with this repository's
-`foundry.toml` (optimizer 10,000 runs, no CBOR metadata). The [web demo](demo/README.md)
-replays this proof in the browser.
+**One account, three signature families.** A second account moved from LMS to ML-DSA-44
+to a composite ECDSA + ML-DSA-44 key without changing its address, with mined refusals
+at every stage. An independent examiner re-checks the run: 103 checks, 0 mismatches.
+
+![One account moves from LMS to ML-DSA-44 to composite ECDSA + ML-DSA-44 on Sepolia, with the gas of each action and the refusals at each stage](docs/images/signature-families.png)
+
+| Contract | Address |
+| --- | --- |
+| `PQAccount` | [`0xC73316CEF5370D224910bE3396e50C7F72e223C6`](https://sepolia.etherscan.io/address/0xC73316CEF5370D224910bE3396e50C7F72e223C6) |
+| `ERC7913MLDSA44Verifier` | [`0x79966aa4Da3f87da0A57718ce83aC7a7B11e6D9E`](https://sepolia.etherscan.io/address/0x79966aa4Da3f87da0A57718ce83aC7a7B11e6D9E) |
+| `ERC7913CompositeVerifier` | [`0x287B3A11bf768717bAfe62709b4a2f273eBAe071`](https://sepolia.etherscan.io/address/0x287B3A11bf768717bAfe62709b4a2f273eBAe071) |
+
+Every transaction is listed in `evidence/mldsa-sepolia.json`. Deployed bytecode matches a
+build of the current sources with this repository's `foundry.toml`.
 
 ## Cost
 
 | Operation | Gas | Context |
 | --- | ---: | --- |
-| Verify an H10/W4 signature | 157k–199k (mean 176k) | Local, 32 signatures |
-| Verify an H10/W8 signature | 1.09M–1.59M | Local; smaller signature, more hashing |
-| Full `PQAccount.execute`, H10/W4 | 472,002 | Sepolia receipt, 2,852 bytes of calldata |
+| Verify an H10/W4 LMS signature | 157k–199k (mean 176k) | Local, 32 signatures |
+| Verify an H10/W8 LMS signature | 1.09M–1.59M | Local; smaller signature, more hashing |
+| Full `PQAccount.execute`, LMS H10/W4 | 476,717 | Sepolia receipt |
+| Full `PQAccount.execute`, ML-DSA-44 | 1,430,800 | Sepolia receipt |
+| Full `PQAccount.execute`, composite ECDSA + ML-DSA-44 | 1,443,306 | Sepolia receipt |
+| Deploy the ML-DSA-44 core, prepared key and helper | 102.8M in total | Sepolia, three transactions above the 16.7M per-transaction cap |
 
-An H10/W4 signature is 2,508 bytes and the public key 56 bytes. Rejecting a bad
-signature can cost as much as accepting a good one. See [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+| Scheme | Public key | Signature |
+| --- | ---: | ---: |
+| LMS H10/W4 | 56 bytes | 2,508 bytes |
+| ML-DSA-44 | 1,312 bytes | 2,420 bytes |
+| Composite ECDSA + ML-DSA-44 | 1,332 bytes | 2,485 bytes |
+
+Rejecting a bad signature can cost as much as accepting a good one. Sepolia now prices new
+state much higher than Cancun (a first storage write costs about 105,000 gas), so measure
+`callGas` with `estimateCallGas` on the chain you use. See [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ## Repository layout
 
@@ -194,14 +232,14 @@ contracts/    Solidity: crypto/, adapters/, interfaces/, accounts/, examples/, e
 src/          TypeScript SDK (published as dist/)
 signer/       Go LMS development signer
 test/         Foundry tests, SDK tests and test vectors
-examiner/     Separately written Python RFC 8554 verifier and evidence examiners
+examiner/     Separately written Python RFC 8554, ML-DSA and ECDSA checks; evidence examiners
 scripts/      demo/, lifecycle/, analysis/, vectors/, mldsa/, release/
 evidence/     Machine-readable results of recorded runs (see docs/EVIDENCE.md)
 examples/     standalone/, openzeppelin/, zama/
 demo/         Web demo (Vite, React, RainbowKit)
 algorithms/   ML-DSA-44 research integration (separate Foundry project)
 config/       Static-analysis review files and pinned tool versions
-docs/         Guides, threat model, evidence, review records
+docs/         Guides, threat model, evidence, review records, diagrams (images/)
 ```
 
 ## Development

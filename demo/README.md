@@ -8,9 +8,9 @@ It uses the published `pq-verify` package only (the root entry, which is
 browser-safe). It contains no cryptography of its own and never handles a signing
 key.
 
-## Two modes
+## Three views
 
-**See the proof (read-only, no wallet).** Replays the recorded 6 December 2026
+**See the proof (read-only, no wallet).** Replays the recorded 8 December 2026
 Sepolia transaction from `evidence/sepolia.json`. The browser recomputes the
 signed digest with the SDK and asks the deployed verifier, via `eth_call`, whether
 the recorded signature is still valid. It also simulates replaying the
@@ -24,6 +24,12 @@ checks scope (only this counter, this account, Sepolia, zero ETH), account state
 the signature (via the verifier) and a dry run of `execute`. Only then can a
 connected wallet relay it. Without the account's LMS key, nobody can produce a valid
 instruction; visitors can only use the read-only mode.
+
+**ML-DSA & composite (read-only, no wallet).** Shows the Sepolia account that moved
+from LMS to ML-DSA-44 to a composite ECDSA + ML-DSA-44 key (`evidence/mldsa-sepolia.json`).
+The browser asks the deployed verifiers whether the recorded ML-DSA-44 and composite
+signatures are valid, and whether breaking one byte of either composite half is
+rejected. Every mined step links to its transaction.
 
 ## Run it
 
@@ -74,6 +80,6 @@ production build should use the defaults from `evidence/sepolia.json`.
 Replace the tarball dependency with the registry version and rebuild:
 
 ```sh
-npm install pq-verify@0.1.0
+npm install pq-verify@0.2.0
 npm test && npm run build
 ```

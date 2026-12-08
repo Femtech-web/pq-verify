@@ -124,20 +124,23 @@ The counter takes the account's address, so deploy the account first.
 ```ts
 import { createPublicClient, http } from 'viem';
 import { sepolia } from 'viem/chains';
-import { prepareAuthorization, authorizationDigest, assertAuthorizationCurrent } from 'pq-verify';
+import { prepareAuthorization, authorizationDigest, assertAuthorizationCurrent, estimateCallGas } from 'pq-verify';
 import { signDigest } from 'pq-verify/signer';
 
 const client = createPublicClient({ chain: sepolia, transport: http(rpcUrl) });
-const authorization = await prepareAuthorization(client, account, { target, value: 0n, data, deadline });
+const callGas = await estimateCallGas(client, account, { target, value: 0n, data });
+const authorization = await prepareAuthorization(client, account, { target, value: 0n, data, callGas, deadline });
 const signature = signDigest('./pq-lms', './.secrets/lms', authorizationDigest(authorization));
 await assertAuthorizationCurrent(client, authorization); // before relaying
-// relayer: account.execute(target, value, data, authorization.nonce, deadline, signature)
+// relayer: account.execute(target, value, data, callGas, authorization.nonce, deadline, signature)
 ```
 
-- **Known issue:** the signed instruction does not include a gas amount. If a target
-  catches the failure of an expensive inner call instead of reverting, a relayer can
-  make that call run out of gas while the instruction still counts as used. Only
-  authorize targets that revert on failure. A signed gas field is planned.
+- **`callGas` is signed.** It is the gas the target call is guaranteed to receive;
+  `PQAccount` reverts with `InsufficientGas()` rather than call with less, so a relayer
+  cannot starve the call. Measure it with `estimateCallGas` on the chain you use: gas
+  prices for new state differ between chains (a first storage write costs about
+  22,000 gas under Cancun and about 105,000 on Sepolia in December 2026). Too little
+  makes the call fail and revert; it never succeeds partially.
 - `prepareAuthorization` reads the verifier, key, nonce, epoch and `maxValue` at
   one block and rejects a wrong chain, an expired deadline or a value above the
   ceiling. Quantities are `bigint`; hex must be whole bytes. If your client has no

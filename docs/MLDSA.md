@@ -4,11 +4,39 @@
 > ML-DSA verifier. Safe only with the trusted, seed-bound registration described
 > below. Do not deploy it for real value.
 
-Status on 2026-12-07: **implemented and tested locally**, including genuine LMS →
-ML-DSA-44 → LMS account migration. The supported profile is Pure ML-DSA-44,
-empty context, signing the exact 32-byte ERC-7913 digest. Other ML-DSA parameter
-sets, prehash modes, nonempty contexts and SLH-DSA are not implemented. No ML-DSA
-Sepolia transaction or professional audit is claimed.
+Status on 2026-12-08: **tested locally and run on Ethereum Sepolia.** Locally, an
+account migrates LMS → ML-DSA-44 → LMS. On Sepolia, one account moved LMS →
+ML-DSA-44 → composite ECDSA + ML-DSA-44 with mined refusals at every stage
+(`evidence/mldsa-sepolia.json`, 103 independent checks, 0 mismatches). The supported
+profile is Pure ML-DSA-44, empty context, signing the exact 32-byte ERC-7913 digest.
+Other ML-DSA parameter sets, prehash modes, nonempty contexts and SLH-DSA are not
+implemented. No professional audit is claimed.
+
+## On Sepolia, and the composite verifier
+
+| Step | Gas |
+| --- | ---: |
+| Deploy Keccak helper (21,622 bytes) | 33,632,276 |
+| Deploy prepared public key (20,545 bytes) | 31,917,857 |
+| Deploy ML-DSA-44 core (23,978 bytes) | 37,213,617 |
+| Deploy the per-key adapter / composite verifier | 3,176,824 / 2,860,565 |
+| LMS signs the rotation to a 1,312-byte ML-DSA-44 key | 4,650,833 |
+| One ML-DSA-44 action | 1,430,800 |
+| One composite ECDSA + ML-DSA-44 action | 1,443,306 |
+
+Sepolia now prices new state far higher than Cancun, so code deposits and new storage
+dominate: the three large deployments each exceeded the 16,777,216 per-transaction gas
+cap and were accepted. Verification itself is ordinary computation: an ML-DSA-44 action
+costs about three times an LMS one.
+
+`ERC7913CompositeVerifier` takes a 1,332-byte key (ECDSA signer address followed by the
+ML-DSA-44 key) and a 2,485-byte signature (65-byte ECDSA signature followed by the
+ML-DSA-44 signature over the same digest). It checks ECDSA first, rejects malleable
+high-`s` signatures, then asks the registered ML-DSA-44 adapter. Both must pass, so the
+key stays safe while either scheme holds. This is the shape of the composite
+(classical + post-quantum) signatures in Zama's
+[post-quantum roadmap](https://www.zama.org/post/zama-post-quantum-roadmap); it is an
+independent experiment, not Zama's design.
 
 An immutable per-key adapter, mandatory seed-bound local
 registration validation, pinned upstream core/helper, official vectors and a
@@ -110,13 +138,20 @@ Registration still trusts the host, dependencies and owner deployment choices;
 the examiner does not publicly prove private entropy or seed possession. No
 professional audit, hardened custody or production-funds approval follows.
 
-Zama's roadmap names ML-DSA/ML-KEM without selecting the precise attestation
-signature scheme. This 44/Pure/empty-context profile is an engineering choice,
-not Zama endorsement. ML-KEM is key establishment, outside signature verification.
+Zama's roadmap (3 December 2026) names ML-KEM and ML-DSA as the NIST lattice standards
+related to its LWE/GLWE foundations, moves coprocessor attestations to post-quantum
+signatures and user-decryption responses to composite schemes in Q1 2027, and leaves
+onchain verification to each host chain. It does not name a parameter set. This
+44/Pure/empty-context profile is an engineering choice, not Zama endorsement. ML-KEM is
+key establishment, outside signature verification.
 
 ## Where it fits in the repository
 
 - `contracts/experimental/ERC7913MLDSA44Verifier.sol`: the per-key ERC-7913 adapter.
+- `contracts/experimental/ERC7913CompositeVerifier.sol`: ECDSA + ML-DSA-44, both required;
+  tests in `algorithms/mldsa44/test/Composite.t.sol`.
+- `scripts/mldsa/mldsa-sepolia.ts`, `examiner/mldsa_sepolia.py`: the Sepolia run and its
+  independent examiner.
 - `algorithms/mldsa44/`: the pinned Fireblocks core, helper bytecode, preparation
   code, registration validator and tests, built as a separate via-IR Foundry project.
 - `scripts/mldsa/mldsa-key.py`, `scripts/mldsa/mldsa-demo.ts`, `scripts/mldsa/mldsa-vectors.py`,

@@ -4,9 +4,55 @@ All notable changes are recorded here. This project follows
 [Semantic Versioning](https://semver.org/); `0.x` releases may contain breaking
 changes.
 
+## 0.2.0 — 2026-12-08
+
+Experimental and unaudited. Supersedes 0.1.0: do not build on 0.1.0, whose account
+does not sign a gas amount.
+
+### Breaking changes
+
+- **`PQAccount` signs the target call's gas.** `execute` takes a `callGas` argument
+  between `data` and `actionNonce`, the EIP-712 `Call` type includes it, and the
+  domain version is `"2"`. Before calling the target the account checks that the
+  remaining gas covers `callGas` (allowing for the 63/64 rule) and otherwise reverts
+  with `InsufficientGas()`, leaving the instruction unused. A relayer can no longer
+  starve a target that catches its own failures. Signatures made for 0.1.0 accounts
+  do not verify on 0.2.0 accounts.
+- `prepareAuthorization` requires `callGas`; `Authorization` and submission records
+  carry it.
+
+### Added
+
+- `estimateCallGas(client, account, call)` measures the target call on the live chain
+  and adds headroom.
+- `rotationCallGas(currentKey, nextKey, wordGas?)`: the per-word cost is now a
+  parameter, because chains that price new state higher (Sepolia since late 2026:
+  about 105,000 gas for a first storage write) need far more than the Cancun default.
+- `ERC7913CompositeVerifier` (research, repository only): accepts a digest only when
+  both a secp256k1 ECDSA signature and an ML-DSA-44 signature over it are valid.
+- Sepolia evidence for the 0.2.0 account (LMS) and for one account moving LMS →
+  ML-DSA-44 → composite, each with an independent examiner.
+- Hand-drawn architecture diagrams in `docs/images/`.
+
+### Changed
+
+- forge-std is a pinned git submodule (v1.11.0) instead of a vendored copy. Clone
+  with `--recurse-submodules`.
+- The Philogy benchmark was removed; only this project's code remains in the tree.
+- The 0.1.0 evidence moved to `evidence/history/v0.1.0/`.
+
+### Known issues
+
+- `PQAccount` accepts any verifier address that has code, including an
+  EIP-7702-delegated account whose code its ECDSA key can change. Use only immutable
+  verifier contracts.
+- `estimateCallGas` can under-estimate for targets that behave differently when
+  called with less gas, and `callGas` must fit under the chain's transaction gas cap.
+
 ## 0.1.0 — 2026-12-07
 
-First public release candidate. Experimental and unaudited.
+Published to npm on 7 December 2026 and superseded by 0.2.0 the next day: its account
+did not sign a gas amount (see Known issues below). Experimental and unaudited.
 
 ### Solidity
 

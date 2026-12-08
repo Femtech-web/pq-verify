@@ -9,6 +9,8 @@ PQ-Verify separates three questions that are easy to blur together:
 3. **Has this one-time key leaf been used before?** Answered offchain by the
    signer's durable state. Nothing onchain can answer it.
 
+![PQ-Verify system design: signers, SDK and independent examiner off-chain; relayer, PQAccount, ERC-7913 verifiers (LMS/HSS, ML-DSA-44, composite) and the target on-chain](images/system-design.png)
+
 ## Components and dependency direction
 
 ```mermaid
@@ -84,12 +86,13 @@ sequenceDiagram
   participant T as Target
   S->>S: Reserve a fresh LMS leaf durably, then sign the digest
   S->>R: Instruction + signature
-  R->>A: execute(target, value, data, nonce, deadline, signature)
+  R->>A: execute(target, value, data, callGas, nonce, deadline, signature)
   A->>A: Check nonce, deadline, value ceiling
   A->>V: verify(storedKey, digest, signature)
   V-->>A: 0x024ad318 if valid
   A->>A: Set reentrancy guard, nonce + 1
-  A->>T: call(data) with value
+  A->>A: Revert InsufficientGas() unless callGas is guaranteed
+  A->>T: call(data) with value and exactly callGas
   T-->>A: success (any failure reverts everything)
   R->>A: Same instruction again
   A-->>R: InvalidNonce()
