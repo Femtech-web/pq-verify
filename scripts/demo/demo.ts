@@ -132,9 +132,10 @@ if (live && process.argv.includes('--replay-proof')) {
   const nonceBefore = await publicClient.readContract({ address: m.account, abi: accountAbi, functionName: 'nonce' });
   if (nonceBefore <= BigInt(m.nonce)) throw new Error('Original action has not consumed its nonce');
   const gas = 250_000n,
-    gasPrice = (await publicClient.getGasPrice()) * 2n;
-  if (gas * gasPrice > 1_000_000_000_000_000n) throw new Error('Replay proof exceeds 0.001 testnet ETH fee cap');
-  const hash = await wallet.sendTransaction({ to: m.account, data: input, gas, gasPrice });
+    fees = await publicClient.estimateFeesPerGas();
+  if (gas * fees.maxFeePerGas > 1_000_000_000_000_000n)
+    throw new Error('Replay proof exceeds 0.001 testnet ETH fee cap');
+  const hash = await wallet.sendTransaction({ to: m.account, data: input, gas, ...fees });
   console.log('Replay submitted: ' + hash);
   const receipt = await publicClient.waitForTransactionReceipt({ hash });
   const nonceAfter = await publicClient.readContract({ address: m.account, abi: accountAbi, functionName: 'nonce' });
@@ -206,8 +207,11 @@ function saveState() {
 }
 saveState();
 const totalFeeBound = 20_000_000_000_000_000n; // 0.02 testnet ETH across the complete demo.
-function reserveFee(gas: bigint, gasPrice: bigint) {
-  maximumFees += gas * gasPrice;
+// EIP-1559 fees: at most twice the base fee plus the suggested tip, paying only base fee
+// plus tip. Bidding a multiple of eth_gasPrice instead feeds back into a quiet node's
+// suggestion and doubles the price with every transaction.
+function reserveFee(gas: bigint, maxFeePerGas: bigint) {
+  maximumFees += gas * maxFeePerGas;
   if (maximumFees > totalFeeBound) throw new Error('Demo exceeds total fee bound');
 }
 const artifacts = (name: string) =>
@@ -232,23 +236,23 @@ async function deploy(name: string, args: readonly unknown[] = []): Promise<Addr
     saveState();
     return receipt.contractAddress;
   }
-  // Twice the current price keeps the transaction includable if the base fee rises.
-  const gasPrice = (await publicClient.getGasPrice()) * 2n;
+  const fees = await publicClient.estimateFeesPerGas();
   const gas = await publicClient.estimateGas({
     account: wallet.account.address,
     data: (await import('viem')).encodeDeployData({ abi: artifact.abi, bytecode: artifact.bytecode.object, args }),
   });
   // Explicit bounds prevent an unexpected estimate from consuming an unbounded testnet balance.
-  console.log(`${name}: estimate ${gas} gas at ${gasPrice} wei/gas`);
-  if (gas > 12_000_000n || gasPrice > 100_000_000_000n) throw new Error('Deployment exceeds gas/fee safety bound');
-  reserveFee(gas, gasPrice);
+  console.log(`${name}: estimate ${gas} gas at up to ${fees.maxFeePerGas} wei/gas`);
+  if (gas > 12_000_000n || fees.maxFeePerGas > 100_000_000_000n)
+    throw new Error('Deployment exceeds gas/fee safety bound');
+  reserveFee(gas, fees.maxFeePerGas);
   saveState();
   const hash = await wallet.deployContract({
     abi: artifact.abi,
     bytecode: artifact.bytecode.object,
     args,
     gas,
-    gasPrice,
+    ...fees,
   });
   deployments[name] = { transactionHash: hash };
   saveState();
@@ -333,15 +337,15 @@ const estimatedGas = await publicClient.estimateGas({
   data: executeData,
 });
 if (estimatedGas > 2_000_000n) throw new Error(`Action estimate ${estimatedGas} exceeds gas bound`);
-const actionGasPrice = (await publicClient.getGasPrice()) * 2n;
-if (actionGasPrice > 100_000_000_000n) throw new Error('Action exceeds gas-price bound');
-reserveFee(estimatedGas, actionGasPrice);
+const actionFees = await publicClient.estimateFeesPerGas();
+if (actionFees.maxFeePerGas > 100_000_000_000n) throw new Error('Action exceeds gas-price bound');
+reserveFee(estimatedGas, actionFees.maxFeePerGas);
 stage = 'send action';
 const hash = await wallet.sendTransaction({
   to: account,
   data: executeData,
   gas: estimatedGas,
-  gasPrice: actionGasPrice,
+  ...actionFees,
 });
 state.actionHash = hash;
 saveState();
