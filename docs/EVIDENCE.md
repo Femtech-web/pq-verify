@@ -33,10 +33,10 @@ that evidence goes. Nothing here is a professional audit.
 | LMS/HSS verification agrees with an independent implementation on adversarial inputs | Verified (finite) | Invariant review: 4,867 differential inputs across all 20 pairs, H5–H25 and HSS 1–8, 0 mismatches; 3,000-run no-revert fuzzing; 300 random SDK/contract digests equal | AI-assisted review, not an audit |
 | The npm package installs and works outside the repository | Verified (local tarball) | `scripts/release/check-package.mjs` → `evidence/history/v0.1.0/release-0.1.0.json`; rerun for 0.2.0 before publishing | Registry install is checked only after publication; the published 0.1.0 matches its tested tarball (same sha512) |
 | The SDK root is browser-safe | Verified | Import-graph checks in `test/sdk/compat.test.ts` and the package check; production Vite build of `demo/` | — |
-| OpenZeppelin `Account` + `SignerERC7913` works with the LMS verifier | Qualified | `examples/openzeppelin` (13 Foundry tests, 13 mined local outcomes), `evidence/openzeppelin.json` | Direct relay on local Anvil; UserOperation path disabled; no bundler or Safe |
-| The Zama example authorizes an encrypted update with LMS | Qualified | Sepolia tx `0x1f23…b71d`, `evidence/zama-sepolia-examined.json` (100 checks) | Decryption result is an operator observation; says nothing about Zama's own cryptography |
+| OpenZeppelin `Account` + `SignerERC7913` works with the LMS verifier | Qualified | `examples/openzeppelin` (14 Foundry tests pass on the 0.2.0 account, 2026-12-08); 13 mined local outcomes recorded for 0.1.0 in `history/v0.1.0/openzeppelin.json` | Direct relay on local Anvil; UserOperation path disabled; no bundler or Safe |
+| The Zama example authorizes an encrypted update with LMS | Qualified | Sepolia tx `0x1f23…b71d` through the 0.1.0 account, `history/v0.1.0/zama-sepolia-examined.json` (100 checks); 9 mock tests pass on 0.2.0 | Decryption result is an operator observation; says nothing about Zama's own cryptography |
 | ML-DSA-44 verification passes NIST vectors | Experimental | 25 ACVP KeyGen + 34 sigVer cases agree across EVM, `dilithium-py` and PQClean (`evidence/mldsa-vectors.json`) | Trusted seed-bound registration required; helper generator provenance gap ([MLDSA.md](MLDSA.md)) |
-| LMS → ML-DSA-44 → LMS account migration works | Experimental | `evidence/mldsa-local.json`, `mldsa-local-examined.json` (119 checks) | Local Anvil |
+| LMS → ML-DSA-44 → LMS account migration works | Experimental | `evidence/mldsa-local.json`, `mldsa-local-examined.json` (119 checks, 0 mismatches, 0.2.0 account, 2026-12-08) | Local Anvil |
 | ML-DSA-44 and composite ECDSA + ML-DSA-44 authorize Sepolia actions; wrong keys, changed instructions, replays and either composite half alone are refused | Experimental | `evidence/mldsa-sepolia.json` (7 deployments, 10 mined steps), `mldsa-sepolia-examined.json` (103 checks, 0 mismatches; a tampered copy fails 4) | One account; trusted seed-bound ML-DSA registration; development signers |
 | The composite verifier needs both signatures | Verified (finite) | `algorithms/mldsa44/test/Composite.t.sol` (8 tests incl. fuzzing) and the two mined composite refusals | Research code |
 | H10/W4 verification costs about 176k gas | Qualified | `evidence/lms-gas.json` (32 samples) | Local Cancun call-frame bracket; excludes transaction and calldata cost |
@@ -44,7 +44,7 @@ that evidence goes. Nothing here is a professional audit.
 | LMS H10/W4 verification peaks at 2,432 bytes of EVM memory | Qualified | `evidence/memory.json`, `memory-examined.json` (108 checks) | Sampled inputs, verifier frame only |
 | The ML-DSA-44 core peaks at 33,440 bytes of EVM memory | Qualified | `evidence/mldsa-memory.json` (33 checks) | Two sampled inputs, core root frame only, helper calls excluded; not a worst-case bound |
 | Static analysis passes | Qualified | `evidence/static-analysis.json`, `mldsa-static-analysis.json` | Reviewed findings remain listed; Slither does not check cryptographic correctness |
-| The test suite detects injected bugs | Qualified | 4 Solidity mutants (`evidence/solidity-mutations.json`), 7 examiner mutants | Small, hand-picked mutant sets |
+| The test suite detects injected bugs | Qualified | 7 Solidity mutants, all detected, including removing the gas pre-check, not signing `callGas` and forwarding all gas (`evidence/solidity-mutations.json`, 0.2.0, 2026-12-08); 7 examiner mutants | Small, hand-picked mutant sets |
 | The examiner is independent | Qualified | `examiner/` written from RFC 8554 without importing project code | Written by a different AI agent in the same project, not an external party |
 | Professionally audited | **Not claimed** | — | No audit has been commissioned ([AUDIT_READINESS.md](AUDIT_READINESS.md)) |
 | Formally verified | **Not claimed** | — | No formal proofs |
@@ -75,7 +75,11 @@ and must not be regenerated in place.
 | File | What it records | Produced by | Run |
 | --- | --- | --- | --- |
 | `sepolia.json`, `sepolia-replay.json`, `sepolia-examined.json` | 0.2.0 account: live H10/W4 action, mined replay refusal, 50-check examination | `npm run demo:sepolia -- --reuse-verifier=…`, `--replay-proof`, `examiner/live.py` | Historical, 2026-12-08, source `1871716` plus the script changes committed in `2f81530` |
-| `sepolia-deployment-progress.json` | Resume marker for the Sepolia deployment script | `scripts/demo/demo.ts` | Historical |
+| `sepolia-deployment-progress.json`, `local-deployment-progress.json` | Resume markers for the deployment script | `scripts/demo/demo.ts` | Overwritten by each run |
+| `local*.json` | Disposable local-chain demo and key rotation: 37 + 24 + 34 examiner checks, 0 mismatches | `make reproduce` | 0.2.0 account, 2026-12-08; overwritten by each run |
+| `lifecycle*.json` | Nine local signing/submission failure scenarios, 105-check examination, two evidence-substitution controls | `make verify-lifecycle` | 0.2.0 account, 2026-12-08 |
+| `mldsa-local.json`, `mldsa-local-examined.json` | Local LMS → ML-DSA-44 → LMS migration, 119-check examination | `make verify-mldsa` | 0.2.0 account, 2026-12-08 |
+| `solidity-mutations.json` | Seven Solidity mutants, all detected by the test suite | `scripts/analysis/mutations.py` | 0.2.0 account, 2026-12-08 |
 | `mldsa-sepolia.json`, `mldsa-sepolia-examined.json` | One account LMS → ML-DSA-44 → composite on Sepolia; 103-check examination | `scripts/mldsa/mldsa-sepolia.ts`, `examiner/mldsa_sepolia.py` | Historical, 2026-12-08, source `1871716` plus the files committed in `38b7b9d` and `2e2a0b7` |
 | `lms-gas.json`, `performance-*.json` | Gas measurements | `forge test`, `scripts/analysis/performance-report.py` | Local Cancun |
 | `memory*.json`, `mldsa-memory*.json` | Sampled EVM memory peaks | `make verify-memory` | Local Cancun, 2026-12-07 |
