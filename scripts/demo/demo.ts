@@ -14,7 +14,13 @@ import { anvil, sepolia } from 'viem/chains';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { accountAbi, authorizationDigest, prepareAuthorization, verifyOnchain } from '../../src/index.js';
+import {
+  accountAbi,
+  authorizationDigest,
+  estimateCallGas,
+  prepareAuthorization,
+  verifyOnchain,
+} from '../../src/index.js';
 import { signDigest } from '../../src/signing.js';
 
 let stage = 'configuration';
@@ -126,7 +132,7 @@ if (live && process.argv.includes('--replay-proof')) {
   const nonceBefore = await publicClient.readContract({ address: m.account, abi: accountAbi, functionName: 'nonce' });
   if (nonceBefore <= BigInt(m.nonce)) throw new Error('Original action has not consumed its nonce');
   const gas = 250_000n,
-    gasPrice = await publicClient.getGasPrice();
+    gasPrice = (await publicClient.getGasPrice()) * 2n;
   if (gas * gasPrice > 1_000_000_000_000_000n) throw new Error('Replay proof exceeds 0.001 testnet ETH fee cap');
   const hash = await wallet.sendTransaction({ to: m.account, data: input, gas, gasPrice });
   console.log('Replay submitted: ' + hash);
@@ -170,7 +176,8 @@ interface RunState {
   maximumFees: string;
   actionHash?: Hex;
 }
-const statePath = resolve(live ? '.secrets/sepolia-demo.json' : '.secrets/local-demo.json');
+// The 0.1.0 run's state stays in .secrets/sepolia-demo.json for the Zama example.
+const statePath = resolve(live ? '.secrets/sepolia-account-v2.json' : '.secrets/local-demo.json');
 let state: RunState | undefined =
   live && existsSync(statePath) ? (JSON.parse(readFileSync(statePath, 'utf8')) as RunState) : undefined;
 if (state && state.wallet.toLowerCase() !== wallet.account.address.toLowerCase())
@@ -212,6 +219,10 @@ const artifacts = (name: string) =>
 async function deploy(name: string, args: readonly unknown[] = []): Promise<Address> {
   const artifact = artifacts(name);
   const prior = deployments[name];
+  if (prior?.address && prior.gasUsed) {
+    if (!(await publicClient.getCode({ address: prior.address }))) throw new Error(`Recorded ${name} has no code`);
+    return prior.address;
+  }
   if (prior) {
     const receipt = await publicClient.waitForTransactionReceipt({ hash: prior.transactionHash });
     if (receipt.status !== 'success' || !receipt.contractAddress) throw new Error('Saved deployment failed');
@@ -221,7 +232,8 @@ async function deploy(name: string, args: readonly unknown[] = []): Promise<Addr
     saveState();
     return receipt.contractAddress;
   }
-  const gasPrice = await publicClient.getGasPrice();
+  // Twice the current price keeps the transaction includable if the base fee rises.
+  const gasPrice = (await publicClient.getGasPrice()) * 2n;
   const gas = await publicClient.estimateGas({
     account: wallet.account.address,
     data: (await import('viem')).encodeDeployData({ abi: artifact.abi, bytecode: artifact.bytecode.object, args }),
@@ -263,24 +275,17 @@ async function deploy(name: string, args: readonly unknown[] = []): Promise<Addr
 }
 const reusedVerifier = process.argv.find(arg => arg.startsWith('--reuse-verifier='))?.split('=')[1] as
   Address | undefined;
-if (reusedVerifier && !deployments.ERC7913LMSVerifier) {
-  const receipt = await publicClient.getTransactionReceipt({
-    hash: JSON.parse(readFileSync('evidence/sepolia-deployment-progress.json', 'utf8')).transactionHash,
-  });
+if (reusedVerifier) {
+  // The LMS verifier is unchanged since 0.1.0, so the account can reuse that run's deployment.
+  const recorded = JSON.parse(readFileSync('evidence/history/v0.1.0/sepolia.json', 'utf8')).deployment
+    .ERC7913LMSVerifier as Required<Deployment>;
   if (
-    receipt.status !== 'success' ||
-    receipt.contractAddress?.toLowerCase() !== reusedVerifier.toLowerCase() ||
+    recorded.address.toLowerCase() !== reusedVerifier.toLowerCase() ||
     (await publicClient.getCode({ address: reusedVerifier })) !==
       artifacts('ERC7913LMSVerifier').deployedBytecode.object
   )
-    throw new Error('Reused verifier receipt or runtime mismatch');
-  reserveFee(receipt.gasUsed, receipt.effectiveGasPrice);
-  deployments.ERC7913LMSVerifier = {
-    address: reusedVerifier,
-    transactionHash: receipt.transactionHash,
-    gasUsed: receipt.gasUsed.toString(),
-    runtimeBytes: (artifacts('ERC7913LMSVerifier').deployedBytecode.object.length - 2) / 2,
-  };
+    throw new Error('Reused verifier is not the recorded deployment of the current source');
+  deployments.ERC7913LMSVerifier ??= recorded;
   saveState();
 }
 const verifier = await deploy('ERC7913LMSVerifier');
@@ -291,12 +296,11 @@ const data = encodeFunctionData({ abi: counterAbi, functionName: 'setNumber', ar
 stage = 'read latest block';
 const latest = await publicClient.getBlock();
 stage = 'prepare authorization';
+const call = { target, value: 0n, data };
 const a = await prepareAuthorization(publicClient, account, {
-  target,
-  value: 0n,
-  data,
-  // setNumber costs about 25,000 gas; the target never catches failures.
-  callGas: 100_000n,
+  ...call,
+  // Measured on the live chain: a first storage write costs far more where state growth is priced higher.
+  callGas: await estimateCallGas(publicClient, account, call),
   deadline: latest.timestamp + 3600n,
 });
 const digest = authorizationDigest(a);
@@ -328,8 +332,8 @@ const estimatedGas = await publicClient.estimateGas({
   to: account,
   data: executeData,
 });
-if (estimatedGas > 2_000_000n) throw new Error('Action exceeds gas bound');
-const actionGasPrice = await publicClient.getGasPrice();
+if (estimatedGas > 2_000_000n) throw new Error(`Action estimate ${estimatedGas} exceeds gas bound`);
+const actionGasPrice = (await publicClient.getGasPrice()) * 2n;
 if (actionGasPrice > 100_000_000_000n) throw new Error('Action exceeds gas-price bound');
 reserveFee(estimatedGas, actionGasPrice);
 stage = 'send action';

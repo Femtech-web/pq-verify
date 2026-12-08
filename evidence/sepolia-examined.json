@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "scope": "independent transaction, digest, signature and state examination",
+  "runtimeChecked": true,
+  "chainId": 11155111,
+  "transactionHash": "0x4c734e22eb4de96b62dd913cdf283eac79db5d91d039536300082152fe913a9a",
+  "blockNumber": 12293838,
+  "gasUsed": "476717",
+  "checks": [
+    {
+      "check": "RPC chain matches manifest",
+      "passed": true,
+      "observed": 11155111
+    },
+    {
+      "check": "Ethereum Sepolia chain ID",
+      "passed": true,
+      "observed": 11155111
+    },
+    {
+      "check": "independent EIP-712 digest matches",
+      "passed": true,
+      "observed": "0x14d669f1dfc2b9cbd3e0f5d0be35a65b2d15c636de79148f2c089f2b0530cc3b"
+    },
+    {
+      "check": "independent LMS signature verification",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "canonical receipt block",
+      "passed": true,
+      "observed": "0x43fefcbf3de37d73f0226f62fb01a8da8271fab22dec73fbb047159034607988"
+    },
+    {
+      "check": "receipt succeeded",
+      "passed": true,
+      "observed": "0x1"
+    },
+    {
+      "check": "transaction sent to account",
+      "passed": true,
+      "observed": "0x8416f09b05bc2390c0d2024a6330afee76d36950"
+    },
+    {
+      "check": "transaction input exactly bound",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "outer transaction sends no extra value",
+      "passed": true,
+      "observed": "0x0"
+    },
+    {
+      "check": "deadline valid at mined block",
+      "passed": true,
+      "observed": 1796712744
+    },
+    {
+      "check": "authorized verifier before action",
+      "passed": true,
+      "observed": "0x000000000000000000000000bc85baed7912ecabc44eb8c2ec1b66a61b1a4ac4"
+    },
+    {
+      "check": "signer epoch before action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "check": "signer epoch after action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "check": "account nonce before action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "check": "account nonce after action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "check": "target state before action",
+      "passed": true,
+      "observed": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "check": "target state after action",
+      "passed": true,
+      "observed": "0x000000000000000000000000000000000000000000000000000000000000002a"
+    },
+    {
+      "check": "observable target state changes",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "authorized public key before action",
+      "passed": true,
+      "observed": "0x0000000600000003ddfb5d5b05fd0c9bd14b92fe17f787ad2247fde3d832f968f4d5f830d61bf520c20b5ed5091b06a9b78f279f66f64167"
+    },
+    {
+      "check": "starved relay refused with InsufficientGas before any limit executes",
+      "passed": true,
+      "observed": {
+        "limitsTried": 54,
+        "insufficientGas": 21,
+        "otherFailures": 32
+      }
+    },
+    {
+      "check": "eth_call refusal: replay",
+      "passed": true,
+      "observed": "0x756688fe"
+    },
+    {
+      "check": "eth_call refusal: modified calldata",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "eth_call refusal: modified target",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "eth_call refusal: modified deadline",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "eth_call refusal: modified callGas",
+      "passed": true,
+      "observed": "0x8baa579f"
+    },
+    {
+      "check": "mined replay 1 declared refusal is supported InvalidNonce replay",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mined replay 1 transaction and receipt hashes match",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mined replay 1 canonical block",
+      "passed": true,
+      "observed": "0xd65455b5b5349180a5b74f6ceabc095e84c6c9ef54a7d15d0ce19704f9684526"
+    },
+    {
+      "check": "mined replay 1 follows accepted action block",
+      "passed": true,
+      "observed": 12293840
+    },
+    {
+      "check": "mined replay 1 receipt failed",
+      "passed": true,
+      "observed": "0x0"
+    },
+    {
+      "check": "mined replay 1 targets the same account",
+      "passed": true,
+      "observed": "0x8416f09b05bc2390c0d2024a6330afee76d36950"
+    },
+    {
+      "check": "mined replay 1 input exactly replays original authorization",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "mined replay 1 outer transaction value is zero",
+      "passed": true,
+      "observed": "0x0"
+    },
+    {
+      "check": "mined replay 1 gas used does not exceed transaction limit",
+      "passed": true,
+      "observed": "0x30b98"
+    },
+    {
+      "check": "mined replay 1 account nonce is unchanged",
+      "passed": true,
+      "observed": {
+        "before": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "after": "0x0000000000000000000000000000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "check": "mined replay 1 original authorization nonce was already consumed",
+      "passed": true,
+      "observed": 1
+    },
+    {
+      "check": "mined replay 1 parent-block replay refuses with InvalidNonce",
+      "passed": true,
+      "observed": "0x756688fe"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/adapters/ERC7913LMSVerifier.sol",
+      "passed": true,
+      "observed": "0x385ef088d3b90443fdaa73fb6745bf40cf115122210899e4358aa2741535cdd8"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/crypto/LMS.sol",
+      "passed": true,
+      "observed": "0xbd589e7f059fadb26846774df82f0fb420f5569dae35a967eb809b53b4517972"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/crypto/VerifyStatus.sol",
+      "passed": true,
+      "observed": "0xdb9d3eb92cb722edfd2c8c443921bf5dbb62fbbc153472959ac382026de9f226"
+    },
+    {
+      "check": "ERC7913LMSVerifier source hash: contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": "0x2b06ad2b0e38ac0b553ce428dc17afff62857f511239049964ee11dc4480886b"
+    },
+    {
+      "check": "ERC7913LMSVerifier compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ERC7913LMSVerifier deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0x2d58205082fa2c89aed838b78827814652a29de769c805f1665ecf29c536ddf1",
+        "artifactKeccak256": "0x2d58205082fa2c89aed838b78827814652a29de769c805f1665ecf29c536ddf1"
+      }
+    },
+    {
+      "check": "PQAccount source hash: contracts/accounts/PQAccount.sol",
+      "passed": true,
+      "observed": "0x94dd67f3872187a239237cedebbadaf512372acc048a5b141fd53eea40c12ab1"
+    },
+    {
+      "check": "PQAccount source hash: contracts/interfaces/IERC7913SignatureVerifier.sol",
+      "passed": true,
+      "observed": "0x2b06ad2b0e38ac0b553ce428dc17afff62857f511239049964ee11dc4480886b"
+    },
+    {
+      "check": "PQAccount compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "PQAccount deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0x8d23468fbbf09c7cc822eb5071b1549ba7529d9dd74df6143d5f9313a23425b1",
+        "artifactKeccak256": "0x8d23468fbbf09c7cc822eb5071b1549ba7529d9dd74df6143d5f9313a23425b1"
+      }
+    },
+    {
+      "check": "ProtectedCounter source hash: contracts/examples/ProtectedCounter.sol",
+      "passed": true,
+      "observed": "0x9ac791b960f785dab154c8b8cc00b7eb5013ef862828e84668628f38da13b2ab"
+    },
+    {
+      "check": "ProtectedCounter compiler settings",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "ProtectedCounter deployed runtime equals local artifact",
+      "passed": true,
+      "observed": {
+        "deployedKeccak256": "0xe4a0b74d19ae23976eab3fae2e2174a95f6b904c5d021123f0393a5497a708e5",
+        "artifactKeccak256": "0xe4a0b74d19ae23976eab3fae2e2174a95f6b904c5d021123f0393a5497a708e5"
+      }
+    }
+  ],
+  "mismatches": 0,
+  "limits": [
+    "RPC provider and canonical-chain data are trusted; this is not a light client",
+    "Before/after checks require one relevant operation per examined block",
+    "Derived eth_call refusals are simulations; only separately checked minedRejections establish failed receipts",
+    "Runtime/source checks bind local artifacts and source hashes only; compiler/build integrity is trusted",
+    "LMS signer state, unseen signatures, Zama confidentiality and professional audit are not proved"
+  ]
+}

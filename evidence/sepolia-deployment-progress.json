@@ -1,0 +1,6 @@
+{
+  "network": "sepolia",
+  "contract": "ProtectedCounter",
+  "transactionHash": "0xfab72f4519bf1cb19a8f3ad1911ad40aad77f86b6661720f7a5f1459a6482595",
+  "status": "submitted"
+}
