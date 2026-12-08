@@ -87,7 +87,8 @@
     "contracts/examples/ProtectedCounter.sol": "a2c044a8f2841e31505731294145de02cfe14b559df22f78427d8dcdccc49763",
     "contracts/experimental/ERC7913CompositeVerifier.sol": "60bc34b02d0d9a58ec13cab62638575a923aa20d5fc48d0c35799a8afd3d6746",
     "contracts/experimental/ERC7913MLDSA44Verifier.sol": "ae0fde1e4263caf80c53f44478802e40375415434a8b6024f51fdd9993927a03",
-    "contracts/interfaces/IERC7913SignatureVerifier.sol": "fffab3c3d0718908381c2706fcf3a2e439e7b95ec7ccd1f52241cdf93790c2ef"
+    "contracts/interfaces/IERC7913SignatureVerifier.sol": "fffab3c3d0718908381c2706fcf3a2e439e7b95ec7ccd1f52241cdf93790c2ef",
+    "contracts/playground/PlaygroundFactory.sol": "3dbf27c7b75b73118613575ef318f68364b7b4980644176595dab3fe64a1643f"
   },
   "blindSpots": [
     {
