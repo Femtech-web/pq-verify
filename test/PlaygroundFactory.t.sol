@@ -127,4 +127,33 @@ contract PlaygroundFactoryTest is Test {
         assertEq(factory.createdOnDay(today - 1), 1);
         assertEq(factory.createdOnDay(today), 1);
     }
+
+    /// Creating an account for someone else's key can only build the account they would have
+    /// built: same address, same key, pinned verifier, no ETH allowance, and they control it.
+    function test_frontRunningBuildsTheVictimsOwnAccount() public {
+        vm.prank(address(0xA77AC4));
+        (address account, address counter) = factory.create(signer.publicKey());
+        PQAccount victimAccount = PQAccount(payable(account));
+        assertEq(victimAccount.publicKey(), signer.publicKey());
+        assertEq(victimAccount.verifier(), address(verifier));
+        assertEq(victimAccount.maxValue(), 0);
+        bytes memory key = signer.publicKey();
+        vm.expectRevert(PlaygroundFactory.AlreadyCreated.selector);
+        factory.create(key);
+        bytes memory data = abi.encodeCall(ProtectedCounter.setNumber, (1));
+        victimAccount.execute(counter, 0, data, GAS, 0, block.timestamp, _sign(signer, victimAccount, data, 0));
+        assertEq(ProtectedCounter(counter).number(), 1);
+    }
+
+    /// For any well-formed key, the account holds exactly that key and the factory's records agree.
+    function testFuzz_accountAlwaysHoldsTheKeyItWasCreatedFor(bytes16 id, bytes32 root) public {
+        bytes memory key = abi.encodePacked(uint32(5), uint32(3), id, root);
+        (address account, address counter) = factory.create(key);
+        assertEq(PQAccount(payable(account)).publicKey(), key);
+        assertEq(PQAccount(payable(account)).verifier(), address(verifier));
+        assertEq(PQAccount(payable(account)).maxValue(), 0);
+        assertEq(ProtectedCounter(counter).account(), account);
+        assertEq(factory.accountOf(keccak256(key)), account);
+        assertEq(factory.counterOf(account), counter);
+    }
 }
