@@ -9,10 +9,10 @@
   ],
   "implementationSha256": {
     "rfc8554.py": "1e9bead263b00f6e240a7701b2fcc79197b8ccac4bd0ae9f02cbb6f8d3dce5b0",
-    "check.py": "c9682a0ff6b0ed3fadbbe2967afc2fe820bedf430fb01df9ae669b6b9fb3e26d"
+    "check.py": "60c85f8b40f198b8c41aba0251f04a2bab380bb348bed1658c82a06ffe57f9e5"
   },
   "fixtureSha256": {
-    "browser-signer/vectors.json": "21d81be94f44de690ec0842582bd038420631bf71ea1817b46d5f167fcec5d53",
+    "browser-signer/vectors.json": "a8e74be9e350ca2f1df5417bc0b63e122c4b9ebe891196d2e03788f8475b76eb",
     "coverage.json": "fd77ae52d35bc6b4eb32feb19d39204b5973b2403c4803bf9d5b215f6eee2b0b",
     "lmsgo/gas.json": "7c0cc9906c940a2f7f02cb089f14918670f2f43e2793e60d5c3cbc6f6fc8eec4",
     "lmsgo/tall.json": "807c5229577f55310fbe5b050000e20a4d84f3d38d51f89b394308e998d643aa",
@@ -20,7 +20,7 @@
     "performance-adversarial.json": "2fc483fee9112eb74d996b340dee1e1042ff31a8fd7d3191ec5802b666ed9f15",
     "rfc8554/vectors.json": "b4847e33e60d28d98ddef0c0c580dd889958b491499421da15bc026df1e99162"
   },
-  "checks": 1096,
+  "checks": 1124,
   "mismatches": 0,
   "results": [
     {
@@ -38,7 +38,203 @@
       "passed": true
     },
     {
+      "label": "vectors.json / H5/W4 leaf 2",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 3",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 4",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 5",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 6",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 7",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 8",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 9",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 10",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 11",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 12",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 13",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 14",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 15",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
       "label": "vectors.json / H5/W4 leaf 16",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 17",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 18",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 19",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 20",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 21",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 22",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 23",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 24",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 25",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 26",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 27",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 28",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 29",
+      "family": "lms",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "vectors.json / H5/W4 leaf 30",
       "family": "lms",
       "expected": true,
       "observed": true,

@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
 import { bytesToHex, hexToBytes, keccak256, toHex, type Hex } from 'viem';
 import { describe, expect, it } from 'vitest';
 import { DisposableSigner, disposableSizes, SignerError } from './disposable-signer';
@@ -10,6 +11,8 @@ interface RfcCase {
 }
 const rfc = JSON.parse(readFileSync(new URL('../../../../test/vectors/rfc8554/vectors.json', import.meta.url), 'utf8'))
   .cases[1] as RfcCase;
+
+const digest = (n: number) => keccak256(toHex(`instruction ${n}`));
 
 /** Leaf index and randomizer C of a published signature, so signing can be replayed byte for byte. */
 function leafAndC(signature: Hex) {
@@ -44,8 +47,6 @@ describe('RFC 8554 Appendix F Test Case 2', () => {
 });
 
 describe('DisposableSigner', () => {
-  const digest = (n: number) => keccak256(toHex(`instruction ${n}`));
-
   it('creates a fresh H5/W4 key each time', () => {
     const a = DisposableSigner.generate();
     const b = DisposableSigner.generate();
@@ -95,5 +96,95 @@ describe('DisposableSigner', () => {
     const signer = DisposableSigner.generate();
     expect(Object.keys(signer)).toEqual(['publicKey', 'capacity']);
     expect(JSON.stringify(signer)).not.toMatch(/seed/);
+  });
+});
+
+describe('DisposableSigner against the independent Python verifier', () => {
+  /** examiner/rfc8554.py, written separately from RFC 8554, judges each signature. */
+  function pythonVerdicts(cases: { publicKey: Hex; message: Hex; signature: Hex }[]): boolean[] {
+    const script = [
+      'import json, sys',
+      "sys.path.insert(0, 'examiner')",
+      'from rfc8554 import verify_lms',
+      'b = lambda h: bytes.fromhex(h[2:])',
+      "print(json.dumps([verify_lms(b(c['publicKey']), b(c['message']), b(c['signature'])) for c in json.load(sys.stdin)]))",
+    ].join('\n');
+    const root = new URL('../../../../', import.meta.url).pathname;
+    return JSON.parse(execFileSync('python3', ['-c', script], { cwd: root, input: JSON.stringify(cases) }).toString());
+  }
+
+  it('accepts all 32 signatures of a fresh random key and rejects altered ones', () => {
+    const signer = DisposableSigner.generate();
+    const cases = Array.from({ length: 32 }, (_, n) => {
+      const message = digest(n);
+      return { publicKey: signer.publicKey, message, signature: signer.sign(message).signature };
+    });
+    const altered = [
+      { ...cases[3], message: digest(99) },
+      {
+        ...cases[3],
+        signature: `${cases[3].signature.slice(0, -2)}${cases[3].signature.endsWith('00') ? '01' : '00'}` as Hex,
+      },
+      { ...cases[3], publicKey: DisposableSigner.generate().publicKey },
+    ];
+    expect(pythonVerdicts([...cases, ...altered])).toEqual([...Array(32).fill(true), false, false, false]);
+  });
+});
+
+describe('leaf reservation', () => {
+  it('stays exhausted: refused attempts after the last leaf change nothing', () => {
+    const signer = DisposableSigner.generate();
+    for (let n = 0; n < 32; n++) signer.sign(digest(n));
+    for (let n = 0; n < 3; n++) expect(() => signer.sign(digest(n))).toThrow(new SignerError('EXHAUSTED').message);
+    expect([signer.used, signer.remaining]).toEqual([32, 0]);
+  });
+
+  it('hands out distinct leaves to interleaved callers', async () => {
+    const signer = DisposableSigner.generate();
+    const results = await Promise.all(
+      Array.from({ length: 8 }, (_, n) => Promise.resolve().then(() => signer.sign(digest(n)).leaf)),
+    );
+    expect(new Set(results).size).toBe(8);
+  });
+
+  it('cannot be rebuilt from a seed: the only way to get a signer is a fresh random key', () => {
+    expect(DisposableSigner.generate.length).toBe(0);
+    expect(
+      Object.getOwnPropertyNames(DisposableSigner).filter(
+        name => typeof (DisposableSigner as never)[name] === 'function',
+      ),
+    ).toEqual(['generate']);
+  });
+});
+
+describe('source guards for the signing flow', () => {
+  const root = new URL('../../', import.meta.url).pathname;
+  const files = (dir: string): string[] =>
+    readdirSync(root + dir, { withFileTypes: true }).flatMap(entry =>
+      entry.isDirectory()
+        ? files(`${dir}/${entry.name}`)
+        : /\.(ts|tsx)$/.test(entry.name) && !/\.test\./.test(entry.name)
+          ? [`${dir}/${entry.name}`]
+          : [],
+    );
+  const source = files('.')
+    .filter(f => !f.startsWith('./lib/lms/lms.test'))
+    .map(f => [f, readFileSync(root + f, 'utf8')] as const);
+
+  it('never stores anything in the browser', () => {
+    for (const [file, text] of source)
+      expect(text, file).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|caches\.open/);
+  });
+
+  it('never logs or injects raw HTML', () => {
+    for (const [file, text] of source) {
+      expect(text, file).not.toMatch(/console\.(log|info|debug|warn|error)/);
+      expect(text, file).not.toMatch(/dangerouslySetInnerHTML|innerHTML|eval\(|new Function/);
+    }
+  });
+
+  it('only derives keys from fresh randomness in app code', () => {
+    const callers = source.filter(([, text]) => /deriveKey\(/.test(text)).map(([file]) => file);
+    expect(callers.sort()).toEqual(['./lib/lms/disposable-signer.ts', './lib/lms/lms.ts']);
   });
 });

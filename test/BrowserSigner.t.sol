@@ -12,7 +12,7 @@ contract BrowserSignerTest is Test {
     function test_browserSignerFixtureVerdicts() public view {
         string memory json = vm.readFile("test/vectors/browser-signer/vectors.json");
         uint256 valid;
-        for (uint256 i; i < 9; ++i) {
+        for (uint256 i; vm.keyExistsJson(json, string.concat(".cases[", vm.toString(i), "]")); ++i) {
             string memory path = string.concat(".cases[", vm.toString(i), "]");
             bytes memory key = vm.parseJsonBytes(json, string.concat(path, ".publicKey"));
             bytes32 message = bytes32(vm.parseJsonBytes(json, string.concat(path, ".message")));
@@ -22,6 +22,6 @@ contract BrowserSignerTest is Test {
             assertEq(accepted, expected, vm.parseJsonString(json, string.concat(path, ".label")));
             if (accepted) ++valid;
         }
-        assertEq(valid, 4);
+        assertEq(valid, 32);
     }
 }
