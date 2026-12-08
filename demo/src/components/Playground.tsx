@@ -8,13 +8,17 @@ import { simulateExecute, type Outcome } from '../lib/account';
 import { factoryAbi } from '../lib/abi';
 import { publicClient } from '../lib/client';
 import { formatNumber } from '../lib/format';
-import { disposableCapacity, DisposableSigner } from '../lib/lms/disposable-signer';
+
+import { WorkerSigner } from '../lib/lms/worker-signer';
 import {
   createAccount,
   prepareIncrement,
+  readCounter,
+  Reverted,
   sendIncrement,
   sponsorSender,
   sponsorStatus,
+  StillPending,
   type PlaygroundAccount,
   type Sender,
   type SponsorStatus,
@@ -84,8 +88,8 @@ function useWalletSender(): { sender?: Sender; connect?: () => void } {
 }
 
 export function Playground() {
-  const signer = useRef<DisposableSigner>(undefined);
-  const [key, setKey] = useState<{ publicKey: Hex; remaining: number }>();
+  const signer = useRef<WorkerSigner>(undefined);
+  const [key, setKey] = useState<{ publicKey: Hex; remaining: number; capacity: number }>();
   const [sponsor, setSponsor] = useState<SponsorStatus>();
   const [useWallet, setUseWallet] = useState(false);
   const [created, setCreated] = useState<PlaygroundAccount>();
@@ -95,19 +99,23 @@ export function Playground() {
   const [cheats, setCheats] = useState<{ replay?: Outcome; changed?: Outcome }>({});
   const [busy, setBusy] = useState<Busy>();
   const [error, setError] = useState<string>();
+  /** A sent transaction that has not been included yet: shown as waiting, never as failed. */
+  const [pending, setPending] = useState<{ kind: 'account' | 'send'; hash: Hex }>();
+  const [confirmReset, setConfirmReset] = useState(false);
   const wallet = useWalletSender();
 
   useEffect(() => {
     void sponsorStatus().then(setSponsor);
   }, []);
 
-  // The key cannot be saved, so warn before the page closes once it controls an account.
+  // The key cannot be saved, so warn before the page closes once there is something to lose.
+  const atRisk = Boolean(created || pending || busy === 'account' || busy === 'send');
   useEffect(() => {
-    if (!created) return;
+    if (!atRisk) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [created]);
+  }, [atRisk]);
 
   if (!playgroundFactory) {
     return (
@@ -129,6 +137,8 @@ export function Playground() {
     try {
       await work();
     } catch (e) {
+      if (e instanceof StillPending) return; // `pending` already shows the waiting state
+      if (e instanceof Reverted) setPending(undefined);
       setError(message(e));
     } finally {
       setBusy(undefined);
@@ -137,28 +147,45 @@ export function Playground() {
 
   const makeKey = () =>
     run('key', async () => {
-      // Let the button show its busy state before the (synchronous) key generation.
-      await new Promise(done => setTimeout(done, 30));
-      signer.current?.destroy();
-      signer.current = DisposableSigner.generate();
-      setKey({ publicKey: signer.current.publicKey, remaining: signer.current.remaining });
+      void signer.current?.destroy();
+      signer.current = new WorkerSigner();
+      setKey(await signer.current.generate());
     });
+
+  /** Throws the key away for good and clears everything that depended on it. */
+  function startOver() {
+    void signer.current?.destroy();
+    signer.current = undefined;
+    setKey(undefined);
+    setCreated(undefined);
+    setCounter(undefined);
+    setSigned(undefined);
+    setDone([]);
+    setCheats({});
+    setPending(undefined);
+    setError(undefined);
+    setConfirmReset(false);
+  }
 
   const makeAccount = () =>
     run('account', async () => {
       if (!sender || !key) return;
-      const account = await createAccount(sender, key.publicKey);
+      const account = await createAccount(publicClient, playgroundFactory!, sender, key.publicKey, {
+        pending: pending?.kind === 'account' ? pending.hash : undefined,
+        onSent: hash => setPending({ kind: 'account', hash }),
+      });
+      setPending(undefined);
       setCreated(account);
-      setCounter(0n);
+      setCounter(await readCounter(publicClient, account.counter));
     });
 
   const sign = () =>
     run('sign', async () => {
       if (!created || !signer.current) return;
       setCheats({});
-      const { authorization, digest, next } = await prepareIncrement(created, BigInt(done.length));
-      const { signature, leaf } = signer.current.sign(digest);
-      setKey({ publicKey: signer.current.publicKey, remaining: signer.current.remaining });
+      const { authorization, digest, next } = await prepareIncrement(publicClient, created, BigInt(done.length));
+      const { signature, leaf, remaining } = await signer.current.sign(digest);
+      setKey(current => current && { ...current, remaining });
       const accepted = await verifyOnchain(
         publicClient,
         authorization.verifier,
@@ -172,7 +199,28 @@ export function Playground() {
   const send = () =>
     run('send', async () => {
       if (!sender || !created || !signed) return;
-      const receipt = await sendIncrement(sender, created, signed.authorization, signed.signature, signed.next);
+      let receipt: TransactionReceipt;
+      try {
+        receipt = await sendIncrement(
+          publicClient,
+          sender,
+          created,
+          signed.authorization,
+          signed.signature,
+          signed.next,
+          {
+            pending: pending?.kind === 'send' ? pending.hash : undefined,
+            onSent: hash => setPending({ kind: 'send', hash }),
+          },
+        );
+      } catch (e) {
+        if (e instanceof Reverted) {
+          setSigned(undefined);
+          throw new Error('The transaction reverted, so nothing changed. Sign a new instruction to try again.');
+        }
+        throw e;
+      }
+      setPending(undefined);
       setDone([...done, { ...signed, receipt }]);
       setCounter(signed.next);
       setSigned(undefined);
@@ -245,15 +293,44 @@ export function Playground() {
       <div className="box">
         <h3>1. Make a throwaway post-quantum key</h3>
         <p className="sub">
-          Your browser creates a hash-based LMS key that can sign {disposableCapacity} times. It lives only in this tab:
-          nothing is saved, and closing or refreshing the page throws it away for good.
+          Your browser creates a hash-based LMS key that can sign {key?.capacity ?? 32} times. It lives only in this tab
+          and is never saved, so closing or refreshing the page throws it away for good: it cannot be recovered. If that
+          happens, just start again with a new key.
         </p>
         {key ? (
-          <ol className="checks">
-            <Step status="done" title={`Key ready: ${key.remaining} of ${disposableCapacity} one-time signatures left`}>
-              <code>{`${key.publicKey.slice(0, 26)}…`}</code> · LMS H5/W4 (RFC 8554)
-            </Step>
-          </ol>
+          <>
+            <ol className="checks">
+              <Step
+                status="done"
+                title={`Key ready: ${key.remaining} of ${key?.capacity ?? 32} one-time signatures left`}
+              >
+                <code>{`${key.publicKey.slice(0, 26)}…`}</code> · LMS H5/W4 (RFC 8554)
+              </Step>
+            </ol>
+            {confirmReset ? (
+              <div className="row">
+                <p className="sub">
+                  This throws your key away for good.{' '}
+                  {created && 'Your account stays on Sepolia, but nobody can use it again.'}
+                </p>
+                <button type="button" onClick={startOver}>
+                  Yes, start over
+                </button>
+                <button type="button" className="link-button" onClick={() => setConfirmReset(false)}>
+                  Keep my key
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => (created || pending ? setConfirmReset(true) : startOver())}
+                disabled={busy !== undefined}
+              >
+                Start over with a new key
+              </button>
+            )}
+          </>
         ) : (
           <button type="button" onClick={() => void makeKey()} disabled={busy !== undefined}>
             {busy === 'key' ? 'Creating…' : 'Create my key'}
@@ -276,7 +353,11 @@ export function Playground() {
                   {' · '}
                   <ExternalLink href={explorer('address', created.counter)}>Your counter</ExternalLink>
                   {' · '}
-                  <ExternalLink href={explorer('tx', created.transactionHash)}>Created</ExternalLink>
+                  {created.transactionHash ? (
+                    <ExternalLink href={explorer('tx', created.transactionHash)}>Created</ExternalLink>
+                  ) : (
+                    'Created earlier'
+                  )}
                 </p>
               </div>
             </>
@@ -286,8 +367,12 @@ export function Playground() {
                 A standard PQ-Verify account that obeys only your key, plus a counter that only that account can change.
               </p>
               {payment}
-              {payButton('Create my account', () => void makeAccount(), 'account')}
-              {busy === 'account' && <p className="sub">Waiting for Sepolia to include it (about 15 seconds)…</p>}
+              {pending?.kind === 'account' ? (
+                <Waiting hash={pending.hash} checking={busy === 'account'} onCheck={() => void makeAccount()} />
+              ) : (
+                payButton('Create my account', () => void makeAccount(), 'account')
+              )}
+              {busy === 'account' && !pending && <p className="sub">Sending…</p>}
             </>
           )}
         </div>
@@ -297,7 +382,7 @@ export function Playground() {
         <>
           <div className="result result-ok" aria-live="polite">
             <p>
-              Done: your counter is {formatNumber(last.next)}, changed by a post-quantum signature in block{' '}
+              Done: your counter is {formatNumber(last.next)}, changed by a post-quantum signature mined in block{' '}
               {formatNumber(last.receipt.blockNumber)} ({formatNumber(last.receipt.gasUsed)} gas).{' '}
               <ExternalLink href={explorer('tx', last.receipt.transactionHash)}>View transaction</ExternalLink>
             </p>
@@ -316,14 +401,14 @@ export function Playground() {
             </div>
             <ol className="checks" aria-live="polite">
               {cheats.replay && (
-                <Step status={cheats.replay.ok ? 'failed' : 'refused'} title="Same instruction again">
+                <Step status={cheats.replay.ok ? 'failed' : 'refused'} title="Dry run: the same instruction again">
                   {cheats.replay.ok ? 'Unexpectedly accepted.' : `Rejected: ${cheats.replay.explanation}`}
                 </Step>
               )}
               {cheats.changed && (
                 <Step
                   status={cheats.changed.ok ? 'failed' : 'refused'}
-                  title="Same signature on a new instruction: set it to 999"
+                  title="Dry run: the same signature on a new instruction, set it to 999"
                 >
                   {cheats.changed.ok ? 'Unexpectedly accepted.' : `Rejected: ${cheats.changed.explanation}`}
                 </Step>
@@ -341,7 +426,10 @@ export function Playground() {
           </h3>
           {signed ? (
             <ol className="checks">
-              <Step status="done" title={`Signed with one-time signature #${signed.leaf + 1} of ${disposableCapacity}`}>
+              <Step
+                status="done"
+                title={`Signed with one-time signature #${signed.leaf + 1} of ${key?.capacity ?? 32}`}
+              >
                 Signed in this tab. The page never sends your key anywhere.
               </Step>
               <Step
@@ -355,7 +443,9 @@ export function Playground() {
               <button
                 type="button"
                 onClick={() => void sign()}
-                disabled={busy !== undefined || !key?.remaining || (sponsored && sponsoredLeft <= 0)}
+                disabled={
+                  busy !== undefined || pending !== undefined || !key?.remaining || (sponsored && sponsoredLeft <= 0)
+                }
               >
                 {busy === 'sign' ? 'Signing…' : 'Sign'}
               </button>
@@ -377,8 +467,12 @@ export function Playground() {
               ? `The sponsor relays it (${sponsoredLeft} of ${sponsoredActionsPerAccount} free actions left). It cannot change what you signed.`
               : 'Your wallet relays it and pays the gas. It cannot change what you signed.'}
           </p>
-          {payButton('Send', () => void send(), 'send')}
-          {busy === 'send' && <p className="sub">Waiting for Sepolia…</p>}
+          {pending?.kind === 'send' ? (
+            <Waiting hash={pending.hash} checking={busy === 'send'} onCheck={() => void send()} />
+          ) : (
+            payButton('Send', () => void send(), 'send')
+          )}
+          {busy === 'send' && !pending && <p className="sub">Sending…</p>}
         </div>
       )}
 
@@ -391,9 +485,25 @@ export function Playground() {
       )}
 
       <p className="sub fineprint">
-        Demo only. The browser key is not secure key storage: any script on this page could read it, and it is meant for
-        testnet play, never for anything of value.
+        Educational, disposable signer. It is not secure key storage and not production key custody: the key sits in
+        this page’s memory, where any script on the page could read it. Use it for testnet play only, never for anything
+        of value.
       </p>
     </section>
+  );
+}
+
+/** A sent transaction that is not in a block yet. It has not failed; checking again never resends. */
+function Waiting({ hash, checking, onCheck }: { hash: Hex; checking: boolean; onCheck: () => void }) {
+  return (
+    <div className="result" aria-live="polite">
+      <p>
+        Sent and waiting for Sepolia. It has not failed: blocks sometimes take longer.{' '}
+        <ExternalLink href={explorer('tx', hash)}>View transaction</ExternalLink>
+      </p>
+      <button type="button" onClick={onCheck} disabled={checking}>
+        {checking ? 'Checking…' : 'Check again'}
+      </button>
+    </div>
   );
 }

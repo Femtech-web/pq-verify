@@ -183,6 +183,13 @@ describe('source guards for the signing flow', () => {
     }
   });
 
+  it('keeps the signer out of the page: only the worker imports it', () => {
+    const importers = source
+      .filter(([, text]) => /^import (?!type )[^;]*from '\.{1,2}\/(lms\/)?(disposable-signer|lms|signer-protocol)'/m.test(text))
+      .map(([file]) => file);
+    expect(importers.sort()).toEqual(['./lib/lms/disposable-signer.ts', './lib/lms/signer-protocol.ts', './lib/lms/signer.worker.ts']);
+  });
+
   it('only derives keys from fresh randomness in app code', () => {
     const callers = source.filter(([, text]) => /deriveKey\(/.test(text)).map(([file]) => file);
     expect(callers.sort()).toEqual(['./lib/lms/disposable-signer.ts', './lib/lms/lms.ts']);
