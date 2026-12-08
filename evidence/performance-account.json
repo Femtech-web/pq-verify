@@ -1,0 +1,11 @@
+{
+  "downstreamFailureGas": 236400,
+  "firstProtectedWriteGas": 256870,
+  "keyAndVerifierRotationGas": 219817,
+  "newSignerProtectedWriteGas": 208700,
+  "replayedActionGas": 6095,
+  "retiredFutureAuthorizationGas": 182651,
+  "scope": "Explicit address and known account/key/counter-slot vm.cool requests; local Cancun external CALL bracket includes account+target; H5/W4 public test signer; no transaction intrinsic/calldata gas or refund subtraction",
+  "signatureBytes": 2348,
+  "validExecuteCalldataBytes": 2724
+}
