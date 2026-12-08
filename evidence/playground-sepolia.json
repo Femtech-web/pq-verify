@@ -1,0 +1,10 @@
+{
+  "chainId": 11155111,
+  "factory": "0xbc6a7b4eecda46d7a8530d7a5a1074d2273df6da",
+  "verifier": "0xbc85BaeD7912ecabc44eb8c2ec1b66a61b1A4Ac4",
+  "transactionHash": "0x552664f19b074a5d22e24d735b748b2857b780b9a268760eed52885270ee19f3",
+  "blockNumber": "12294558",
+  "gasUsed": "12207839",
+  "sourceCommit": "0bb31e9b1ca2de7c65319c162c12d104bacceb4e",
+  "dirty": false
+}

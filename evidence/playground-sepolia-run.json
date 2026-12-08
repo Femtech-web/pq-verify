@@ -1,0 +1,77 @@
+{
+  "scope": "one live website playground run on Ethereum Sepolia: sponsored account creation and one browser-signed increment",
+  "chainId": 11155111,
+  "factory": "0xbc6a7b4eecda46d7a8530d7a5a1074d2273df6da",
+  "verifier": "0xbc85BaeD7912ecabc44eb8c2ec1b66a61b1A4Ac4",
+  "account": "0x7A496Ae984A2Cbd1ef9b4243FE3844FC8fB8DEC1",
+  "counter": "0xd68C3C6BbDD77A3f9a9d33CeD00F9Bb83da2f9C0",
+  "publicKey": "0x0000000500000003cdacd4f67219f3f312287449d564aaa104213a024ca716412f55cbc7d56bdfbc6a97e7c3659c001508a951e19e447c01",
+  "sponsor": "0xf4c476f9e7540d4fe61a9609e3a81172bf26a786",
+  "transactions": {
+    "create": {
+      "hash": "0xc783529b7e8974bfea80ae97c1b3121bcc348890884e0a3d5bf34b7f546a8091",
+      "block": "12294583",
+      "gasUsed": "8824845"
+    },
+    "increment": {
+      "hash": "0x7c82ee31f883bfe608a95788b69532a631c3a45d4a0a78f2ad3b90ed91a5928a",
+      "block": "12294593",
+      "gasUsed": "488929"
+    }
+  },
+  "checks": [
+    {
+      "check": "create succeeded and was sent to the factory",
+      "passed": true
+    },
+    {
+      "check": "Created event names this account",
+      "passed": true,
+      "observed": "0x7A496Ae984A2Cbd1ef9b4243FE3844FC8fB8DEC1"
+    },
+    {
+      "check": "account holds the visitor key (LMS H5/W4)",
+      "passed": true,
+      "observed": "0x0000000500000003cdacd4f67219f3f312287449d564aaa104213a024ca716412f55cbc7d56bdfbc6a97e7c3659c001508a951e19e447c01"
+    },
+    {
+      "check": "account uses the factory-pinned LMS verifier",
+      "passed": true
+    },
+    {
+      "check": "account allows no ETH out",
+      "passed": true
+    },
+    {
+      "check": "counter belongs to this account",
+      "passed": true
+    },
+    {
+      "check": "factory records agree",
+      "passed": true
+    },
+    {
+      "check": "account runtime is byte-identical to the reference PQAccount",
+      "passed": true,
+      "observed": "0x8d23468fbbf09c7cc822eb5071b1549ba7529d9dd74df6143d5f9313a23425b1"
+    },
+    {
+      "check": "increment succeeded and was sent to the account",
+      "passed": true,
+      "observed": "488929"
+    },
+    {
+      "check": "counter and nonce show exactly one increment",
+      "passed": true,
+      "observed": {
+        "number": "1",
+        "nonce": "1"
+      }
+    }
+  ],
+  "mismatches": 0,
+  "limits": [
+    "The browser key was disposable and is gone; signatures are checked by the account onchain, not re-verified here",
+    "Replay and changed-instruction refusals in this run were eth_call dry runs, not mined transactions"
+  ]
+}
