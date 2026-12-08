@@ -1,7 +1,7 @@
 {
   "tool": "slither-analyzer",
   "version": "0.11.5",
-  "reviewDate": "2026-12-07",
+  "reviewDate": "2026-12-08",
   "scope": "root contracts; dependencies/tests/scripts filtered; isolated MLDSA core scanned separately",
   "findings": [
     {
@@ -85,6 +85,7 @@
     "contracts/crypto/LMS.sol": "76fce3d716a33c23fac49d589f5998ea2fbab918cb7a0fc521f8a2f191315fc6",
     "contracts/crypto/VerifyStatus.sol": "d942694552d479f73be82c789a5a98ef06550b85a4c2ba2dc818d2e66cc6bc82",
     "contracts/examples/ProtectedCounter.sol": "a2c044a8f2841e31505731294145de02cfe14b559df22f78427d8dcdccc49763",
+    "contracts/experimental/ERC7913CompositeVerifier.sol": "60bc34b02d0d9a58ec13cab62638575a923aa20d5fc48d0c35799a8afd3d6746",
     "contracts/experimental/ERC7913MLDSA44Verifier.sol": "ae0fde1e4263caf80c53f44478802e40375415434a8b6024f51fdd9993927a03",
     "contracts/interfaces/IERC7913SignatureVerifier.sol": "fffab3c3d0718908381c2706fcf3a2e439e7b95ec7ccd1f52241cdf93790c2ef"
   },
