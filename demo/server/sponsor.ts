@@ -10,7 +10,7 @@
  * losing that balance. Every limit is checked before anything is sent. It never signs post-
  * quantum instructions and never sees a visitor's key.
  */
-import { accountAbi, type Authorization } from 'pq-verify';
+import { accountAbi, authorizationDigest, type Authorization } from 'pq-verify';
 import {
   BaseError,
   createPublicClient,
@@ -46,6 +46,8 @@ export interface SponsorLimits {
   maxCallGas: bigint;
   /** Latest deadline an instruction may carry, in seconds from now. */
   maxDeadlineSeconds: bigint;
+  /** Refuse to run on a key holding more than this: it must be a dedicated low-balance key. */
+  maxBalance: bigint;
 }
 
 export const defaultLimits: SponsorLimits = {
@@ -55,9 +57,13 @@ export const defaultLimits: SponsorLimits = {
   actionsPerAccount: 5n,
   maxCallGas: 300_000n,
   maxDeadlineSeconds: 3_600n,
+  maxBalance: parseEther('0.25'),
 };
 
 const GAS_CAP = { create: 12_000_000n, execute: 1_500_000n };
+const SEPOLIA = 11155111;
+/** How long an exact repeat of a sponsored request gets the original hash back. */
+const REPEAT_WINDOW = 300n;
 
 export class SponsorError extends Error {
   constructor(
@@ -92,12 +98,19 @@ export function createSponsor(options: {
   const read = <T>(address: Address, abi: readonly unknown[], functionName: string, args: unknown[] = []) =>
     publicClient.readContract({ address, abi, functionName, args } as never) as Promise<T>;
 
-  /** Network and balance limits shared by both actions; returns the fees to pay. */
+  /** Network, key and balance rules shared by both actions; returns the fees to pay. */
   async function affordable(gas: bigint) {
-    const [fees, balance] = await Promise.all([
+    if (walletClient.chain?.id !== SEPOLIA || (await publicClient.getChainId()) !== SEPOLIA)
+      throw refuse('WRONG_NETWORK', 'The sponsor only runs on Ethereum Sepolia.', 503);
+    const [fees, balance, code] = await Promise.all([
       publicClient.estimateFeesPerGas(),
       publicClient.getBalance({ address: sender!.address }),
+      publicClient.getCode({ address: sender!.address }),
     ]);
+    // A delegated (EIP-7702) or contract key, or one holding real funds, is not a dedicated
+    // low-balance relay key; refuse to spend from it.
+    if ((code && code !== '0x') || balance > limits.maxBalance)
+      throw refuse('SPONSOR_MISCONFIGURED', 'The sponsor key must be a dedicated, low-balance testnet key.', 503);
     if (fees.maxFeePerGas > limits.maxFeePerGas)
       throw refuse('NETWORK_BUSY', 'Sepolia gas is too expensive to sponsor right now.', 503);
     if (balance < limits.minBalance + gas * fees.maxFeePerGas)
@@ -137,9 +150,76 @@ export function createSponsor(options: {
     }
   }
 
+  // Exact repeats of a request (a double click, a retry, a racing tab) share one send and get
+  // the same hash. Failures are forgotten so they can be retried. Per instance only; the
+  // chain itself refuses a second account for a key and a second use of a nonce.
+  const recent = new Map<string, { result: Promise<{ hash: Hex }>; at: bigint }>();
+  function once(key: string, work: () => Promise<{ hash: Hex }>) {
+    const t = now();
+    for (const [k, entry] of recent) if (t - entry.at > REPEAT_WINDOW) recent.delete(k);
+    const existing = recent.get(key);
+    if (existing) return existing.result;
+    const result = work();
+    recent.set(key, { result, at: t });
+    result.catch(() => recent.delete(key));
+    return result;
+  }
+
   async function today() {
     const day = now() / 86_400n;
     return read<bigint>(factory, factoryAbi, 'createdOnDay', [day]);
+  }
+
+  async function createAccount(publicKey: Hex) {
+    const existing = await read<Address>(factory, factoryAbi, 'accountOf', [keccak256(publicKey)]);
+    if (BigInt(existing) !== 0n) throw refuse('ALREADY_CREATED', 'This key already has an account.', 409);
+    if ((await today()) >= limits.accountsPerDay)
+      throw refuse('DAILY_LIMIT', 'Today’s sponsored accounts are used up.', 429);
+    const data = encodeFunctionData({ abi: factoryAbi, functionName: 'create', args: [publicKey] });
+    const estimate = await publicClient.estimateGas({ account: sender!.address, to: factory, data });
+    return send(factory, data, estimate, GAS_CAP.create);
+  }
+
+  async function relay(a: Authorization, signature: Hex) {
+    if (a.chainId !== publicClient.chain?.id) throw refuse('WRONG_CHAIN', 'Signed for another network.');
+    const counter = await read<Address>(factory, factoryAbi, 'counterOf', [a.account]);
+    if (BigInt(counter) === 0n) throw refuse('NOT_PLAYGROUND', 'Only accounts made by the playground are sponsored.');
+    if (a.target.toLowerCase() !== counter.toLowerCase() || a.value !== 0n)
+      throw refuse('NOT_ALLOWED', 'Only this account’s own counter, with no ETH, is sponsored.');
+    let next: bigint;
+    try {
+      const call = decodeFunctionData({ abi: counterAbi, data: a.data });
+      if (call.functionName !== 'setNumber') throw new Error();
+      next = call.args[0] as bigint;
+    } catch {
+      throw refuse('NOT_ALLOWED', 'Only “set the counter to current + 1” is sponsored.');
+    }
+    const [current, nonce] = await Promise.all([
+      read<bigint>(counter, counterAbi, 'number'),
+      read<bigint>(a.account, accountAbi, 'nonce'),
+    ]);
+    const exact = encodeFunctionData({ abi: counterAbi, functionName: 'setNumber', args: [current + 1n] });
+    if (next !== current + 1n || a.data.toLowerCase() !== exact.toLowerCase())
+      throw refuse('NOT_ALLOWED', 'Only “set the counter to current + 1” is sponsored.');
+    if (a.nonce !== nonce) throw refuse('STALE', 'This instruction was already used or is out of date.', 409);
+    if (nonce >= limits.actionsPerAccount)
+      throw refuse('ACCOUNT_LIMIT', `Each playground account gets ${limits.actionsPerAccount} sponsored actions.`, 429);
+    if (a.callGas > limits.maxCallGas) throw refuse('NOT_ALLOWED', 'The instruction commits too much gas.');
+    if (a.deadline <= now() || a.deadline > now() + limits.maxDeadlineSeconds)
+      throw refuse('NOT_ALLOWED', 'The instruction must expire within the hour.');
+    const data = encodeFunctionData({
+      abi: accountAbi,
+      functionName: 'execute',
+      args: [a.target, a.value, a.data, a.callGas, a.nonce, a.deadline, signature as Hex],
+    });
+    let estimate: bigint;
+    try {
+      // Also proves the signature: the account reverts unless the verifier accepts it.
+      estimate = await publicClient.estimateGas({ account: sender!.address, to: a.account, data });
+    } catch {
+      throw refuse('REJECTED', 'The account rejected this instruction, so nothing was sent.');
+    }
+    return send(a.account, data, estimate, GAS_CAP.execute);
   }
 
   return {
@@ -157,13 +237,7 @@ export function createSponsor(options: {
 
     async create(publicKey) {
       if (!isPlaygroundKey(publicKey)) throw refuse('INVALID_KEY', 'Expected a website LMS H5/W4 public key.');
-      const existing = await read<Address>(factory, factoryAbi, 'accountOf', [keccak256(publicKey)]);
-      if (BigInt(existing) !== 0n) throw refuse('ALREADY_CREATED', 'This key already has an account.', 409);
-      if ((await today()) >= limits.accountsPerDay)
-        throw refuse('DAILY_LIMIT', 'Today’s sponsored accounts are used up.', 429);
-      const data = encodeFunctionData({ abi: factoryAbi, functionName: 'create', args: [publicKey] });
-      const estimate = await publicClient.estimateGas({ account: sender.address, to: factory, data });
-      return send(factory, data, estimate, GAS_CAP.create);
+      return once(`create:${keccak256(publicKey)}`, () => createAccount(publicKey));
     },
 
     async execute(input, signature) {
@@ -175,47 +249,8 @@ export function createSponsor(options: {
       }
       if (typeof signature !== 'string' || !/^0x[0-9a-fA-F]{1,8192}$/.test(signature))
         throw refuse('INVALID_SIGNATURE', 'Expected a hex signature.');
-      if (a.chainId !== publicClient.chain?.id) throw refuse('WRONG_CHAIN', 'Signed for another network.');
-      const counter = await read<Address>(factory, factoryAbi, 'counterOf', [a.account]);
-      if (BigInt(counter) === 0n) throw refuse('NOT_PLAYGROUND', 'Only accounts made by the playground are sponsored.');
-      if (a.target.toLowerCase() !== counter.toLowerCase() || a.value !== 0n)
-        throw refuse('NOT_ALLOWED', 'Only this account’s own counter, with no ETH, is sponsored.');
-      let next: bigint;
-      try {
-        const call = decodeFunctionData({ abi: counterAbi, data: a.data });
-        if (call.functionName !== 'setNumber') throw new Error();
-        next = call.args[0] as bigint;
-      } catch {
-        throw refuse('NOT_ALLOWED', 'Only “set the counter to current + 1” is sponsored.');
-      }
-      const [current, nonce] = await Promise.all([
-        read<bigint>(counter, counterAbi, 'number'),
-        read<bigint>(a.account, accountAbi, 'nonce'),
-      ]);
-      if (next !== current + 1n) throw refuse('NOT_ALLOWED', 'Only “set the counter to current + 1” is sponsored.');
-      if (a.nonce !== nonce) throw refuse('STALE', 'This instruction was already used or is out of date.', 409);
-      if (nonce >= limits.actionsPerAccount)
-        throw refuse(
-          'ACCOUNT_LIMIT',
-          `Each playground account gets ${limits.actionsPerAccount} sponsored actions.`,
-          429,
-        );
-      if (a.callGas > limits.maxCallGas) throw refuse('NOT_ALLOWED', 'The instruction commits too much gas.');
-      if (a.deadline <= now() || a.deadline > now() + limits.maxDeadlineSeconds)
-        throw refuse('NOT_ALLOWED', 'The instruction must expire within the hour.');
-      const data = encodeFunctionData({
-        abi: accountAbi,
-        functionName: 'execute',
-        args: [a.target, a.value, a.data, a.callGas, a.nonce, a.deadline, signature as Hex],
-      });
-      let estimate: bigint;
-      try {
-        // Also proves the signature: the account reverts unless the verifier accepts it.
-        estimate = await publicClient.estimateGas({ account: sender.address, to: a.account, data });
-      } catch {
-        throw refuse('REJECTED', 'The account rejected this instruction, so nothing was sent.');
-      }
-      return send(a.account, data, estimate, GAS_CAP.execute);
+      const key = `execute:${a.account.toLowerCase()}:${a.nonce}:${keccak256(authorizationDigest(a))}:${keccak256(signature as Hex)}`;
+      return once(key, () => relay(a, signature as Hex));
     },
   };
 }

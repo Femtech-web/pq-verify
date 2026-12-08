@@ -33,6 +33,8 @@ interface Chain {
   balance: bigint;
   estimate: bigint;
   rejects: boolean;
+  chainId: number;
+  sponsorCode: Hex | undefined;
 }
 
 let chain: Chain;
@@ -51,6 +53,8 @@ beforeEach(() => {
     balance: parseEther('0.05'),
     estimate: 500_000n,
     rejects: false,
+    chainId: 11155111,
+    sponsorCode: undefined,
   };
   sent = [];
   const publicClient = {
@@ -76,6 +80,8 @@ beforeEach(() => {
     },
     estimateFeesPerGas: async () => ({ maxFeePerGas: chain.maxFeePerGas, maxPriorityFeePerGas: 1n }),
     getBalance: async () => chain.balance,
+    getChainId: async () => chain.chainId,
+    getCode: async () => chain.sponsorCode,
     estimateGas: async () => {
       if (chain.rejects) throw new Error('execution reverted: InvalidSignature()');
       return chain.estimate;
@@ -259,4 +265,81 @@ describe('rate limiter', () => {
 
 it('SponsorError carries an HTTP status', () => {
   expect(new SponsorError(429, 'X', 'y').status).toBe(429);
+});
+
+describe('abuse resistance', () => {
+  const OTHER_ACCOUNT = '0x000000000000000000000000000000000000acc1' as Address;
+  const OTHER_COUNTER = '0x000000000000000000000000000000000000c0c1' as Address;
+
+  it('sends a repeated create once and returns the same hash', async () => {
+    const first = await sponsor.create(KEY);
+    const second = await sponsor.create(KEY);
+    expect(second).toEqual(first);
+    expect(sent).toHaveLength(1);
+  });
+
+  it('sends racing creates for one key once', async () => {
+    const results = await Promise.all(Array.from({ length: 5 }, () => sponsor.create(KEY)));
+    expect(new Set(results.map(r => r.hash)).size).toBe(1);
+    expect(sent).toHaveLength(1);
+  });
+
+  it('sends racing copies of one signed instruction once', async () => {
+    const payload = toWire(authorization());
+    await Promise.all(Array.from({ length: 5 }, () => sponsor.execute(payload, signature)));
+    expect(sent).toHaveLength(1);
+  });
+
+  it('forgets failures so a corrected request can go through', async () => {
+    chain.rejects = true;
+    await refused(sponsor.execute(toWire(authorization()), signature), 'REJECTED');
+    chain.rejects = false;
+    await sponsor.execute(toWire(authorization()), signature);
+    expect(sent).toHaveLength(1);
+  });
+
+  it('cannot be pushed past five sponsored actions per account', async () => {
+    chain.nonce = 4n;
+    await sponsor.execute(toWire(authorization()), signature);
+    expect(sent).toHaveLength(1);
+    chain.nonce = 5n;
+    await expect(sponsor.execute(toWire(authorization()), signature)).rejects.toMatchObject({ code: 'ACCOUNT_LIMIT' });
+    chain.nonce = 3n;
+    // Signing ahead for a future nonce does not get around the limit either.
+    const ahead = toWire(authorization({ nonce: 4n, deadline: NOW + 600n }));
+    await expect(sponsor.execute(ahead, signature)).rejects.toMatchObject({ code: 'STALE' });
+    // An exact repeat of the instruction already sent gets its original hash, not a new send.
+    expect(await sponsor.execute(toWire(authorization({ nonce: 4n })), signature)).toEqual({
+      hash: `0x${'11'.repeat(32)}`,
+    });
+    expect(sent).toHaveLength(1);
+  });
+
+  it('refuses another playground account’s counter', async () => {
+    chain.counters.set(OTHER_ACCOUNT, OTHER_COUNTER);
+    await refused(sponsor.execute(toWire(authorization({ target: OTHER_COUNTER })), signature), 'NOT_ALLOWED');
+  });
+
+  it('refuses calldata that only starts with the allowed call', async () => {
+    const padded = `${authorization().data}ff` as Hex;
+    await refused(sponsor.execute(toWire(authorization({ data: padded })), signature), 'NOT_ALLOWED');
+  });
+
+  it('only spends from a plain, low-balance key on Sepolia', async () => {
+    chain.chainId = 1;
+    await refused(sponsor.create(KEY), 'WRONG_NETWORK');
+    chain.chainId = 11155111;
+    chain.sponsorCode = `0xef0100${'63'.repeat(20)}`;
+    await refused(sponsor.create(KEY), 'SPONSOR_MISCONFIGURED');
+    chain.sponsorCode = '0x';
+    chain.balance = parseEther('1');
+    await refused(sponsor.create(KEY), 'SPONSOR_MISCONFIGURED');
+    expect(await sponsor.status()).toMatchObject({ available: false });
+  });
+
+  it('refuses oversized and non-hex signatures before any chain read', async () => {
+    await refused(sponsor.execute(toWire(authorization()), `0x${'ab'.repeat(4097)}`), 'INVALID_SIGNATURE');
+    await refused(sponsor.execute(toWire(authorization()), '0xzz'), 'INVALID_SIGNATURE');
+    await refused(sponsor.execute(toWire(authorization()), 12), 'INVALID_SIGNATURE');
+  });
 });
